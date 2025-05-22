@@ -5,6 +5,7 @@ import tseslint from 'typescript-eslint'
 
 export default tseslint.config({
 	files: ['**/*.ts', '**/*.tsx'],
+	ignores: ['**/node_modules/**', '**/build/**', '.react-router/**'],
 
 	// Extend recommended rule sets from:
 	// 1. ESLint JS's recommended rules

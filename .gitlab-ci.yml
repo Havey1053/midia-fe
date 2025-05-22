@@ -37,7 +37,7 @@ lint-job:
 
 build-job:
   stage: build
-  image: node:20-apline
+  image: node:20-alpine
   script:
     - npm ci
     - echo "Building production..."

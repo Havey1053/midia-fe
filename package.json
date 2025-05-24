@@ -12,6 +12,7 @@
 		"lint:fix": "eslint . --fix"
 	},
 	"dependencies": {
+		"@heroicons/react": "^2.2.0",
 		"@heroui/react": "^2.8.0-beta.5",
 		"@hookform/resolvers": "^5.0.1",
 		"@react-router/fs-routes": "^7.6.0",

@@ -1,50 +1,40 @@
 import React from 'react'
+import { Link, useLocation } from 'react-router'
 
 interface NavigationItemProps {
 	icon: React.ReactNode
+	activeIcon?: React.ReactNode
 	label: string
-	isActive?: boolean
-	isProfile?: boolean
-	onClick?: () => void
+	path: string
 }
 
-const NavigationItem: React.FC<NavigationItemProps> = ({
+const NavigationItem = ({
 	icon,
+	activeIcon,
 	label,
-	isActive = false,
-	isProfile = false,
-	onClick
-}) => {
-	return (
-		<button
-			type="button"
-			onClick={onClick}
-			className="flex items-center w-[195px] h-12 px-3 rounded-3xl hover:bg-gray-50 transition-colors duration-200 group"
-		>
-			<div className="flex items-center justify-center w-6 h-6">
-				{isProfile ? (
-					<div className="w-6 h-6 rounded-xl bg-[#fafafa] border border-black overflow-hidden">
-						<img
-							src={typeof icon === 'string' ? icon : ''}
-							alt="Profile"
-							className="w-full h-full object-cover"
-						/>
-					</div>
-				) : (
-					<div className="w-6 h-6 text-[#262626]">{icon}</div>
-				)}
-			</div>
+	path
+}: NavigationItemProps) => {
+	const pathname = useLocation().pathname
+	const isActive = pathname === path
 
-			<div className="ml-4">
+	return (
+		<li>
+			<Link
+				to={path}
+				className="flex items-center w-full h-12 px-3 rounded-3xl hover:bg-gray-100 dark:hover:bg-neutral-700 transition-colors duration-200 group"
+				aria-label={label}
+			>
+				{isActive ? activeIcon : icon}
+
 				<span
-					className={`text-left font-roboto text-[#262626] ${
+					className={`ml-4 text-left font-roboto text-neutral-800 dark:text-neutral-100 ${
 						isActive ? 'font-bold text-base' : 'font-medium text-base'
 					}`}
 				>
 					{label}
 				</span>
-			</div>
-		</button>
+			</Link>
+		</li>
 	)
 }
 

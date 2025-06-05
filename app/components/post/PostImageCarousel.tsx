@@ -88,6 +88,7 @@ const PostImageCarousel: React.FC<PostImageCarouselProps> = ({
 										: 'bg-white opacity-50'
 								}`}
 								aria-label={`Go to image ${images.indexOf(image) + 1}`}
+								type="button"
 							/>
 						))}
 					</div>

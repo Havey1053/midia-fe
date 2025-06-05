@@ -28,6 +28,7 @@ const NavigationItem = ({ icon, activeIcon, label, path }: NavigationItemProps) 
 						? 'bg-gray-100 dark:bg-neutral-700'
 						: 'hover:bg-gray-100 dark:hover:bg-neutral-700'
 				)}
+				type="button"
 			>
 				{isActive ? activeIcon : icon}
 				<span className="text-lg">{label}</span>

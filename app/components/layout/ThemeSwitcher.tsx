@@ -8,13 +8,16 @@ const ThemeSwitcher = () => {
 	const { theme, setTheme } = useTheme()
 
 	useEffect(() => {
-		setMounted(true)
+		const handleMount = () => {
+			setMounted(true);
+		};
+		handleMount();
 	}, [])
 
 	const toggleTheme = () =>
 		theme === 'light' ? setTheme('dark') : setTheme('light')
 
-	if (!mounted) return <Button isIconOnly isDisabled radius="full"></Button>
+	if (!mounted) return null
 
 	return (
 		<Button

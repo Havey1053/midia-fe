@@ -81,7 +81,7 @@ const ImageEditModal = ({
         />
         {taggedUsers.map((user, index) => (
           <div
-            key={index}
+            key={`${user.username}-${index}`}
             className="absolute w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs"
             style={{ left: `${user.x}%`, top: `${user.y}%` }}
           >
@@ -151,6 +151,7 @@ const ImageEditModal = ({
             color="primary"
             className="w-full"
             onClick={onSubmit}
+            type="button"
           >
             Share
           </Button>

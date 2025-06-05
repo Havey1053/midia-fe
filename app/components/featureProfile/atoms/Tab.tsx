@@ -46,6 +46,7 @@ const Tab: React.FC<TabProps> = ({ type, isActive, onClick, count }) => {
           : 'border-transparent text-gray-500 hover:text-gray-800'
         }
       `}
+      type="button"
     >
       {getIcon()}
       <span className="text-sm font-semibold">{getLabel()}</span>

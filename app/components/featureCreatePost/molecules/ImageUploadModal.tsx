@@ -39,6 +39,7 @@ const ImageUploadModal = ({ onImageSelect }: ImageUploadModalProps) => {
         <button
           onClick={() => fileInputRef.current?.click()}
           className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors"
+          type="button"
         >
           Select from computer
         </button>

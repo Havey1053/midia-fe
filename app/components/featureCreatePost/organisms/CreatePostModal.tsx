@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { XMarkIcon } from '@heroicons/react/24/outline'
-import { Modal, ModalContent, ModalHeader, ModalBody, Button } from '@heroui/react'
+import { Modal, ModalContent, ModalHeader, ModalBody } from '@heroui/react'
 import ImageUploadModal from '../molecules/ImageUploadModal'
 import ImageEditModal from '../molecules/ImageEditModal'
 

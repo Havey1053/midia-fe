@@ -53,6 +53,7 @@ const UserTagModal = ({ onClose, onTagUser }: UserTagModalProps) => {
               key={user.id}
               onClick={() => onTagUser(user.username)}
               className="w-full px-4 py-2 text-left hover:bg-gray-100 dark:hover:bg-neutral-700 rounded-lg"
+              type="button"
             >
               @{user.username}
             </button>
@@ -63,6 +64,7 @@ const UserTagModal = ({ onClose, onTagUser }: UserTagModalProps) => {
           <button
             onClick={onClose}
             className="px-4 py-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-neutral-700 rounded-lg"
+            type="button"
           >
             Cancel
           </button>

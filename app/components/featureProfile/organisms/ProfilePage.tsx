@@ -115,6 +115,7 @@ const ProfilePage: React.FC = () => {
                     : 'border-transparent text-gray-500 hover:text-gray-800'
                   }
                 `}
+                type="button"
               >
                 <Icon className="w-6 h-6" />
                 <span className="text-sm font-semibold">{tab.label}</span>

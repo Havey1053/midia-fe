@@ -78,7 +78,8 @@ const SuggestionsCarousel: React.FC<SuggestionsCarouselProps> = ({
 			}
 		}
 
-		updateScrollState()
+		// Initial check after mount
+		setTimeout(updateScrollState, 0);
 
 		return () => {
 			isMounted.current = false

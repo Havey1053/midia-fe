@@ -1,38 +1,38 @@
 import React from 'react'
-import { Link, useLocation } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
+import { cn } from '~/lib/utils'
 
 interface NavigationItemProps {
 	icon: React.ReactNode
-	activeIcon?: React.ReactNode
+	activeIcon: React.ReactNode
 	label: string
 	path: string
 }
 
-const NavigationItem = ({
-	icon,
-	activeIcon,
-	label,
-	path
-}: NavigationItemProps) => {
-	const pathname = useLocation().pathname
-	const isActive = pathname === path
+const NavigationItem = ({ icon, activeIcon, label, path }: NavigationItemProps) => {
+	const location = useLocation()
+	const navigate = useNavigate()
+	const isActive = location.pathname === path
+
+	const handleClick = () => {
+		navigate(path)
+	}
 
 	return (
-			<Link
-				to={path}
-				className="flex items-center w-full h-12 px-3 rounded-xl hover:bg-gray-100 dark:hover:bg-neutral-700 transition-colors duration-200 group"
-				aria-label={label}
+		<li>
+			<button
+				onClick={handleClick}
+				className={cn(
+					'flex items-center gap-4 w-full px-4 py-3 rounded-lg transition-colors',
+					isActive
+						? 'bg-gray-100 dark:bg-neutral-700'
+						: 'hover:bg-gray-100 dark:hover:bg-neutral-700'
+				)}
 			>
 				{isActive ? activeIcon : icon}
-
-				<span
-					className={`ml-4 text-left font-roboto text-neutral-800 dark:text-neutral-100 ${
-						isActive ? 'font-bold text-base' : 'font-medium text-base'
-					}`}
-				>
-					{label}
-				</span>
-			</Link>
+				<span className="text-lg">{label}</span>
+			</button>
+		</li>
 	)
 }
 

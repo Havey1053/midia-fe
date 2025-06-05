@@ -10,8 +10,15 @@ import {
 import SearchBar from '../ui/SearchBar'
 import { BellIcon } from '@heroicons/react/24/outline'
 import ThemeSwitcher from './ThemeSwitcher'
+import { useNavigate } from 'react-router'
 
 const LayoutHeader = () => {
+	const navigate = useNavigate()
+
+	const handleProfileClick = () => {
+		navigate('/profile')
+	}
+
 	return (
 		<header
 			className="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-neutral-800 flex items-center justify-start w-full h-[60px] px-7 border-b border-neutral-300 dark:border-neutral-600"
@@ -76,7 +83,7 @@ const LayoutHeader = () => {
 							/>
 						</DropdownTrigger>
 						<DropdownMenu aria-label="Your Account">
-							<DropdownItem key={'profile'}>Profile</DropdownItem>
+							<DropdownItem key={'profile'} onClick={handleProfileClick}>Profile</DropdownItem>
 						</DropdownMenu>
 					</Dropdown>
 				</div>

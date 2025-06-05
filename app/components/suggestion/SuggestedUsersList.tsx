@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import UserListItem from './UserListItem'
+import { Button } from '@heroui/react'
 
 interface User {
 	id: string
@@ -107,7 +108,7 @@ const SuggestedUsersList: React.FC<SuggestedUsersListProps> = ({
 
 	return (
 		<div
-			className={`w-[296px] bg-white p-5 flex flex-col gap-[23px] ${className}`}
+			className={`w-[296px] p-5 flex flex-col gap-[23px] ${className}`}
 		>
 			<div className="flex items-center justify-between w-full h-[38px]">
 				<div className="flex items-center gap-3">
@@ -120,33 +121,32 @@ const SuggestedUsersList: React.FC<SuggestedUsersListProps> = ({
 					</div>
 
 					<div className="flex flex-col gap-0.5">
-						<span className="text-[15px] font-medium text-black leading-[17px]">
+						<span className="text-[15px] font-medium leading-[17px]">
 							{defaultCurrentUser.username}
 						</span>
-						<span className="text-[14px] font-normal text-black leading-[15px] opacity-60">
+						<span className="text-[14px] font-normal leading-[15px] opacity-60">
 							{defaultCurrentUser.displayName}
 						</span>
 					</div>
 				</div>
 
-				<button
-					type="button"
+				<span
 					onClick={handleSwitch}
-					className="text-[12px] font-semibold text-[#3e95ef] leading-[13px] hover:opacity-80 transition-opacity"
+					className="text-[12px] font-semibold leading-[13px] hover:opacity-80 transition-opacity cursor-pointer"
 				>
 					Switch
-				</button>
+				</span>
 			</div>
 
 			<div className="flex flex-col gap-4">
 				<div className="flex items-center justify-between w-full h-[15px]">
-					<span className="text-[14px] font-medium text-black leading-[15px]">
+					<span className="text-[14px] font-medium leading-[15px]">
 						Suggested for you
 					</span>
 					<button
 						type="button"
 						onClick={handleSeeAll}
-						className="text-[12px] font-medium text-black leading-[13px] hover:opacity-70 transition-opacity"
+						className="text-[12px] font-medium  leading-[13px] hover:opacity-70 transition-opacity"
 					>
 						See All
 					</button>

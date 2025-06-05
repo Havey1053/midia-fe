@@ -1,32 +1,12 @@
-# Welcome to React Router!
+### Basic setup
 
-A modern, production-ready template for building full-stack React applications using React Router.
-
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
-
-## Features
-
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
-
-## Getting Started
-
-### Installation
-
-Install the dependencies:
+1. **Install Dependencies**:
 
 ```bash
 npm install
 ```
 
-### Development
-
-Start the development server with HMR:
+2. **Run the Project in Development Mode**:
 
 ```bash
 npm run dev
@@ -34,54 +14,55 @@ npm run dev
 
 Your application will be available at `http://localhost:5173`.
 
-## Building for Production
-
-Create a production build:
+3. **Build the Project:**:
 
 ```bash
 npm run build
 ```
 
-## Deployment
+## Common Commit Types
 
-### Docker Deployment
+The list of commonly used types and their meanings:
 
-To build and run using Docker:
+-   feat: A new feature for the user or system.
+    -   Example: feat: allow users to upload profile pictures
 
-```bash
-docker build -t my-app .
+-   fix: A bug fix that corrects an issue in the codebase.
+    -   Example: fix: resolve alignment issue on the login button
 
-# Run the container
-docker run -p 3000:3000 my-app
-```
+-   refactor: A code change that neither fixes a bug nor adds a feature.
+    -   Example: refactor: simplify user service logic
 
-The containerized application can be deployed to any platform that supports Docker, including:
+-   docs: Changes related to documentation only (e.g., updating README, adding API docs).
+    -   Example: docs: update installation guide in README.md
 
-- AWS ECS
-- Google Cloud Run
-- Azure Container Apps
-- Digital Ocean App Platform
-- Fly.io
-- Railway
+-   chore: Minor changes that don't affect production code (e.g., updating build scripts, package manager configs).
+    -   Example: chore: add prettier configuration file
 
-### DIY Deployment
+-   style: Changes that do not alter the meaning of the code (e.g., white-space, formatting, missing semi-colons, CSS/UI changes).
+    -   Example: style: format code according to project guidelines
 
-If you're familiar with deploying Node applications, the built-in app server is production-ready.
+-   perf: A code change that improves performance.
+    -   Example: perf: optimize database query for user dashboard
 
-Make sure to deploy the output of `npm run build`
+-   vendor: Updates to third-party dependencies or packages.
+    -   Example: vendor: upgrade react to version 18.3.0
 
-```
-├── package.json
-├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
-├── build/
-│   ├── client/    # Static assets
-│   └── server/    # Server-side code
-```
 
 ## Styling
 
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
+This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience.
 
----
+## Folder Naming Rule
 
-Built with ❤️ using React Router.
+- Use **Kebab Case** for folder names.
+
+## File Naming Rule
+
+- File prefix rules follow folder rules, using **Camel Case**.
+- **Example**: `SearchBar.tsx`
+
+### Additional Notes
+
+- **Use imperative tone**: Start with a verb (e.g., "add," "fix," "update") to describe the change.
+- **Be concise yet descriptive**: Keep messages brief but informative.

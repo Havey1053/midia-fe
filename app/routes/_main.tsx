@@ -1,9 +1,9 @@
-import { EditProfile } from '~/components/organisms/EditProfile'
+import { Setting } from '~/components/pages/Setting'
 
 const MainLayout = () => {
 	return (
 		<div className="relative min-h-screen">
-			<EditProfile />
+			<Setting />
 		</div>
 	)
 }

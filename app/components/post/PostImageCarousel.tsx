@@ -37,16 +37,13 @@ const PostImageCarousel: React.FC<PostImageCarouselProps> = ({
 	if (!images.length) return null
 
 	return (
-		<div
-			className={`relative rounded ${className}`}
-		>
+		<div className={`relative rounded ${className}`}>
 			<div className="relative w-full overflow-hidden rounded">
 				<div className="flex items-center justify-center">
 					<div className="relative w-full h-full">
 						<Image
 							src={images[currentIndex]}
 							alt={alt}
-							radius='none'
 							height={468}
 							width={468}
 							className="object-cover"

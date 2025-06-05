@@ -79,7 +79,6 @@ const Comment: React.FC<CommentProps> = ({
 			>
 				{liked ? (
 					<HeartSolid className="w-4 h-4 text-red-500" />
-					
 				) : (
 					<HeartOutline className="w-4 h-4 text-gray-600 dark:text-white" />
 				)}

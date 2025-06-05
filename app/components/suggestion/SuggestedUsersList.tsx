@@ -107,9 +107,7 @@ const SuggestedUsersList: React.FC<SuggestedUsersListProps> = ({
 	}
 
 	return (
-		<div
-			className={`w-[296px] p-5 flex flex-col gap-[23px] ${className}`}
-		>
+		<div className={`w-[296px] p-5 flex flex-col gap-[23px] ${className}`}>
 			<div className="flex items-center justify-between w-full h-[38px]">
 				<div className="flex items-center gap-3">
 					<div className="w-[38px] h-[38px] rounded-full overflow-hidden flex-shrink-0">

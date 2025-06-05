@@ -49,10 +49,10 @@ const Comment: React.FC<CommentProps> = ({
 							key={`${username}-mention-${word}`}
 							className="text-[#00376B] font-semibold"
 						>
-							{word}{' '}
+							{word}
 						</span>
 					) : (
-						word + ' '
+						word
 					)
 				})
 			: content
@@ -63,11 +63,11 @@ const Comment: React.FC<CommentProps> = ({
 				<button
 					type="button"
 					onClick={handleUserClick}
-					className="font-semibold text-[#262626] hover:underline mr-1"
+					className="hover:underline mr-1"
 				>
 					{username}
 				</button>
-				<span className="text-[#262626]">{processedContent}</span>
+				<span>{processedContent}</span>
 				{timestamp && (
 					<div className="mt-1 text-xs text-[#8e8e8e]">{timestamp}</div>
 				)}
@@ -79,8 +79,9 @@ const Comment: React.FC<CommentProps> = ({
 			>
 				{liked ? (
 					<HeartSolid className="w-4 h-4 text-red-500" />
+					
 				) : (
-					<HeartOutline className="w-4 h-4 text-gray-600" />
+					<HeartOutline className="w-4 h-4 text-gray-600 dark:text-white" />
 				)}
 			</button>
 		</div>

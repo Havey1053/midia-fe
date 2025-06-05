@@ -9,7 +9,7 @@ import {
 } from '@heroui/react'
 import SearchBar from '../ui/SearchBar'
 import { BellIcon } from '@heroicons/react/24/outline'
-import ThemeSwitcher from '../ui/ThemeSwitcher'
+import ThemeSwitcher from './ThemeSwitcher'
 
 const LayoutHeader = () => {
 	return (

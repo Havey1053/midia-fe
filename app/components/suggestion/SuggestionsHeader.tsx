@@ -14,7 +14,6 @@ const SuggestionsHeader: React.FC<SuggestionsHeaderProps> = ({
 	return (
 		<div
 			className={`flex items-center justify-between w-full h-[18px] px-0 py-0 bg-transparent ${className}`}
-			style={{ gap: '303px' }}
 		>
 			{/* Title Text */}
 			<div className="w-[126px] h-[18px] flex items-center">
@@ -27,7 +26,7 @@ const SuggestionsHeader: React.FC<SuggestionsHeaderProps> = ({
 			</div>
 
 			{/* See All Link */}
-			<div className="w-[197px] h-[18px] flex items-center justify-end">
+			<div className="flex items-center justify-end">
 				<button
 					type="button"
 					onClick={onSeeAllClick}

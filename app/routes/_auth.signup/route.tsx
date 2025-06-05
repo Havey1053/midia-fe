@@ -1,5 +1,5 @@
 const SignUpPage = () => {
-	return <div>SignUp</div>
+  return <div>SignUp</div>
 }
 
 export default SignUpPage

@@ -1,7 +1,7 @@
 import Sample from './Sample'
 
 const SamplePage = () => {
-	return <Sample />
+  return <Sample />
 }
 
 export default SamplePage

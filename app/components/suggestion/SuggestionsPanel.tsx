@@ -1,4 +1,4 @@
-import SuggestedUsersList from '../ui/SuggestedUsersList'
+import SuggestedUsersList from './SuggestedUsersList'
 
 const SuggestionsPanel = () => {
 	const handleSeeAll = () => {

@@ -18,10 +18,9 @@ const NavigationItem = ({
 	const isActive = pathname === path
 
 	return (
-		<li>
 			<Link
 				to={path}
-				className="flex items-center w-full h-12 px-3 rounded-3xl hover:bg-gray-100 dark:hover:bg-neutral-700 transition-colors duration-200 group"
+				className="flex items-center w-full h-12 px-3 rounded-xl hover:bg-gray-100 dark:hover:bg-neutral-700 transition-colors duration-200 group"
 				aria-label={label}
 			>
 				{isActive ? activeIcon : icon}
@@ -34,7 +33,6 @@ const NavigationItem = ({
 					{label}
 				</span>
 			</Link>
-		</li>
 	)
 }
 

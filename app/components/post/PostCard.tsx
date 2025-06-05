@@ -9,9 +9,9 @@ import {
 import { Input } from '@heroui/react'
 import React from 'react'
 
-import Comment from '../ui/Comment'
-import PostImageCarousel from '../ui/PostImageCarousel'
-import UserInfo from '../ui/UserInfo'
+import Comment from './Comment'
+import PostImageCarousel from './PostImageCarousel'
+import UserInfo from '../profile/UserInfo'
 import PostEngagement from './PostEngagement'
 
 interface PostCardProps {

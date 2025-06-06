@@ -4,10 +4,10 @@ import LeftSidebar from '~/components/layout/left-nav/LeftSidebar'
 import RightSidebar from '~/components/layout/right-nav/RightSidebar'
 
 const MainLayout = () => {
-	return (
-		<>
-			<style>
-				{`
+  return (
+    <>
+      <style>
+        {`
           :root {
             --left-sidebar-width: 4rem;
             --right-sidebar-width: 0;
@@ -19,26 +19,25 @@ const MainLayout = () => {
             }
           }
         `}
-			</style>
-			<div className="relative min-h-screen">
-				<Header />
-				<div className="flex pt-[60px]">
-					<LeftSidebar />
-					<main
-						className="relative flex-1 min-h-screen px-8 py-6 bg-neutral-100 dark:bg-neutral-900 min-w-[600px] mx-auto overflow-y-audo "
-						// style={{
-						// 	marginLeft: 'var(--left-sidebar-width)',
-						// 	marginRight: 'var(--right-sidebar-width)'
-						// }}
-					>
-						<Outlet />
-					</main>
-					<RightSidebar />
-
-				</div>
-			</div>
-		</>
-	)
+      </style>
+      <div className="relative min-h-screen">
+        <Header />
+        <div className="flex pt-[60px]">
+          <LeftSidebar />
+          <main
+            className="relative flex-1 min-h-screen px-8 py-6 bg-neutral-100 dark:bg-neutral-900 min-w-[600px] mx-auto overflow-y-audo "
+            // style={{
+            // 	marginLeft: 'var(--left-sidebar-width)',
+            // 	marginRight: 'var(--right-sidebar-width)'
+            // }}
+          >
+            <Outlet />
+          </main>
+          <RightSidebar />
+        </div>
+      </div>
+    </>
+  )
 }
 
 export default MainLayout

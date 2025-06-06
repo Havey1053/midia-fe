@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { HeartIcon as HeartOutline } from '@heroicons/react/24/outline'
 import { HeartIcon as HeartSolid } from '@heroicons/react/24/solid'
 
@@ -19,7 +19,7 @@ interface CommentProps {
 	className?: string
 }
 
-const Comment: React.FC<CommentProps> = ({
+const Comment = ({
 	username,
 	content,
 	mentions = DEFAULT_MENTIONS,
@@ -28,7 +28,7 @@ const Comment: React.FC<CommentProps> = ({
 	onLike,
 	onUserClick,
 	className = DEFAULT_CLASS_NAME
-}) => {
+}: CommentProps) => {
 	const [liked, setLiked] = useState(isLiked)
 
 	const handleLike = () => {
@@ -79,7 +79,6 @@ const Comment: React.FC<CommentProps> = ({
 			>
 				{liked ? (
 					<HeartSolid className="w-4 h-4 text-red-500" />
-					
 				) : (
 					<HeartOutline className="w-4 h-4 text-gray-600 dark:text-white" />
 				)}

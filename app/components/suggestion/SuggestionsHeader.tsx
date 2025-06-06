@@ -1,16 +1,14 @@
-import React from 'react'
-
 interface SuggestionsHeaderProps {
 	title?: string
 	onSeeAllClick?: () => void
 	className?: string
 }
 
-const SuggestionsHeader: React.FC<SuggestionsHeaderProps> = ({
+const SuggestionsHeader = ({
 	title = 'Suggestions for you',
 	onSeeAllClick,
 	className = ''
-}) => {
+}: SuggestionsHeaderProps) => {
 	return (
 		<div
 			className={`flex items-center justify-between w-full h-[18px] px-0 py-0 bg-transparent ${className}`}

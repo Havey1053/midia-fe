@@ -1,4 +1,3 @@
-import React from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { cn } from '~/lib/utils'
 
@@ -7,9 +6,16 @@ interface NavigationItemProps {
 	activeIcon: React.ReactNode
 	label: string
 	path: string
+	onClick?: () => void
 }
 
-const NavigationItem = ({ icon, activeIcon, label, path }: NavigationItemProps) => {
+const NavigationItem = ({
+	icon,
+	activeIcon,
+	label,
+	path,
+	onClick
+}: NavigationItemProps) => {
 	const location = useLocation()
 	const navigate = useNavigate()
 	const isActive = location.pathname === path
@@ -19,21 +25,19 @@ const NavigationItem = ({ icon, activeIcon, label, path }: NavigationItemProps) 
 	}
 
 	return (
-		<li>
-			<button
-				onClick={handleClick}
-				className={cn(
-					'flex items-center gap-4 w-full px-4 py-3 rounded-lg transition-colors',
-					isActive
-						? 'bg-gray-100 dark:bg-neutral-700'
-						: 'hover:bg-gray-100 dark:hover:bg-neutral-700'
-				)}
-				type="button"
-			>
-				{isActive ? activeIcon : icon}
-				<span className="text-lg">{label}</span>
-			</button>
-		</li>
+		<button
+			onClick={onClick || handleClick}
+			className={cn(
+				'flex cursor-pointer items-center justify-center md:justify-start gap-4 w-full md:px-4 py-3 rounded-lg transition-colors',
+				isActive
+					? 'bg-gray-100 dark:bg-neutral-700'
+					: 'hover:bg-gray-100 dark:hover:bg-neutral-700'
+			)}
+			type="button"
+		>
+			{isActive ? activeIcon : icon}
+			<span className="text-lg hidden md:inline">{label}</span>
+		</button>
 	)
 }
 

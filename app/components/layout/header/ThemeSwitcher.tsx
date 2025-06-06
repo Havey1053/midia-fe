@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTheme } from 'next-themes'
 import { Button } from '@heroui/react'
 import { MoonIcon, SunIcon } from '@heroicons/react/24/solid'
@@ -9,9 +9,9 @@ const ThemeSwitcher = () => {
 
 	useEffect(() => {
 		const handleMount = () => {
-			setMounted(true);
-		};
-		handleMount();
+			setMounted(true)
+		}
+		handleMount()
 	}, [])
 
 	const toggleTheme = () =>

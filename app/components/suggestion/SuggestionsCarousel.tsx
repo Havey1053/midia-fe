@@ -79,10 +79,11 @@ const SuggestionsCarousel = ({
     }
 
     // Initial check after mount
-    setTimeout(updateScrollState, 0)
+    const timeout = setTimeout(updateScrollState, 0)
 
     return () => {
       isMounted.current = false
+      clearTimeout(timeout)
     }
   }, [])
 

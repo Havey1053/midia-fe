@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { HeartIcon as HeartOutline } from '@heroicons/react/24/outline'
 import { HeartIcon as HeartSolid } from '@heroicons/react/24/solid'
 
-// Default values moved outside component
 const DEFAULT_MENTIONS: string[] = []
 const DEFAULT_IS_LIKED = false
 const DEFAULT_CLASS_NAME = ''

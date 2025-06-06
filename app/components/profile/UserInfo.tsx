@@ -1,5 +1,3 @@
-import React from 'react'
-
 interface UserInfoProps {
   avatar: string
   username: string
@@ -11,7 +9,7 @@ interface UserInfoProps {
   className?: string
 }
 
-const UserInfo: React.FC<UserInfoProps> = ({
+const UserInfo = ({
   avatar,
   username,
   isVerified = false,
@@ -20,7 +18,7 @@ const UserInfo: React.FC<UserInfoProps> = ({
   showBorder = true,
   onClick,
   className = ''
-}) => {
+}: UserInfoProps) => {
   const getSizeClasses = () => {
     switch (size) {
       case 'sm':

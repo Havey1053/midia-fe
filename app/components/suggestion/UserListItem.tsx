@@ -1,4 +1,3 @@
-import React from 'react'
 import { Button } from '@heroui/react'
 import Avatar from '../profile/Avatar'
 
@@ -11,14 +10,14 @@ interface UserListItemProps {
   className?: string
 }
 
-const UserListItem: React.FC<UserListItemProps> = ({
+const UserListItem = ({
   avatar,
   username,
   subtitle,
   isFollowing = false,
   onActionClick,
   className = ''
-}) => {
+}: UserListItemProps) => {
   return (
     <div
       className={`flex items-center justify-between w-full h-[38px] ${className}`}

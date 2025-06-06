@@ -1,6 +1,6 @@
 import { HeroUIProvider } from '@heroui/react'
-import { useNavigate, useHref } from 'react-router'
 import { ThemeProvider as NextThemeProvider } from 'next-themes'
+import { useNavigate, useHref } from 'react-router'
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate()

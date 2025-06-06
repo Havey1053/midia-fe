@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline'
 import { Image } from '@heroui/react'
 
@@ -9,12 +9,12 @@ interface PostImageCarouselProps {
   onImageChange?: (index: number) => void
 }
 
-const PostImageCarousel: React.FC<PostImageCarouselProps> = ({
+const PostImageCarousel = ({
   images,
   alt = 'Post content',
   className = '',
   onImageChange
-}) => {
+}: PostImageCarouselProps) => {
   const [currentIndex, setCurrentIndex] = useState(0)
 
   const handlePrevious = () => {
@@ -44,6 +44,7 @@ const PostImageCarousel: React.FC<PostImageCarouselProps> = ({
             <Image
               src={images[currentIndex]}
               alt={alt}
+              radius="none"
               height={468}
               width={468}
               className="object-cover"
@@ -85,6 +86,7 @@ const PostImageCarousel: React.FC<PostImageCarouselProps> = ({
                     : 'bg-white opacity-50'
                 }`}
                 aria-label={`Go to image ${images.indexOf(image) + 1}`}
+                type="button"
               />
             ))}
           </div>

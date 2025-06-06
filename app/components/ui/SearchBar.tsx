@@ -1,9 +1,9 @@
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline'
 import { Input } from '@heroui/react'
-import React from 'react'
+import { useState } from 'react'
 
 const SearchBar = () => {
-	const [searchQuery, setSearchQuery] = React.useState('')
+	const [searchQuery, setSearchQuery] = useState('')
 
 	const handleSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
 		const query = event.target.value

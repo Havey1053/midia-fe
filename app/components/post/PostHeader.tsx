@@ -1,4 +1,3 @@
-import React from 'react'
 import {
 	EllipsisHorizontalIcon,
 	CheckBadgeIcon
@@ -14,11 +13,7 @@ interface PostHeaderProps {
 	onMoreOptions?: () => void
 }
 
-const PostHeader: React.FC<PostHeaderProps> = ({
-	user,
-	timestamp,
-	onMoreOptions
-}) => {
+const PostHeader = ({ user, timestamp, onMoreOptions }: PostHeaderProps) => {
 	return (
 		<div className="flex items-center justify-center w-full max-w-[470px] h-14 bg-white rounded-lg">
 			<div className="flex items-center justify-between w-full px-1 py-2">

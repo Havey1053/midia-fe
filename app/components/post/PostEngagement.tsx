@@ -1,5 +1,3 @@
-import React from 'react'
-
 interface PostEngagementProps {
 	likes: {
 		count: number
@@ -13,11 +11,11 @@ interface PostEngagementProps {
 	className?: string
 }
 
-const PostEngagement: React.FC<PostEngagementProps> = ({
+const PostEngagement = ({
 	likes,
 	caption,
 	className = ''
-}) => {
+}: PostEngagementProps) => {
 	const formatLikesCount = (count: number) => {
 		return count.toLocaleString()
 	}

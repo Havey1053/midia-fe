@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline'
 import { Image } from '@heroui/react'
 
@@ -9,12 +9,12 @@ interface PostImageCarouselProps {
 	onImageChange?: (index: number) => void
 }
 
-const PostImageCarousel: React.FC<PostImageCarouselProps> = ({
+const PostImageCarousel = ({
 	images,
 	alt = 'Post content',
 	className = '',
 	onImageChange
-}) => {
+}: PostImageCarouselProps) => {
 	const [currentIndex, setCurrentIndex] = useState(0)
 
 	const handlePrevious = () => {
@@ -37,16 +37,14 @@ const PostImageCarousel: React.FC<PostImageCarouselProps> = ({
 	if (!images.length) return null
 
 	return (
-		<div
-			className={`relative rounded ${className}`}
-		>
+		<div className={`relative rounded ${className}`}>
 			<div className="relative w-full overflow-hidden rounded">
 				<div className="flex items-center justify-center">
 					<div className="relative w-full h-full">
 						<Image
 							src={images[currentIndex]}
 							alt={alt}
-							radius='none'
+							radius="none"
 							height={468}
 							width={468}
 							className="object-cover"

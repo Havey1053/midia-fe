@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import { ChevronRightIcon, ChevronLeftIcon } from '@heroicons/react/24/outline'
 import SuggestionCardHorizontal from './SuggestionCardHorizontal'
 
@@ -16,12 +16,12 @@ interface SuggestionsCarouselProps {
   className?: string
 }
 
-const SuggestionsCarousel: React.FC<SuggestionsCarouselProps> = ({
+const SuggestionsCarousel = ({
   users,
   onUserFollow,
   onUserDismiss,
   className = ''
-}) => {
+}: SuggestionsCarouselProps) => {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
   const [canScrollRight, setCanScrollRight] = useState(true)
@@ -78,10 +78,12 @@ const SuggestionsCarousel: React.FC<SuggestionsCarouselProps> = ({
       }
     }
 
-    updateScrollState()
+    // Initial check after mount
+    const timeout = setTimeout(updateScrollState, 0)
 
     return () => {
       isMounted.current = false
+      clearTimeout(timeout)
     }
   }, [])
 

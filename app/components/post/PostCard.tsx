@@ -7,8 +7,6 @@ import {
   PaperAirplaneIcon
 } from '@heroicons/react/24/outline'
 import { Input } from '@heroui/react'
-import React from 'react'
-
 import Comment from './Comment'
 import PostImageCarousel from './PostImageCarousel'
 import UserInfo from '../profile/UserInfo'
@@ -37,7 +35,7 @@ interface PostCardProps {
   }
 }
 
-const PostCard: React.FC<PostCardProps> = ({
+const PostCard = ({
   user,
   timestamp,
   image,
@@ -46,7 +44,7 @@ const PostCard: React.FC<PostCardProps> = ({
   comments,
   totalComments,
   likedBy
-}) => {
+}: PostCardProps) => {
   const images = Array.isArray(image) ? image : [image]
 
   const defaultLikedBy = likedBy || {

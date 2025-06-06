@@ -1,4 +1,3 @@
-import React from 'react'
 import SuggestionsCarousel from './SuggestionsCarousel'
 
 interface User {
@@ -17,14 +16,14 @@ interface SuggestionsSectionProps {
   className?: string
 }
 
-const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
+const SuggestionsSection = ({
   title = 'Suggestions for you',
   users,
   onSeeAll,
   onUserFollow,
   onUserDismiss,
   className = ''
-}) => {
+}: SuggestionsSectionProps) => {
   return (
     <div className={`flex flex-col gap-4 ${className}`}>
       <div className="flex items-center justify-between">

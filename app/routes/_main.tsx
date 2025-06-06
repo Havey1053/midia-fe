@@ -2,8 +2,7 @@ import React from 'react'
 import { Outlet } from 'react-router'
 import Header from '~/components/layout/header/Header'
 import LeftSidebar from '~/components/layout/left-nav/LeftSidebar'
-import RightSidebar from '~/components/layout/right-nav/RightSidebar'
-// import Header from '~/components/layout/Header'
+// import RightSidebar from '~/components/layout/right-nav/RightSidebar'
 import { Setting } from '~/components/setting/Setting'
 
 const MainLayout = () => {
@@ -34,14 +33,12 @@ const MainLayout = () => {
             // 	marginRight: 'var(--right-sidebar-width)'
             // }}
           >
+            <Setting />
             <Outlet />
           </main>
-          <RightSidebar />
+          {/*<RightSidebar />*/}
         </div>
       </div>
-      {/*<Header />*/}
-      <Setting />
-      <Outlet />
     </>
   )
 }

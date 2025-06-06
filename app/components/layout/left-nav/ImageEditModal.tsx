@@ -11,7 +11,6 @@ interface ImageEditModalProps {
 	onTaggedUsersChange: (
 		users: { username: string; x: number; y: number }[]
 	) => void
-	onBack: () => void
 	onSubmit: () => void
 }
 
@@ -40,7 +39,6 @@ const ImageEditModal = ({
 	taggedUsers,
 	onDescriptionChange,
 	onTaggedUsersChange,
-	onBack,
 	onSubmit
 }: ImageEditModalProps) => {
 	const [isTagging, setIsTagging] = useState(false)

@@ -73,7 +73,6 @@ const CreatePostModal = ({ isOpen, onClose }: CreatePostModalProps) => {
 							onTaggedUsersChange={(users) =>
 								setPostData((prev) => ({ ...prev, taggedUsers: users }))
 							}
-							onBack={() => setStep('upload')}
 							onSubmit={() => {
 								console.log('Post data:', postData)
 								handleClose()

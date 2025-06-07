@@ -11,6 +11,7 @@ import { BellIcon } from '@heroicons/react/24/outline'
 import ThemeSwitcher from './ThemeSwitcher'
 import { useNavigate } from 'react-router'
 import SearchBar from '~/components/ui/SearchBar'
+import BrandLogo from '~/components/ui/BrandLogo'
 
 const LayoutHeader = () => {
   const navigate = useNavigate()
@@ -26,18 +27,7 @@ const LayoutHeader = () => {
     >
       <div className="flex items-center gap-10">
         {/* Logo */}
-        <div className="flex-shrink-0">
-          <h1
-            className="text-4xl text-black dark:text-neutral-100 font-normal"
-            style={{
-              fontFamily:
-                'Fontspring-regular, Inter, ui-sans-serif, system-ui, sans-serif',
-              fontWeight: 400
-            }}
-          >
-            Midia
-          </h1>
-        </div>
+        <BrandLogo />
 
         {/* Search Bar */}
         <div className="flex-grow max-w-lg">

@@ -17,7 +17,7 @@ export const PersonalInformation = () => {
 
   return (
     <>
-      <div className="px-4 pt-4 pb-2">
+      <div className="px-4 pt-4 pb-2 dark:bg-gray-900">
         {/* Header */}
         <div className="mb-4 flex flex-col md:flex-row">
           <div className="md:w-1/4 pr-2"/>

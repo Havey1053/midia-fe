@@ -1,6 +1,6 @@
-import Sample from './Sample'
+import { Setting } from '~/routes/_main.sample/setting/Setting'
 
 const SamplePage = () => {
-  return <Sample />
+  return <Setting />
 }
 export default SamplePage

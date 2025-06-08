@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import React, { useState } from 'react'
 import { Checkbox, Input, Select, SelectItem } from '@heroui/react'
 import { FormField } from '~/components/setting/elements/FormField'
 
@@ -18,9 +18,10 @@ export const PersonalInformation = () => {
   return (
     <>
       <div className="px-4 pt-4 pb-2">
-        <div className="row">
-          <div className="col-1 form-label-width text-end pe-2"></div>
-          <div className="col-2">
+        {/* Header */}
+        <div className="mb-4 flex">
+          <div className="w-[194px] min-w-[194px] pr-2"></div>
+          <div className="flex-1">
             <h6 className="text-muted-instagram fw-semibold mb-2 personal-information">
               Personal information
             </h6>

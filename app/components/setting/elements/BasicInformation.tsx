@@ -16,19 +16,19 @@ export const BasicInformation = () => {
 
   return (
     <>
-      <div className="px-4 pt-4 pb-2">
+      <div className="px-4 pt-4 pb-2 dark:bg-gray-900">
         {/* Profile Header */}
-        <div className="mb-4 flex">
-          <div className="w-[194px] min-w-[194px] text-right pr-2">
+        <div className="mb-4 flex flex-wrap md:flex-nowrap items-center gap-4">
+          <div className="flex-shrink-0">
             <div className="ml-[135px] bg-gradient-to-tr from-orange-400 via-pink-500 to-purple-600 w-[50px] h-[50px] rounded-full flex items-center justify-center text-white font-bold">
               {username.at(0)?.toUpperCase()}
             </div>
           </div>
-          <div className="flex-1">
-            <h5 className="mb-1 font-normal text-base">{username}</h5>
+          <div>
+            <h5 className="mb-1 font-normal text-base dark:text-white">{username}</h5>
             <a
               href="#"
-              className="text-blue-500 no-underline font-bold text-sm"
+              className="text-blue-500 no-underline font-bold text-sm dark:text-blue-400"
             >
               Change profile photo
             </a>
@@ -53,7 +53,7 @@ export const BasicInformation = () => {
                   }))
                 }}
               />
-              <div className="text-gray-500 mt-2 text-xs leading-tight">
+              <div className="text-gray-500 dark:text-gray-400 mt-2 text-xs leading-tight">
                 Help people discover your account by using the name you're known
                 by: either your full name, nickname, or business name.
                 <br />
@@ -83,10 +83,10 @@ export const BasicInformation = () => {
                   }))
                 }}
               />
-              <div className="text-gray-500 mt-2 text-xs leading-tight">
+              <div className="text-gray-500 dark:text-gray-400 mt-2 text-xs leading-tight">
                 In most cases, you'll be able to change your username back to{' '}
                 {username} for another 14 days.
-                <a href="#" className="text-blue-500 no-underline mx-1">
+                <a href="#" className="text-blue-500 no-underline mx-1 dark:text-blue-400 hover:underline">
                   Learn more
                 </a>
               </div>
@@ -114,7 +114,7 @@ export const BasicInformation = () => {
                   }))
                 }}
               />
-              <div className="text-gray-500 mt-2 text-xs leading-tight">
+              <div className="text-gray-500 dark:text-gray-400 mt-2 text-xs leading-tight">
                 Editing your links is only available on mobile. Visit the
                 Instagram app and edit your profile to change the websites in
                 your bio.
@@ -147,7 +147,7 @@ export const BasicInformation = () => {
               />
               <div className="flex mt-1">
                 <small
-                  className="text-gray-500 text-xs leading-tight"
+                  className="text-gray-500 dark:text-gray-400 text-xs leading-tight"
                   id="charCount"
                 >
                   0 / 150

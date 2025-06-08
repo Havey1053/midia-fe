@@ -5,17 +5,17 @@ import { SettingNavigation } from '~/components/setting/elements/SettingNavigati
 
 export const Setting = () => {
   return (
-    <main className="ml-[20px]">
+    <main className="px-4 py-4 md:px-8 lg:px-8 dark:bg-gray-900 min-h-screen dark">
       <div className="w-full px-4 py-4">
         <div className="flex flex-wrap -mx-2">
           <div className="w-full md:w-1/5 px-2 mb-4">
             <SettingNavigation />
           </div>
           <div className="w-full md:w-4/5 px-2">
-            <div className="bg-white rounded-lg">
+            <div className="bg-white dark:bg-gray-800 rounded-lg">
               <div className="p-0">
                 <BasicInformation />
-                <hr className="border-gray-300" />
+                <hr className="border-gray-300 dark:border-gray-700" />
                 <PersonalInformation />
 
                 <div className="p-4 flex justify-center items-center gap-3">
@@ -25,7 +25,7 @@ export const Setting = () => {
                   >
                     Submit
                   </Button>
-                  <a href="#" className="text-blue-500 no-underline text-sm">
+                  <a href="#" className="text-blue-500 no-underline text-sm dark:text-blue-400">
                     Temporarily deactivate my account
                   </a>
                 </div>

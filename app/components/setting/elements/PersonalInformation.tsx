@@ -19,13 +19,13 @@ export const PersonalInformation = () => {
     <>
       <div className="px-4 pt-4 pb-2">
         {/* Header */}
-        <div className="mb-4 flex">
-          <div className="w-[194px] min-w-[194px] pr-2"></div>
+        <div className="mb-4 flex flex-col md:flex-row">
+          <div className="md:w-1/4 pr-2"/>
           <div className="flex-1">
-            <h6 className="text-muted-instagram fw-semibold mb-2 personal-information">
+            <h6 className="text-gray-600 dark:text-white font-semibold mb-2">
               Personal information
             </h6>
-            <p className="text-muted-instagram mb-4 describe">
+            <p className="text-gray-500 dark:text-gray-400 mb-4">
               Provide your personal information, even if the account is used for
               a business, a pet or something else. This won't be part of your
               public profile.
@@ -35,13 +35,13 @@ export const PersonalInformation = () => {
 
         {/* Email */}
         <FormField
-          className="email mt-2"
+          className="mt-2"
           text="Email"
           children={
             <>
               <Input
                 type="email"
-                className="py-1 email"
+                className="py-1 w-full"
                 placeholder="Email"
                 value={email}
                 onChange={(e) => {
@@ -52,20 +52,20 @@ export const PersonalInformation = () => {
                   }))
                 }}
               />
-              <p className="text-danger">{error.email}</p>
+              <p className="text-red-500 text-sm mt-1">{error.email}</p>
             </>
           }
         />
 
         {/* Phone number */}
         <FormField
-          className="phone mt-2"
+          className="mt-2"
           text="Phone number"
           children={
             <>
               <Input
                 type="tel"
-                className="py-1 phone"
+                className="py-1 w-full"
                 value={phoneNumber}
                 placeholder="Phone number"
                 onChange={(e) => {
@@ -76,19 +76,19 @@ export const PersonalInformation = () => {
                   }))
                 }}
               />
-              <p className="text-danger">{error.phoneNumber}</p>
+              <p className="text-red-500 text-sm mt-1">{error.phoneNumber}</p>
             </>
           }
         />
 
         {/* Gender */}
         <FormField
-          className="gender mt-2"
+          className="mt-2"
           text="Gender"
           children={
             <>
               <Select
-                className="py-1 gender"
+                className="py-1 w-full"
                 placeholder="Select gender"
                 selectedKeys={new Set(gender ? [gender] : [])}
                 onChange={(e) => {
@@ -101,7 +101,7 @@ export const PersonalInformation = () => {
                 <SelectItem key="female">Female</SelectItem>
                 <SelectItem key="custom">Custom</SelectItem>
               </Select>
-              <p className="text-red-500">{error.gender}</p>
+              <p className="text-red-500 text-sm mt-1">{error.gender}</p>
             </>
           }
         />
@@ -113,7 +113,7 @@ export const PersonalInformation = () => {
           children={
             <div className="form-check d-flex align-items-start">
               <Checkbox isSelected={suggestion} onValueChange={setSuggestion} />
-              <span className="text-sm leading-1-43 ">
+              <span className="text-sm leading-1-43 dark:text-gray-400">
                 Choose whether people can see similar account suggestions on
                 your profile, and whether your account can be suggested on other
                 profiles.

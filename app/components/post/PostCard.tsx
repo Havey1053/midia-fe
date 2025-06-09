@@ -1,158 +1,169 @@
+import { useRef, useState } from 'react'
 import {
   BookmarkIcon,
   ChatBubbleLeftIcon,
   EllipsisHorizontalIcon,
-  FaceSmileIcon,
-  HeartIcon,
-  PaperAirplaneIcon
+  HeartIcon as HeartOutline
 } from '@heroicons/react/24/outline'
-import { Input } from '@heroui/react'
-import Comment from './Comment'
+import {
+  HeartIcon as HeartSolid,
+  BookmarkIcon as BookmarkSolid
+} from '@heroicons/react/24/solid'
+import { Card, CardHeader, CardBody, CardFooter, Textarea } from '@heroui/react'
+import EmojiPicker from '../ui/EmojiPicker'
+import type { Post } from '~/lib/types'
 import PostImageCarousel from './PostImageCarousel'
-import UserInfo from '../profile/UserInfo'
-import PostEngagement from './PostEngagement'
+import Avatar from '../ui/Avatar'
 
-interface PostCardProps {
-  user: {
-    avatar: string
-    username: string
-    isVerified: boolean
-  }
-  timestamp: string
-  image: string | string[]
-  likes: number
-  caption: string
-  comments: Array<{
-    id?: string
-    username: string
-    content: string
-    mentions?: string[]
-  }>
-  totalComments: number
-  likedBy?: {
-    username: string
-    avatar: string
-  }
-}
+const PostCard = ({ post }: { post: Post }) => {
+  const [isLiked, setIsLiked] = useState(false)
+  const [isBookmarked, setIsBookmarked] = useState(false)
+  const [commentText, setCommentText] = useState('')
+  const [showComments, setShowComments] = useState(false)
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
 
-const PostCard = ({
-  user,
-  timestamp,
-  image,
-  likes,
-  caption,
-  comments,
-  totalComments,
-  likedBy
-}: PostCardProps) => {
-  const images = Array.isArray(image) ? image : [image]
-
-  const defaultLikedBy = likedBy || {
-    username: 'craig_love',
-    avatar:
-      'https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/6c4dba08-ac78-4fa8-bcca-2edc094ac102'
+  const handleEmojiSelect = (emoji: string) => {
+    const textarea = textareaRef.current
+    if (textarea) {
+      const { selectionStart: start, selectionEnd: end } = textarea
+      const updated =
+        commentText.slice(0, start) + emoji + commentText.slice(end)
+      setCommentText(updated)
+      setTimeout(() => {
+        textarea.focus()
+        textarea.selectionStart = textarea.selectionEnd = start + emoji.length
+      }, 0)
+    } else {
+      setCommentText(commentText + emoji)
+    }
   }
 
-  const handleUserClick = (username: string) => {
-    console.log('Navigate to user profile:', username)
+  const handleCommentSubmit = () => {
+    if (commentText.trim()) {
+      console.log('Comment submitted:', commentText)
+      setCommentText('')
+    }
   }
 
   return (
-    <div className="flex flex-col bg-white rounded-lg max-w-[470px]">
-      <div className="flex items-center justify-between p-2 bg-white rounded-t-lg border border-[#efefef] border-b-0">
-        <div className="flex items-center px-1 py-2">
-          <UserInfo
-            avatar={user.avatar}
-            username={user.username}
-            isVerified={user.isVerified}
-            timestamp={timestamp}
-            onClick={() => handleUserClick(user.username)}
-          />
-        </div>
-        <button type="button" className="p-2">
-          <EllipsisHorizontalIcon className="w-6 h-6 text-gray-600" />
-        </button>
-      </div>
+    <Card
+      className="mb-6 bg-transparent shadow-none border-b border-divider"
+      radius="none"
+    >
+      <CardHeader className="p-4 flex items-center justify-between">
+        <Avatar
+          avatar={post.user.avatar}
+          username={post.user.username}
+          isVerified={post.user.isVerified}
+          subtitle={post.user.subtitle}
+          timestamp={post.timestamp}
+          isFollowing={post.user.isFollowing}
+        />
 
-      <PostImageCarousel
-        images={images}
-        alt="Post content"
-        className="border-t-0 border-b-0"
-      />
+        <EllipsisHorizontalIcon
+          className="w-6 h-6 text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white cursor-pointer"
+          onClick={() => console.log('more options')}
+        />
+      </CardHeader>
 
-      <div className="p-3 border border-[#efefef] border-t-0 rounded-b-lg">
-        <div className="mb-3 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <button type="button" className="hover:text-gray-800">
-              <HeartIcon className="w-6 h-6 text-gray-600 stroke-2" />
-            </button>
-            <button type="button" className="hover:text-gray-800">
-              <ChatBubbleLeftIcon className="w-6 h-6 text-gray-600 stroke-2" />
-            </button>
-            <button type="button" className="hover:text-gray-800">
-              <PaperAirplaneIcon className="w-6 h-6 text-gray-600 rotate-45 stroke-2" />
-            </button>
+      <CardBody className="p-0">
+        <PostImageCarousel image={post.image} alt="Post content" />
+      </CardBody>
+
+      <CardFooter className="flex-col gap-4 p-4">
+        <div className="flex justify-between w-full">
+          <div className="flex gap-6">
+            <span
+              onClick={() => setIsLiked(!isLiked)}
+              className="cursor-pointer hover:scale-110 active:scale-95 transition-transform"
+            >
+              {isLiked ? (
+                <HeartSolid className="w-7 h-7 text-red-500" />
+              ) : (
+                <HeartOutline className="w-7 h-7 hover:text-red-500" />
+              )}
+            </span>
+            <span
+              onClick={() => setShowComments(!showComments)}
+              className="cursor-pointer hover:scale-110 active:scale-95 transition-transform"
+            >
+              <ChatBubbleLeftIcon className="w-7 h-7 hover:text-blue-500" />
+            </span>
           </div>
-          <button type="button" className="hover:text-gray-800">
-            <BookmarkIcon className="w-6 h-6 text-gray-600 stroke-2" />
-          </button>
+          <span
+            onClick={() => setIsBookmarked(!isBookmarked)}
+            className="cursor-pointer hover:scale-110 active:scale-95 transition-transform"
+          >
+            {isBookmarked ? (
+              <BookmarkSolid className="w-7 h-7 text-yellow-500" />
+            ) : (
+              <BookmarkIcon className="w-7 h-7 hover:text-yellow-500" />
+            )}
+          </span>
         </div>
 
-        <div className="mb-3">
-          <PostEngagement
-            likes={{
-              count: likes - 1,
-              likedBy: defaultLikedBy.username,
-              avatar: defaultLikedBy.avatar
-            }}
-            caption={{
-              username: user.username,
-              text: caption
-            }}
-            className="!w-full max-w-none"
-          />
-        </div>
+        <div className="w-full space-y-3">
+          <p className="text-sm font-bold text-gray-900 dark:text-white">
+            {(post.likes + (isLiked ? 1 : 0)).toLocaleString()} likes
+          </p>
+          <p className="text-sm text-gray-800 dark:text-gray-200">
+            <span className="font-bold cursor-pointer mr-1">
+              {post.user.username}
+            </span>
+            {post.caption}
+          </p>
 
-        <div className="mb-2">
-          <button type="button" className="text-sm text-[#8e8e8e]">
-            View all {totalComments} comments
-          </button>
-        </div>
+          {post.comments.length >= 0 && (
+            <span
+              onClick={() => setShowComments(!showComments)}
+              className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 cursor-pointer"
+            >
+              {showComments ? 'Hide' : 'View all'} {post.comments.length}{' '}
+              comments
+            </span>
+          )}
 
-        <div className="flex flex-col gap-2 mb-3">
-          {comments.map((comment) => (
-            <Comment
-              key={`${comment.id || `${comment.username}-${comment.content}`}`}
-              username={comment.username}
-              content={comment.content}
-              mentions={comment.mentions}
-              onUserClick={handleUserClick}
-            />
-          ))}
-        </div>
+          {showComments && (
+            <div className="text-sm text-gray-600 dark:text-gray-400 p-3 rounded-lg animate-fadeIn">
+              Comments section would appear here...
+            </div>
+          )}
 
-        <div className="flex items-center gap-2">
-          <div className="flex-1">
-            <Input
+          <div className="flex items-center gap-3 pt-2">
+            <Textarea
+              ref={textareaRef}
               placeholder="Add a comment…"
               variant="flat"
               size="sm"
+              value={commentText}
+              onValueChange={setCommentText}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault()
+                  handleCommentSubmit()
+                }
+              }}
+              minRows={1}
+              maxRows={3}
               classNames={{
-                base: 'flex-1',
-                mainWrapper: 'h-full',
                 input:
-                  'text-sm bg-transparent border-0 outline-0 ring-0 focus:ring-0 text-[#262626]',
-                inputWrapper:
-                  'bg-transparent shadow-none border-0 after:bg-transparent data-[hover=true]:bg-transparent group-data-[focus=true]:bg-transparent px-0'
+                  'text-sm bg-transparent border-0 outline-none ring-0 text-gray-800 dark:text-gray-200 placeholder-gray-500 dark:placeholder-gray-400',
+                inputWrapper: 'bg-transparent shadow-none px-0'
               }}
             />
+            {commentText.trim() && (
+              <span
+                onClick={handleCommentSubmit}
+                className="text-blue-500 text-sm font-medium cursor-pointer"
+              >
+                Post
+              </span>
+            )}
+            <EmojiPicker onEmojiSelect={handleEmojiSelect} />
           </div>
-          <button type="button" className="p-1">
-            <FaceSmileIcon className="w-5 h-5 text-gray-600" />
-          </button>
         </div>
-      </div>
-    </div>
+      </CardFooter>
+    </Card>
   )
 }
 

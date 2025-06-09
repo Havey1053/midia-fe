@@ -1,3 +1,5 @@
+import { Avatar } from "@heroui/react"
+
 interface UserInfoProps {
   avatar: string
   username: string
@@ -62,7 +64,7 @@ const UserInfo = ({
         <div
           className={`${sizeClasses.avatar} rounded-full bg-gray-100 ${borderClass} overflow-hidden`}
         >
-          <img
+          <Avatar
             src={avatar}
             alt={username}
             className="w-full h-full object-cover"

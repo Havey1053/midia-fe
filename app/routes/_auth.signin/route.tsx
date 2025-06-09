@@ -14,10 +14,10 @@ const SignInPage = () => {
         </CardBody>
         <CardFooter className="justify-center">
           <p className="text-center mt-4">
-            Don't have an account?{' '}
+            Don't have an account?
             <Link className="underline text-primary" to="/signup">
               Sign Up now
-            </Link>{' '}
+            </Link>
           </p>
         </CardFooter>
       </Card>

@@ -22,7 +22,7 @@ const PostEngagement = ({
 
   return (
     <div className={`relative w-[440px] bg-transparent pt-3 ${className}`}>
-      <div className="absolute left-0 top-3 w-[263px] h-[19px] bg-white flex items-center">
+      <div className="absolute left-0 top-3  h-[19px] flex items-center">
         <div className="flex items-center gap-1">
           <div className="w-[17px] h-[17px] rounded-full overflow-hidden flex-shrink-0">
             <img

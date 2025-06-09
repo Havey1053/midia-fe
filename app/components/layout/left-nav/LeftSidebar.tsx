@@ -36,7 +36,7 @@ const LeftSidebar = () => {
       icon: <PlusCircleIcon className="size-6 min-w-[1.5rem]" />,
       activeIcon: <PlusCircleIconSolid className="size-6 min-w-[1.5rem]" />,
       label: 'Create',
-      onClick: () => setIsModalOpen(true) // Will be defined in component
+      onClick: () => setIsModalOpen(true)
     },
     {
       icon: (
@@ -49,38 +49,28 @@ const LeftSidebar = () => {
       path: '/#'
     }
   ]
+
   return (
     <>
-      <aside className="sticky left-0 top-0 h-screen w-16 md:w-[clamp(180px,calc(180px+((100vw-1600px)*0.46875)),300px)] bg-white dark:bg-neutral-800 border-r border-neutral-300 dark:border-neutral-600 py-6 overflow-y-auto">
-        <div className="mb-4 flex justify-center">
-          <div className="flex-shrink-0">
-            <h1
-              className="text-4xl text-black dark:text-neutral-100 font-normal"
-              style={{
-                fontFamily:
-                  'Fontspring-regular, Inter, ui-sans-serif, system-ui, sans-serif',
-                fontWeight: 400
-              }}
-            >
-              LOVE
-            </h1>
-          </div>
-        </div>
-        <nav>
-          <ul>
+      <aside className="sticky top-[60px] left-0 h-screen w-16 md:w-[clamp(180px,calc(180px+((100vw-1600px)*0.46875)),300px)] bg-neutral-100 dark:bg-neutral-900 py-6 overflow-y-auto">
+
+        <nav className="flex flex-col">
+          <ul className="flex flex-col gap-4">
             {navigationItems.map((item) => (
-              <NavigationItem
-                key={item.label}
-                icon={item.icon}
-                activeIcon={item.activeIcon}
-                label={item.label}
-                path={item.path || ''}
-                onClick={item.onClick}
-              />
+              <li key={item.label}>
+                <NavigationItem
+                  icon={item.icon}
+                  activeIcon={item.activeIcon}
+                  label={item.label}
+                  path={item.path || ''}
+                  onClick={item.onClick}
+                />
+              </li>
             ))}
           </ul>
         </nav>
       </aside>
+
       <CreatePostModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}

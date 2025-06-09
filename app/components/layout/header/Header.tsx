@@ -21,7 +21,7 @@ const LayoutHeader = () => {
 
   return (
     <header
-      className="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-neutral-800 flex items-center justify-between w-screen h-[60px] px-7 border-b border-neutral-300 dark:border-neutral-600"
+      className="fixed top-0 left-0 right-0 z-50 bg-neutral-100 dark:bg-neutral-900 flex items-center justify-between w-screen h-[60px] px-7 border-neutral-300 dark:border-neutral-600"
       role="banner"
     >
       <div className="flex items-center gap-10">
@@ -39,14 +39,15 @@ const LayoutHeader = () => {
           </h1>
         </div>
 
-        {/* Search Bar */}
-        <div className="flex-grow max-w-lg">
-          <SearchBar />
-        </div>
+
       </div>
 
       {/* Right Side: Theme Switcher, Notifications, User Menu */}
       <div className="flex items-center gap-6">
+                {/* Search Bar */}
+        <div className="flex-grow max-w-lg">
+          <SearchBar />
+        </div>
         <ThemeSwitcher />
 
         {/* Notifications Dropdown */}

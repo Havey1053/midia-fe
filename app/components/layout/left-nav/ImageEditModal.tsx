@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react'
-import { FaceSmileIcon } from '@heroicons/react/24/outline'
 import { Button } from '@heroui/react'
 import UserTagModal from './UserTagModal'
+import EmojiPicker from '~/components/ui/EmojiPicker'
 
 interface ImageEditModalProps {
   image: File | null
@@ -15,24 +15,6 @@ interface ImageEditModalProps {
 }
 
 const MAX_CHARS = 200
-const EMOJIS = [
-  '😀',
-  '😂',
-  '😍',
-  '🥰',
-  '😎',
-  '😭',
-  '👍',
-  '🔥',
-  '🎉',
-  '🥳',
-  '😡',
-  '😱',
-  '🤔',
-  '😇',
-  '😅'
-]
-
 const ImageEditModal = ({
   image,
   description,
@@ -43,7 +25,6 @@ const ImageEditModal = ({
 }: ImageEditModalProps) => {
   const [isTagging, setIsTagging] = useState(false)
   const [clickPosition, setClickPosition] = useState({ x: 0, y: 0 })
-  const [showEmoji, setShowEmoji] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   const handleImageClick = (event: React.MouseEvent<HTMLImageElement>) => {
@@ -63,8 +44,7 @@ const ImageEditModal = ({
     }
   }
 
-  const handleEmojiClick = (emoji: string) => {
-    // Thêm emoji vào vị trí con trỏ hoặc cuối chuỗi
+  const handleEmojiSelect = (emoji: string) => {
     if (textareaRef.current) {
       const textarea = textareaRef.current
       const start = textarea.selectionStart
@@ -73,7 +53,6 @@ const ImageEditModal = ({
         description.slice(0, start) + emoji + description.slice(end)
       if (newValue.length <= MAX_CHARS) {
         onDescriptionChange(newValue)
-        // Đặt lại vị trí con trỏ sau emoji
         setTimeout(() => {
           textarea.focus()
           textarea.selectionStart = textarea.selectionEnd = start + emoji.length
@@ -84,7 +63,6 @@ const ImageEditModal = ({
         onDescriptionChange(description + emoji)
       }
     }
-    setShowEmoji(false)
   }
 
   return (
@@ -134,30 +112,10 @@ const ImageEditModal = ({
 
         <div className="p-4 border-t border-gray-200 dark:border-neutral-700 relative">
           <div className="flex items-center justify-between">
-            <div className="relative">
-              <Button
-                isIconOnly
-                variant="light"
-                className="p-2 hover:bg-gray-100 dark:hover:bg-neutral-700 rounded-full"
-                onClick={() => setShowEmoji((v) => !v)}
-              >
-                <FaceSmileIcon className="w-6 h-6" />
-              </Button>
-              {showEmoji && (
-                <div className="absolute left-0 bottom-12 z-10 bg-white dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 rounded-lg shadow-lg p-2 flex flex-wrap gap-1 w-56">
-                  {EMOJIS.map((emoji) => (
-                    <button
-                      key={emoji}
-                      className="text-2xl p-1 hover:bg-gray-100 dark:hover:bg-neutral-700 rounded"
-                      onClick={() => handleEmojiClick(emoji)}
-                      type="button"
-                    >
-                      {emoji}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+            <EmojiPicker
+              onEmojiSelect={handleEmojiSelect}
+              iconClassName="hover:bg-gray-100 dark:hover:bg-neutral-700"
+            />
             <span
               className={`text-sm ${description.length === MAX_CHARS ? 'text-red-500' : 'text-gray-500'}`}
             >
@@ -170,12 +128,12 @@ const ImageEditModal = ({
           <Button
             color="primary"
             className="w-full"
-            onClick={onSubmit}
+            onPress={onSubmit}
             type="button"
           >
             Share
           </Button>
-        </div>
+        </div>  
       </div>
 
       {isTagging && (

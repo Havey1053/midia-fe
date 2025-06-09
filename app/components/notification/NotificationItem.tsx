@@ -1,5 +1,5 @@
 import { Avatar, Button } from '@heroui/react'
-import { type NotificationType } from './types'
+import { type NotificationType } from './NotificationDropdown'
 
 interface NotificationItemProps {
 	notification: NotificationType

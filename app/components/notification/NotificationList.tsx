@@ -1,5 +1,5 @@
 import NotificationSection from './NotificationSection'
-import { type NotificationType } from './types'
+import { type NotificationType } from './NotificationDropdown'
 
 const NotificationList = () => {
 	const notifications: Record<string, NotificationType[]> = {

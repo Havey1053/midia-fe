@@ -118,7 +118,6 @@ const NotificationDropdown = () => {
 			return updated
 		})
 
-		// Update unread count
 		setUnreadCount(prev => Math.max(0, prev - 1))
 	}
 
@@ -171,7 +170,7 @@ const NotificationDropdown = () => {
 				onAction={handleNotificationClick}
 			>
 				<DropdownSection>
-					<DropdownItem key="header" isReadOnly className="opacity-100 cursor-default">
+					<DropdownItem key="header" isReadOnly className="opacity-100 cursor-default data-[hover=true]:bg-transparent">
 						<div className="px-2 py-2">
 							<h1 className="text-2xl font-bold font-roboto">Notifications</h1>
 						</div>

@@ -30,15 +30,26 @@ const schema = z.object({
     .min(3, { message: 'Username must be at least 3 characters long' }),
   firstName: z.string().min(1, { message: 'First name is required' }),
   lastName: z.string(),
-  dob: z.custom<DateValue | null | undefined>(
-    (val) => val !== null && val !== undefined,
-    {
+  dob: z
+    .custom<DateValue | null>((val) => val !== null, {
       message: 'Date of birth is required'
-    }
-  )
+    })
+    .superRefine((val, ctx) => {
+      if (!val) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Date of birth is required',
+          path: ctx.path
+        })
+        return z.NEVER
+      }
+    })
+    .transform((val) => {
+      return val ? format(val.toString(), 'yyyy-MM-dd') : ''
+    })
 })
 
-const SIGN_UP_MUT = gql`
+const REGISTRATION_MUT = gql`
   mutation register($input: RegisterUserInput!) {
     registerUser(input: $input) {
       id
@@ -48,7 +59,7 @@ const SIGN_UP_MUT = gql`
 `
 
 const SignUpForm = () => {
-  const { control, handleSubmit, formState, setError } = useForm({
+  const { control, handleSubmit, formState } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
       email: '',
@@ -59,29 +70,17 @@ const SignUpForm = () => {
       dob: null
     }
   })
-  const [register, { data: respData, error: registerError }] = useMutation<
+  const [register, { error: registerError }] = useMutation<
     RegisterUserResp,
     RegisterUserInput
-  >(SIGN_UP_MUT)
+  >(REGISTRATION_MUT)
 
   const navigate = useNavigate()
 
   const onSubmit = (data: z.infer<typeof schema>) => {
-    if (data.dob?.year! < 1900) {
-      setError('dob', { message: 'Year must be greater than 1900' })
-      return
-    }
-
-    const input = {
-      ...data,
-      dob: format(
-        new Date(data.dob?.year!, data.dob?.month! - 1, data.dob?.day),
-        'yyyy-MM-dd'
-      )
-    }
-
+    console.log('form submitted', data)
     register({
-      variables: { input },
+      variables: { input: data },
       onCompleted: () => {
         addToast({
           title: 'Success',

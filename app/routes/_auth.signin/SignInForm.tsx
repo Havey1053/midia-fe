@@ -1,13 +1,13 @@
 import { Button, Form, Input } from '@heroui/react'
 import { Controller, useForm } from 'react-hook-form'
+import PasswordInput from '~/components/ui/PasswordInput'
 import { zodResolver } from '@hookform/resolvers/zod'
-import z from 'zod'
+import { z } from 'zod'
 
 const schema = z.object({
-  email: z
+  emailOrUserName: z
     .string()
-    .email({ message: 'Invalid email address' })
-    .min(1, { message: 'Email is required' }),
+    .min(1, { message: 'Email or username is required' }),
   password: z
     .string()
     .min(8, { message: 'Password must be at least 8 characters long' })
@@ -16,13 +16,13 @@ const schema = z.object({
 const SignInForm = () => {
   const { control, handleSubmit } = useForm({
     defaultValues: {
-      email: '',
+      emailOrUserName: '',
       password: ''
     },
     resolver: zodResolver(schema)
   })
 
-  const onSubmit = async (data: z.infer<typeof schema>) => {
+  const onSubmit = (data: z.infer<typeof schema>) => {
     console.log('Form submitted:', data)
   }
 
@@ -30,7 +30,7 @@ const SignInForm = () => {
     <Form className="w-full max-w-md gap-4" onSubmit={handleSubmit(onSubmit)}>
       <Controller
         control={control}
-        name="email"
+        name="emailOrUserName"
         render={({
           field: { name, value, onChange, onBlur, ref },
           fieldState: { invalid, error }
@@ -58,7 +58,7 @@ const SignInForm = () => {
           field: { name, value, onChange, onBlur, ref },
           fieldState: { invalid, error }
         }) => (
-          <Input
+          <PasswordInput
             ref={ref}
             name={name}
             value={value}
@@ -67,13 +67,6 @@ const SignInForm = () => {
             onBlur={onBlur}
             errorMessage={error?.message}
             isRequired
-            label="Password"
-            type="password"
-            validationBehavior="aria"
-            autoComplete="current-password"
-            autoCorrect="off"
-            autoCapitalize="none"
-            spellCheck="false"
           />
         )}
       />

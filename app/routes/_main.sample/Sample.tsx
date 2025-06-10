@@ -49,7 +49,7 @@ const Sample = () => {
       <Card className="p-4">
         <b>Post Image Carousel:</b>
         <PostImageCarousel
-          images={[
+          image={[
             'https://images.unsplash.com/photo-1575936123452-b67c3203c357?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8aW1hZ2V8ZW58MHx8MHx8fDA%3D',
             'https://media.istockphoto.com/id/814423752/photo/eye-of-model-with-colorful-art-make-up-close-up.jpg?s=612x612&w=0&k=20&c=l15OdMWjgCKycMMShP8UK94ELVlEGvt7GmB_esHWPYE=',
             'https://media.istockphoto.com/id/1482826042/photo/railroad.jpg?s=612x612&w=0&k=20&c=g0WFmccSZ7f38TRgXuixjB1fDKcofcb6nW-9sEL6J0M='

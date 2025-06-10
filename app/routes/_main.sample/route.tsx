@@ -1,4 +1,4 @@
-import { Setting } from '~/routes/_main.sample/setting/Setting'
+import { Setting } from '~/components/setting/Setting'
 
 const SamplePage = () => {
   return <Setting />

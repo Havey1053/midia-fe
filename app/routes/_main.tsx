@@ -2,7 +2,7 @@ import React from 'react'
 import { Outlet } from 'react-router'
 import Header from '~/components/layout/header/Header'
 import LeftSidebar from '~/components/layout/left-nav/LeftSidebar'
-// import RightSidebar from '~/components/layout/right-nav/RightSidebar'
+import RightSidebar from '~/components/layout/right-nav/RightSidebar'
 
 const MainLayout = () => {
   return (
@@ -21,7 +21,7 @@ const MainLayout = () => {
           }
         `}
       </style>
-      <div className="relative min-h-screen">
+      <div className="relative min-h-screen dark">
         <Header />
         <div className="flex pt-[60px]">
           <LeftSidebar />
@@ -34,7 +34,7 @@ const MainLayout = () => {
           >
             <Outlet />
           </main>
-          {/*<RightSidebar />*/}
+          <RightSidebar />
         </div>
       </div>
     </>

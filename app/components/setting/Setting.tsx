@@ -12,7 +12,7 @@ export const Setting = () => {
             <SettingNavigation />
           </div>
           <div className="w-full md:w-4/5 px-2">
-            <div className="bg-white dark:bg-gray-800 rounded-lg">
+            <div className="bg-white dark:bg-gray-900 rounded-lg">
               <div className="p-0">
                 <BasicInformation />
                 <hr className="border-gray-300 dark:border-gray-700" />

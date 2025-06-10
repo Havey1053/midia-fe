@@ -145,7 +145,7 @@ const ProfilePage = () => {
       </div>
 
       <div className="mt-4">
-        {activeTab === 'posts' ? <ProfileGrid posts={posts} /> : <Outlet />}
+        {activeTab === 'posts' ? <ProfileGrid /> : <Outlet />}
       </div>
     </div>
   )

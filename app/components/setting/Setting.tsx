@@ -5,7 +5,7 @@ import { SettingNavigation } from '~/components/setting/elements/SettingNavigati
 
 export const Setting = () => {
   return (
-    <main className="px-4 py-4 md:px-8 lg:px-8 dark:bg-gray-900 min-h-screen dark">
+    <main className="px-4 py-4 md:px-8 lg:px-8 dark:bg-gray-900 min-h-screen">
       <div className="w-full px-4 py-4">
         <div className="flex flex-wrap -mx-2">
           <div className="w-full md:w-1/5 px-2 mb-4">

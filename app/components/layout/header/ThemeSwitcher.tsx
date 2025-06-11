@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react'
 import { useTheme } from 'next-themes'
 import { Button } from '@heroui/react'
 import { MoonIcon, SunIcon } from '@heroicons/react/24/solid'
+import { cn } from '~/lib/utils'
 
-const ThemeSwitcher = () => {
+const ThemeSwitcher = ({ className }: { className?: string }) => {
   const [mounted, setMounted] = useState(false)
   const { theme, setTheme } = useTheme()
 
@@ -21,7 +22,7 @@ const ThemeSwitcher = () => {
       isIconOnly
       variant="bordered"
       radius="full"
-      className="border border-foreground-400"
+      className={cn('border border-foreground-400', className)}
       onPress={toggleTheme}
     >
       {theme === 'light' ? (

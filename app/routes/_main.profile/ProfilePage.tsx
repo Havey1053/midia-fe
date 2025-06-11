@@ -1,17 +1,15 @@
 import {
   PhotoIcon,
-  FilmIcon,
   TagIcon,
   BookmarkIcon
 } from '@heroicons/react/24/outline'
 import {
   PhotoIcon as PhotoIconSolid,
-  FilmIcon as FilmIconSolid,
   TagIcon as TagIconSolid,
   BookmarkIcon as BookmarkIconSolid
 } from '@heroicons/react/24/solid'
 import ProfileInfo from './ProfileInfo'
-import { NavLink, Outlet, useLocation } from 'react-router'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import ProfileGrid from './ProfileGrid'
 
 const mockProfileData = {
@@ -33,7 +31,7 @@ const mockProfileData = {
   }))
 }
 
-type TabType = 'posts' | 'saved' | 'reels' | 'tagged'
+type TabType = 'posts' | 'saved' | 'tagged'
 
 const ProfilePage = () => {
   const {
@@ -73,13 +71,6 @@ const ProfilePage = () => {
       to: 'saved'
     },
     {
-      type: 'reels',
-      label: 'REELS',
-      icon: FilmIcon,
-      activeIcon: FilmIconSolid,
-      to: 'reels'
-    },
-    {
       type: 'tagged',
       label: 'TAGGED',
       icon: TagIcon,
@@ -94,7 +85,6 @@ const ProfilePage = () => {
 
     const firstSegment = subpath.split('/')[0]
     if (firstSegment === 'saved') return 'saved'
-    if (firstSegment === 'reels') return 'reels'
     if (firstSegment === 'tagged') return 'tagged'
 
     return 'posts'
@@ -117,7 +107,7 @@ const ProfilePage = () => {
       />
 
       <div className="mt-8 border-t border-gray-300 dark:border-gray-700">
-        <div className="flex justify-center gap-16">
+        <div className="flex justify-center gap-8">
           {tabs.map((tab) => {
             const Icon = activeTab === tab.type ? tab.activeIcon : tab.icon
 
@@ -126,8 +116,8 @@ const ProfilePage = () => {
                 key={tab.type}
                 to={tab.to}
                 end={tab.type === 'posts'}
-                className={({ isActive }) =>
-                  `flex items-center gap-2 px-4 py-3 border-t-2 
+                className={({ isActive }: { isActive: boolean }) =>
+                  `flex items-center gap-1.5 px-3 py-2.5 border-t-2 text-xs
                    transition-all duration-200 ease-in-out
                    ${
                      isActive
@@ -136,8 +126,8 @@ const ProfilePage = () => {
                    }`
                 }
               >
-                <Icon className="w-6 h-6" />
-                <span className="text-sm font-semibold">{tab.label}</span>
+                <Icon className="w-4 h-4" />
+                <span className="font-medium">{tab.label}</span>
               </NavLink>
             )
           })}
@@ -145,7 +135,7 @@ const ProfilePage = () => {
       </div>
 
       <div className="mt-4">
-        {activeTab === 'posts' ? <ProfileGrid /> : <Outlet />}
+        {activeTab === 'posts' ? <ProfileGrid posts={posts} /> : <Outlet />}
       </div>
     </div>
   )

@@ -1,6 +1,6 @@
 import ProfileThumbnail from './ProfileThumbnail'
 import React, { useState } from 'react';
-import ProfilePostsCommentModal from '~/routes/_main.profile/ProfilePostsCommentModal';
+import ProfilePostsCommentModal from './ProfilePostsCommentModal';
 
 interface PostData {
   id: string;
@@ -73,24 +73,17 @@ const mockPosts: PostData[] = [
   },
 ];
 
-interface ProfileGridProps {
-  posts: { id: string; imageUrl: string; altText: string }[]
-}
-
-const ProfileGrid = ({ }: ProfileGridProps) => {
+const ProfileGrid = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedPost, setSelectedPost] = useState<PostData | null>(null);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
-  const handlePostClick = (post: PostData, idx: number) => {
-    setSelectedPost(post);
+  const handlePostClick = (idx: number) => {
     setSelectedIndex(idx);
     setIsModalOpen(true);
   };
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
-    setSelectedPost(null);
     setSelectedIndex(null);
   };
 
@@ -102,12 +95,12 @@ const ProfileGrid = ({ }: ProfileGridProps) => {
           src={post.imageUrl}
           alt={post.altText}
           likes={post.likeCount}
-          comments={post.comments.length}
-          onClick={() => handlePostClick(post, idx)}
+          comments={post.commentCount}
+          onClick={() => handlePostClick(idx)}
         />
       ))}
 
-      {selectedPost !== null && selectedIndex !== null && (
+      {selectedIndex !== null && (
         <ProfilePostsCommentModal
           isOpen={isModalOpen}
           onClose={handleCloseModal}

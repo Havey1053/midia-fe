@@ -11,6 +11,7 @@ import { BellIcon } from '@heroicons/react/24/outline'
 import ThemeSwitcher from './ThemeSwitcher'
 import { useNavigate } from 'react-router'
 import SearchBar from '~/components/ui/SearchBar'
+import BrandLogo from '~/components/ui/BrandLogo'
 
 const LayoutHeader = () => {
   const navigate = useNavigate()
@@ -21,32 +22,22 @@ const LayoutHeader = () => {
 
   return (
     <header
-      className="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-neutral-800 flex items-center justify-between w-screen h-[60px] px-7 border-b border-neutral-300 dark:border-neutral-600"
+      className="fixed top-0 left-0 right-0 z-50 bg-neutral-100 dark:bg-neutral-900 flex items-center justify-between w-screen h-[60px] px-7 border-neutral-300 dark:border-neutral-600"
       role="banner"
     >
       <div className="flex items-center gap-10">
         {/* Logo */}
-        <div className="flex-shrink-0">
-          <h1
-            className="text-4xl text-black dark:text-neutral-100 font-normal"
-            style={{
-              fontFamily:
-                'Fontspring-regular, Inter, ui-sans-serif, system-ui, sans-serif',
-              fontWeight: 400
-            }}
-          >
-            Midia
-          </h1>
-        </div>
+        <BrandLogo />
 
-        {/* Search Bar */}
-        <div className="flex-grow max-w-lg">
-          <SearchBar />
-        </div>
+
       </div>
 
       {/* Right Side: Theme Switcher, Notifications, User Menu */}
       <div className="flex items-center gap-6">
+                {/* Search Bar */}
+        <div className="flex-grow max-w-lg">
+          <SearchBar />
+        </div>
         <ThemeSwitcher />
 
         {/* Notifications Dropdown */}

@@ -7,12 +7,12 @@ export const Setting = () => {
   return (
     <main className="px-4 py-4 md:px-8 lg:px-8 dark:bg-gray-900 min-h-screen">
       <div className="w-full px-4 py-4">
-        <div className="flex flex-wrap -mx-2">
-          <div className="w-full md:w-1/5 px-2 mb-4">
+        <div className="flex flex-wrap -mx-2 min-h-full h-full">
+          <div className="w-full md:w-1/5 mb-4 h-full">
             <SettingNavigation />
           </div>
-          <div className="w-full md:w-4/5 px-2">
-            <div className="bg-white dark:bg-gray-900 rounded-lg">
+          <div className="w-full md:w-4/5 h-full">
+            <div className="bg-white dark:bg-gray-900 rounded-lg h-full">
               <div className="p-0">
                 <BasicInformation />
                 <hr className="border-gray-300 dark:border-gray-700" />

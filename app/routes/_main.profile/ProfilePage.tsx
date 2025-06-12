@@ -9,7 +9,7 @@ import {
   BookmarkIcon as BookmarkIconSolid
 } from '@heroicons/react/24/solid'
 import ProfileInfo from './ProfileInfo'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import ProfileGrid from './ProfileGrid'
 
 const mockProfileData = {

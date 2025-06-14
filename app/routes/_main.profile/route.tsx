@@ -1,4 +1,4 @@
-import ProfilePage from './ProfilePage'
+import ProfilePage from './elements/ProfilePage'
 
 export default function ProfileIndex() {
   return (

@@ -3,6 +3,7 @@ import { BookmarkIcon, PaperAirplaneIcon, FaceSmileIcon, HeartIcon, ChevronLeftI
 import { Modal } from '@heroui/react';
 import EmojiPicker, { Theme } from 'emoji-picker-react';
 import { useNavigate, useLocation } from 'react-router';
+import { motion } from 'framer-motion';
 
 interface EmojiClickData {
   emoji: string;
@@ -46,6 +47,18 @@ const ProfilePostsCommentModal: React.FC<ProfilePostsCommentModalProps> = ({ isO
   const commentInputRef = useRef<HTMLInputElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const emojiPickerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen) {
@@ -140,23 +153,28 @@ const ProfilePostsCommentModal: React.FC<ProfilePostsCommentModalProps> = ({ isO
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      className="fixed inset-0 overflow-hidden z-50"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-0"
+      backdrop="transparent"
     >
-      <div className="min-h-screen px-4 text-center">
-        {/* Overlay */}
-        <div 
-          className={`fixed inset-0 bg-black/10 z-[40] transition-opacity duration-300 ${isOpen ? 'opacity-100' : 'opacity-0'}`}
-          onClick={onClose}
-          role="presentation"
-        />
+      {/* Overlay */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.2 }}
+        className="fixed inset-0 bg-black/10 backdrop-blur-sm z-[90]"
+        onClick={onClose}
+        role="presentation"
+        aria-hidden="true"
+      />
 
+      <div className="min-h-screen w-full text-center">
         {/* Navigation Buttons */}
-        <div className={`fixed left-3 top-1/2 -translate-y-1/2 z-[100] transition-all duration-300 ${isOpen ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-5'}`}>
+        <div className={`fixed left-6 top-1/2 -translate-y-1/2 z-[110] transition-all duration-300 ${isOpen ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-5'}`}>
           <button
             className="bg-white dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-black dark:text-white rounded-full p-1.5 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed shadow cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
             onClick={() => {
               setSelectedIndex(selectedIndex - 1);
-              navigate(`?post=${selectedIndex - 1}`, { replace: true });
             }}
             disabled={selectedIndex === 0}
             aria-label="Bài trước"
@@ -165,12 +183,11 @@ const ProfilePostsCommentModal: React.FC<ProfilePostsCommentModalProps> = ({ isO
           </button>
         </div>
 
-        <div className={`fixed right-3 top-1/2 -translate-y-1/2 z-[100] transition-all duration-300 ${isOpen ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-5'}`}>
+        <div className={`fixed right-6 top-1/2 -translate-y-1/2 z-[110] transition-all duration-300 ${isOpen ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-5'}`}>
           <button
             className="bg-white dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-black dark:text-white rounded-full p-1.5 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed shadow cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
             onClick={() => {
               setSelectedIndex(selectedIndex + 1);
-              navigate(`?post=${selectedIndex + 1}`, { replace: true });
             }}
             disabled={selectedIndex === posts.length - 1}
             aria-label="Bài kế tiếp"
@@ -183,10 +200,7 @@ const ProfilePostsCommentModal: React.FC<ProfilePostsCommentModalProps> = ({ isO
         <div className={`fixed top-4 right-4 z-[100] transition-all duration-300 ${isOpen ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-5'}`}>
           <button
             className="bg-white dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-black dark:text-white rounded-full p-1.5 transition-all duration-300 shadow cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-            onClick={() => {
-              onClose();
-              navigate(location.pathname, { replace: true });
-            }}
+            onClick={onClose}
             aria-label="Đóng"
           >
             <XMarkIcon className="h-5 w-5" aria-hidden="true" />
@@ -196,7 +210,7 @@ const ProfilePostsCommentModal: React.FC<ProfilePostsCommentModalProps> = ({ isO
         {/* Modal Content */}
         <div className="flex justify-center items-center h-full min-h-screen">
           <div 
-            className={`w-full max-w-6xl h-[95vh] min-h-[400px] overflow-hidden text-left bg-white dark:bg-black shadow-xl rounded-lg z-[50] transform transition-all duration-300 ${isOpen ? 'opacity-100' : 'opacity-0'}`}
+            className={`w-full max-w-[80vw] h-[90vh] min-h-[400px] overflow-hidden text-left bg-white dark:bg-black shadow-xl rounded-lg z-[100] transform transition-all duration-300 ${isOpen ? 'opacity-100' : 'opacity-0'}`}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex h-full min-h-[400px]">

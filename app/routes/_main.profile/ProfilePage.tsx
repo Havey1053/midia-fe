@@ -11,6 +11,8 @@ import {
 import ProfileInfo from './ProfileInfo'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import ProfileGrid from './ProfileGrid'
+import ProfilePostsCommentModal from './ProfilePostsCommentModal'
+import { useState } from 'react'
 
 const mockProfileData = {
   username: 'diddy',
@@ -92,6 +94,21 @@ const ProfilePage = () => {
 
   const activeTab = getActiveTab()
 
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedPost, setSelectedPost] = useState<any>(null);
+  const [selectedPostIndex, setSelectedPostIndex] = useState(0);
+
+  const handlePostClick = (postData: any, index: number) => {
+    setSelectedPost(postData);
+    setSelectedPostIndex(index);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setSelectedPost(null);
+  };
+
   return (
     <div className="max-w-4xl mx-auto px-4">
       <ProfileInfo
@@ -137,6 +154,17 @@ const ProfilePage = () => {
       <div className="mt-4">
         {activeTab === 'posts' ? <ProfileGrid posts={posts} /> : <Outlet />}
       </div>
+
+      {isModalOpen && selectedPost && (
+        <ProfilePostsCommentModal
+          isOpen={isModalOpen}
+          onClose={handleCloseModal}
+          post={selectedPost}
+          posts={posts}
+          selectedIndex={selectedPostIndex}
+          setSelectedIndex={setSelectedPostIndex}
+        />
+      )}
     </div>
   )
 }

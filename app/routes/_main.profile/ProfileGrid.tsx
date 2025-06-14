@@ -46,7 +46,7 @@ const mockPosts: PostData[] = [
     commentCount: 3,
     username: 'user1',
     comments: [
-        { id: 'c6', username: 'userC', text: 'Great photo. Nice!' },
+        { id: 'c6', username: 'user123', text: 'Great photo. Nice!' },
     ]
   },
   {

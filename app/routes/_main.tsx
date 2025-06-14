@@ -1,3 +1,4 @@
+// MainLayout.tsx
 import { Outlet } from 'react-router';
 import Header from '~/components/layout/header/Header';
 import LeftSidebar from '~/components/layout/left-nav/LeftSidebar';
@@ -25,7 +26,7 @@ const MainLayout = () => {
       {/* Main Content + Header */}
       <div className="flex flex-col flex-1 min-w-0">
         <Header />
-        <main className="flex-1 py-6 mt-[60px] w-full">
+        <main className="flex-1 px-4 md:px-8 py-6 mt-[60px] w-full max-w-[1000px] mx-auto">
           <Outlet />
         </main>
       </div>

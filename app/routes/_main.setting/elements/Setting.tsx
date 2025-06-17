@@ -47,7 +47,7 @@ export const Setting = () => {
         </nav>
       </aside>
 
-      <section className="flex-1 p-4">
+      <section className="flex-1 p-4 w-3/4">
         {selected === 'Edit profile' ? <EditProfile /> : <Outlet />}
       </section>
     </main>

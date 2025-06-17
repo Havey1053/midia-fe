@@ -78,7 +78,9 @@ const SignInForm = () => {
             }
           })
           const user = response.data && response.data.me
-          response.data && dispatch(signIn(user as User))
+          if (user) {
+            dispatch(signIn(user as User))
+          }
         } catch (error) {
           console.error(error)
         }

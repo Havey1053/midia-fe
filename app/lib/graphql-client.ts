@@ -1,6 +1,5 @@
 import {
   ApolloLink,
-  concat,
   HttpLink,
   InMemoryCache,
   Observable,

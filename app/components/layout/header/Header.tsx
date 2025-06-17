@@ -74,9 +74,7 @@ const LayoutHeader = () => {
         <Dropdown placement="bottom-end">
           <DropdownTrigger>
             <Avatar
-              as="button"
-              type="button"
-              className="cursor-pointer transition-transform hover:bg-neutral-100 dark:hover:bg-neutral-700 p-1 rounded-full"
+              className="cursor-pointer"
               src="https://i.pravatar.cc/150?img=1"
             />
           </DropdownTrigger>

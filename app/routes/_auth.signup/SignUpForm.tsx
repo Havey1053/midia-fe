@@ -86,7 +86,8 @@ const SignUpForm = () => {
           title: 'Success',
           description:
             'Sign up successfully. Please check your email to verify your account',
-          color: 'success'
+          color: 'success',
+          promise: new Promise((resolve) => setTimeout(resolve, 6000))
         })
 
         setTimeout(() => navigate('/signin'), 6000)
@@ -95,7 +96,7 @@ const SignUpForm = () => {
   }
 
   return (
-    <Form className='w-full max-w-lg' onSubmit={handleSubmit(onSubmit)}>
+    <Form className="w-full max-w-lg" onSubmit={handleSubmit(onSubmit)}>
       <div className="grid grid-cols-2 gap-2 w-full">
         <Controller
           control={control}

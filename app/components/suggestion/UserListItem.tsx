@@ -1,5 +1,5 @@
 import { Button } from '@heroui/react'
-import Avatar from '../profile/Avatar'
+import Avatar from '../ui/Avatar'
 
 interface UserListItemProps {
   avatar: string
@@ -23,13 +23,13 @@ const UserListItem = ({
       className={`flex items-center justify-between w-full h-[38px] ${className}`}
     >
       {/* User Info Section */}
-      <Avatar avatar={avatar} username={username} subtitle={subtitle} />
+      <Avatar avatar={avatar} username={username} subtitle={subtitle} hideFollow/>
 
       <Button
-        onClick={onActionClick}
+        onPress={onActionClick}
         variant="bordered"
         size="sm"
-        className={`px-5 py-2 rounded-lg border  bg-transparent text-[12px] font-semibold leading-[13px] min-w-0 h-[29px] ${
+        className={`px-5 py-2 rounded-lg border text-[12px] font-semibold h-8 ${
           isFollowing ? 'text-[#616161]' : ''
         }`}
       >

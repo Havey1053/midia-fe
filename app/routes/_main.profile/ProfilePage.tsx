@@ -15,16 +15,16 @@ import ProfilePostsCommentModal from './ProfilePostsCommentModal'
 import { useState } from 'react'
 
 const mockProfileData = {
-  username: 'diddy',
-  fullName: 'Diddy',
+  username: 'username',
+  fullName: 'Username',
   accountType: 'Influencer',
   bio: 'Your favourite Influencer clips 🐾 in your language 🌍',
-  website: 'https://www.instagram.com/diddy/',
+  website: 'https://www.midia.com/',
   postCount: 11,
   followerCount: 41,
   followingCount: 17,
   profileImageUrl:
-    'https://th.bing.com/th/id/OIP.SkG-XTbIinPH_GO-l4vYEQHaLI?r=0&rs=1&pid=ImgDetMain',
+    'https://th.bing.com/th/id/R.9c3e6cc4a9276a361b077eb6dc8a4058?rik=FkYcnGOhoJASJg&riu=http%3a%2f%2fimages5.fanpop.com%2fimage%2fphotos%2f31000000%2fflower-medouri-31027642-1920-1200.jpg&ehk=CprJGO5mRr5iwlARlyZH8pBcqXuqmyxrr9cUBKPd1F0%3d&risl=&pid=ImgRaw&r=0',
   posts: Array.from({ length: 18 }).map((_, index) => ({
     id: `post-${index}`,
     imageUrl:

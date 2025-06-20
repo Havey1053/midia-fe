@@ -41,7 +41,9 @@ lint-job:
 
 build-docker:
   stage: build
-  image: docker:dind
+  image: docker:24.0.5
+  services:
+    - name: docker:24.0.5-dind
   tags:
     - saas-linux-medium-amd64
   rules:

@@ -42,15 +42,16 @@ lint-job:
 build-docker:
   stage: build
   image: docker:dind
+  tags:
+    - saas-linux-medium-amd64
   rules:
-    - if: $VERSION_TAG
-    - if: $CI_COMMIT_REF_PROTECTED == "true"
+    - if: $VERSION_TAG && $CI_COMMIT_REF_PROTECTED == "true"
   before_script:
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
   script:
     - echo "Building Docker Image..."
-    - docker build -t "$IMAGE_NAME:$VERSION_TAG-$CI_COMMIT_SHORT_SHA" .
+    - docker build -t $IMAGE_NAME:$VERSION_TAG-$CI_COMMIT_SHORT_SHA
     - echo "Docker Image successfully built."
     - echo "Pushing Docker Image..."
-    - docker push "$IMAGE_NAME:$VERSION_TAG-$CI_COMMIT_SHORT_SHA"
+    - docker push $IMAGE_NAME:$VERSION_TAG-$CI_COMMIT_SHORT_SHA
 

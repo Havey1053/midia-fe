@@ -28,6 +28,10 @@ stages:
 lint-job:
   stage: lint
   image: node:20-alpine
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: manual
+    - if: $CI_PIPELINE_SOURCE == "schedule"
   before_script:
     - apk add --no-cache git
     - npm ci
@@ -35,41 +39,21 @@ lint-job:
     - echo "Running ESLint..."
     - npm run lint
 
-build-job:
+build-docker:
   stage: build
-  image: node:20-alpine
-  script:
-    - npm ci
-    - echo "Building production..."
-    - npm run build
-  artifacts:
-    paths:
-      - node_modules
-      - package.json
-      - react-router.config.ts
-      - Dockerfile
-
-# Only deploy when push a new tag created on main branch
-deploy-job:
-  stage: deploy
-  image: gitlab/dind
+  image: docker:24.0.5
   services:
-    - docker:dind
-  environment: production
-  only:
-    - tags
-  script:
-    - echo "Checking if tag is on main branch..."
-    - |
-      if git merge-base --is-ancestor origin/main HEAD; then
-        echo "Tag is from main branch ✅"
-      else
-        echo "❌ Tag is not from main branch. Skipping build."
-        exit 0
-      fi
+    - name: docker:24.0.5-dind
+  tags:
+    - saas-linux-medium-amd64
+  rules:
+    - if: $VERSION_TAG && $CI_COMMIT_REF_PROTECTED == "true"
+  before_script:
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+  script:
     - echo "Building Docker Image..."
-    - docker build -t "$IMAGE_NAME:$VERSION_TAG" .
+    - docker build -t $IMAGE_NAME:$VERSION_TAG-$CI_COMMIT_SHORT_SHA .
     - echo "Docker Image successfully built."
     - echo "Pushing Docker Image..."
-    - docker push "$IMAGE_NAME:$VERSION_TAG"
+    - docker push $IMAGE_NAME:$VERSION_TAG-$CI_COMMIT_SHORT_SHA
+

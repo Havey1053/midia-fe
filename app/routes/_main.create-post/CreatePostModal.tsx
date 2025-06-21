@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Modal, ModalContent, ModalHeader, ModalBody, Button, Select, SelectItem } from '@heroui/react'
+import { Modal, ModalContent, ModalHeader, ModalBody } from '@heroui/react'
 import ImageUploadModal from './ImageUploadModal'
 import ImageEditModal from './ImageEditModal'
 

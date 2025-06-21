@@ -11,7 +11,7 @@ import {
 import ProfileInfo from './ProfileInfo'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import ProfileGrid from './ProfileGrid'
-import ProfilePostsCommentModal from './ProfilePostsCommentModal'
+import PostDetailModal, { type PostData } from '../../components/post/PostDetailModal'
 import { useState } from 'react'
 
 const mockProfileData = {
@@ -23,13 +23,30 @@ const mockProfileData = {
   postCount: 11,
   followerCount: 41,
   followingCount: 17,
-  profileImageUrl:
-    'https://th.bing.com/th/id/R.9c3e6cc4a9276a361b077eb6dc8a4058?rik=FkYcnGOhoJASJg&riu=http%3a%2f%2fimages5.fanpop.com%2fimage%2fphotos%2f31000000%2fflower-medouri-31027642-1920-1200.jpg&ehk=CprJGO5mRr5iwlARlyZH8pBcqXuqmyxrr9cUBKPd1F0%3d&risl=&pid=ImgRaw&r=0',
-  posts: Array.from({ length: 18 }).map((_, index) => ({
+  profileImageUrl: [
+    'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800',
+    'https://images.unsplash.com/photo-1749581434794-d5de133303d9?q=80&w=1170&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1742268582641-7dbe0ea10c82?q=80&w=1074&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1743448748313-80eb7f9eb2b7?q=80&w=1206&auto=format&fit=crop'
+  ],
+  posts: Array.from({ length: 6 }).map((_, index) => ({
     id: `post-${index}`,
-    imageUrl:
-      'https://th.bing.com/th/id/OIP.8rT1-sF2Jz5lsDSaGr12VQHaFI?r=0&rs=1&pid=ImgDetMain',
-    altText: `Post ${index + 1}`
+    imageUrl: [
+      'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800',
+      'https://images.unsplash.com/photo-1465101046530-73398c7f28ca?w=800',
+      'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=800'
+    ],
+    altText: `Post ${index + 1}`,
+    likeCount: [27, 14, 8, 32, 5, 19][index],
+    commentCount: [5, 11, 2, 7, 3, 8][index],
+    username: 'user1',
+    comments: [
+      { id: `c${index}-1`, username: 'userA', text: 'Awesome pic! 😍', isLiked: true },
+      { id: `c${index}-2`, username: 'userB', text: 'Nice! 👍', isLiked: false },
+      { id: `c${index}-3`, username: 'userC', text: 'Love this view! 🌄', isLiked: false },
+      { id: `c${index}-4`, username: 'userD', text: 'So beautiful! ❤️', isLiked: true },
+      { id: `c${index}-5`, username: 'userE', text: '🔥🔥🔥', isLiked: false },
+    ],
   }))
 }
 
@@ -95,18 +112,15 @@ const ProfilePage = () => {
   const activeTab = getActiveTab()
 
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedPost, setSelectedPost] = useState<any>(null);
   const [selectedPostIndex, setSelectedPostIndex] = useState(0);
 
-  const handlePostClick = (postData: any, index: number) => {
-    setSelectedPost(postData);
+  const handlePostClick = (_postData: PostData, index: number) => {
     setSelectedPostIndex(index);
     setIsModalOpen(true);
   };
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
-    setSelectedPost(null);
   };
 
   return (
@@ -120,7 +134,7 @@ const ProfilePage = () => {
         postCount={postCount}
         followerCount={followerCount}
         followingCount={followingCount}
-        profileImageUrl={profileImageUrl}
+        profileImageUrl={Array.isArray(profileImageUrl) ? profileImageUrl[0] : profileImageUrl}
       />
 
       <div className="mt-8 border-t border-gray-300 dark:border-gray-700">
@@ -152,14 +166,25 @@ const ProfilePage = () => {
       </div>
 
       <div className="mt-4">
-        {activeTab === 'posts' ? <ProfileGrid posts={posts} /> : <Outlet />}
+        {activeTab === 'posts' ? (
+          <ProfileGrid posts={posts} onPostClick={handlePostClick} />
+        ) : (
+          <Outlet />
+        )}
       </div>
 
-      {isModalOpen && selectedPost && (
-        <ProfilePostsCommentModal
+      {isModalOpen && posts[selectedPostIndex] && (
+        <PostDetailModal
           isOpen={isModalOpen}
           onClose={handleCloseModal}
-          post={selectedPost}
+          post={{
+            imageUrl: posts[selectedPostIndex].imageUrl,
+            username: posts[selectedPostIndex].username,
+            caption: posts[selectedPostIndex].altText,
+            likes: posts[selectedPostIndex].likeCount,
+            date: new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric' }),
+            comments: posts[selectedPostIndex].comments
+          }}
           posts={posts}
           selectedIndex={selectedPostIndex}
           setSelectedIndex={setSelectedPostIndex}

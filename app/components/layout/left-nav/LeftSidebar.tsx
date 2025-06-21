@@ -3,13 +3,15 @@ import {
   EllipsisHorizontalIcon,
   HomeIcon,
   MagnifyingGlassIcon,
-  PlusCircleIcon
+  PlusCircleIcon,
+  Cog6ToothIcon
 } from '@heroicons/react/24/outline'
 import {
   HomeIcon as HomeIconSolid,
   MagnifyingGlassIcon as MagnifyingGlassIconSolid,
   PlusCircleIcon as PlusCircleIconSolid,
-  EllipsisHorizontalIcon as EllipsisHorizontalIconSolid
+  EllipsisHorizontalIcon as EllipsisHorizontalIconSolid,
+  Cog6ToothIcon as Cog6ToothIconSolid
 } from '@heroicons/react/24/solid'
 import NavigationItem from '../../ui/NavigationItem'
 import CreatePostModal from '~/routes/_main.create-post/CreatePostModal'
@@ -39,6 +41,12 @@ const LeftSidebar = () => {
       onClick: () => setIsModalOpen(true)
     },
     {
+      icon: <Cog6ToothIcon className="size-6 min-w-[1.5rem]" />,
+      activeIcon: <Cog6ToothIconSolid className="size-6 min-w-[1.5rem]" />,
+      label: 'Setting',
+      path: '/setting'
+    },
+    {
       icon: (
         <EllipsisHorizontalIcon className="size-6 min-w-[1.5rem] stroke-2" />
       ),
@@ -53,7 +61,6 @@ const LeftSidebar = () => {
   return (
     <>
       <aside className="sticky top-[60px] left-0 h-screen w-16 md:w-[clamp(180px,calc(180px+((100vw-1600px)*0.46875)),300px)] bg-neutral-100 dark:bg-neutral-900 py-6 overflow-y-auto">
-
         <nav className="flex flex-col">
           <ul className="flex flex-col gap-4">
             {navigationItems.map((item) => (

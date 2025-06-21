@@ -27,7 +27,7 @@ const SignInForm = () => {
   }
 
   return (
-    <Form className="w-full max-w-md gap-4" onSubmit={handleSubmit(onSubmit)}>
+    <Form className='w-full max-w-lg gap-4' onSubmit={handleSubmit(onSubmit)}>
       <Controller
         control={control}
         name="emailOrUserName"
@@ -45,8 +45,8 @@ const SignInForm = () => {
             errorMessage={error?.message}
             validationBehavior="aria"
             isRequired
-            label="Email"
-            type="email"
+            label="Email or Username"
+            type="text"
           />
         )}
       />
@@ -71,7 +71,7 @@ const SignInForm = () => {
         )}
       />
 
-      <Button color="primary" type="submit" fullWidth>
+      <Button color="danger" type="submit" fullWidth>
         Sign In
       </Button>
     </Form>

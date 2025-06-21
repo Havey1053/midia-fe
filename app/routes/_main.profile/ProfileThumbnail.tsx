@@ -6,16 +6,15 @@ interface ProfileThumbnailProps {
   alt: string
   likes?: number
   comments?: number
-  onClick?: (rect: DOMRect) => void
+  onClick?: () => void
 }
 
 const ProfileThumbnail = ({ src, alt, likes = 0, comments = 0, onClick }: ProfileThumbnailProps) => {
   const imageRef = useRef<HTMLImageElement>(null);
 
   const handleClick = () => {
-    if (imageRef.current && onClick) {
-      const rect = imageRef.current.getBoundingClientRect();
-      onClick(rect);
+    if (onClick) {
+      onClick();
     }
   }
 

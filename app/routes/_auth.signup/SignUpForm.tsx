@@ -95,7 +95,7 @@ const SignUpForm = () => {
   }
 
   return (
-    <Form onSubmit={handleSubmit(onSubmit)}>
+    <Form className='w-full max-w-lg' onSubmit={handleSubmit(onSubmit)}>
       <div className="grid grid-cols-2 gap-2 w-full">
         <Controller
           control={control}

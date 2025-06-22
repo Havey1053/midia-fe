@@ -1,120 +1,120 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { BookmarkIcon, ChevronLeftIcon, ChevronRightIcon, XMarkIcon } from '@heroicons/react/24/outline';
-import { Modal } from '@heroui/react';
-import { motion } from 'framer-motion';
-import { HeartIcon as HeartSolid, BookmarkIcon as BookmarkSolid } from '@heroicons/react/24/solid';
-import { HeartIcon as HeartOutline } from '@heroicons/react/24/outline';
-import { Textarea } from '@heroui/react';
-import EmojiPicker from '../ui/EmojiPicker';
+import React, { useState, useEffect, useRef } from 'react'
+import {
+  BookmarkIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  XMarkIcon
+} from '@heroicons/react/24/outline'
+import { Modal } from '@heroui/react'
+import { motion } from 'framer-motion'
+import {
+  HeartIcon as HeartSolid,
+  BookmarkIcon as BookmarkSolid
+} from '@heroicons/react/24/solid'
+import { HeartIcon as HeartOutline } from '@heroicons/react/24/outline'
+import { Textarea } from '@heroui/react'
+import EmojiPicker from '../ui/EmojiPicker'
+import type { Post, Comment } from '~/lib/types'
 
-
-interface Comment {
-  id: string;
-  username: string;
-  text: string;
-  isLiked?: boolean;
+interface PostDetailModalProps {
+  isOpen: boolean
+  onClose: () => void
+  post: Post
+  posts: Post[]
+  selectedIndex: number
+  setSelectedIndex: (idx: number) => void
+  thumbnailRect?: DOMRect
 }
 
-export interface PostData {
-  id: string;
-  imageUrl: string[];
-  altText: string;
-  likeCount: number;
-  commentCount: number;
-  username: string;
-  comments: Comment[];
-}
+const PostDetailModal = ({
+  isOpen,
+  onClose,
+  post,
+  posts,
+  selectedIndex,
+  setSelectedIndex,
+  thumbnailRect
+}: PostDetailModalProps) => {
+  const [show, setShow] = useState(isOpen)
+  const [comment, setComment] = useState('')
+  const [liked, setLiked] = useState(false)
+  const [likeCount, setLikeCount] = useState(post.likes)
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const imageRef = useRef<HTMLImageElement>(null)
+  const emojiPickerRef = useRef<HTMLDivElement>(null)
+  const [replyingTo, setReplyingTo] = useState<{
+    id: string
+    username: string
+  } | null>(null)
+  const [comments, setComments] = useState(
+    post.comments.map((c) => ({ ...c, isLiked: c.isLiked || false }))
+  )
+  const [isBookmarked, setIsBookmarked] = useState(false)
+  const [currentMediaIndex, setCurrentMediaIndex] = useState(0)
 
-interface ProfilePostsCommentModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  post: {
-    imageUrl: string[];
-    username: string;
-    caption: string;
-    likes: number;
-    date: string;
-    comments: Comment[];
-  };
-  posts: PostData[];
-  selectedIndex: number;
-  setSelectedIndex: (idx: number) => void;
-  thumbnailRect?: DOMRect;
-}
+  const mediaList = Array.isArray(post.image) ? post.image : [post.image]
 
-const PostDetailModal: React.FC<ProfilePostsCommentModalProps> = ({ isOpen, onClose, post, posts, selectedIndex, setSelectedIndex, thumbnailRect }) => {
-  const [show, setShow] = useState(isOpen);
-  const [comment, setComment] = useState('');
-  const [liked, setLiked] = useState(false);
-  const [likeCount, setLikeCount] = useState(post.likes);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const imageRef = useRef<HTMLImageElement>(null);
-  const emojiPickerRef = useRef<HTMLDivElement>(null);
-  const [replyingTo, setReplyingTo] = useState<{ id: string; username: string } | null>(null);
-  const [comments, setComments] = useState(post.comments.map(c => ({ ...c, isLiked: false })));
-  const [isBookmarked, setIsBookmarked] = useState(false);
-  const [currentMediaIndex, setCurrentMediaIndex] = useState(0);
-  const mediaList = Array.isArray(post.imageUrl) ? post.imageUrl : [post.imageUrl];
-  const handlePrevMedia = () => setCurrentMediaIndex(i => Math.max(i - 1, 0));
-  const handleNextMedia = () => setCurrentMediaIndex(i => Math.min(i + 1, mediaList.length - 1));
-  const touchStartX = useRef<number | null>(null);
+  const handlePrevMedia = () => setCurrentMediaIndex((i) => Math.max(i - 1, 0))
+  const handleNextMedia = () =>
+    setCurrentMediaIndex((i) => Math.min(i + 1, mediaList.length - 1))
+  const touchStartX = useRef<number | null>(null)
   const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
-  };
+    touchStartX.current = e.touches[0].clientX
+  }
   const handleTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartX.current === null) return;
-    const deltaX = e.changedTouches[0].clientX - touchStartX.current;
-    if (deltaX > 50 && currentMediaIndex > 0) handlePrevMedia();
-    if (deltaX < -50 && currentMediaIndex < mediaList.length - 1) handleNextMedia();
-    touchStartX.current = null;
-  };
+    if (touchStartX.current === null) return
+    const deltaX = e.changedTouches[0].clientX - touchStartX.current
+    if (deltaX > 50 && currentMediaIndex > 0) handlePrevMedia()
+    if (deltaX < -50 && currentMediaIndex < mediaList.length - 1)
+      handleNextMedia()
+    touchStartX.current = null
+  }
 
   useEffect(() => {
     if (isOpen) {
-      document.body.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden'
     } else {
-      document.body.style.overflow = '';
+      document.body.style.overflow = ''
     }
 
     return () => {
-      document.body.style.overflow = '';
-    };
-  }, [isOpen]);
+      document.body.style.overflow = ''
+    }
+  }, [isOpen])
 
   useEffect(() => {
     if (isOpen) {
-      setShow(true);
+      setShow(true)
       if (thumbnailRect && imageRef.current) {
-        const image = imageRef.current;
-        const modalRect = image.parentElement?.getBoundingClientRect();
+        const image = imageRef.current
+        const modalRect = image.parentElement?.getBoundingClientRect()
         if (modalRect) {
-          const scale = thumbnailRect.width / modalRect.width;
-          const translateX = thumbnailRect.left - modalRect.left;
-          const translateY = thumbnailRect.top - modalRect.top;
+          const scale = thumbnailRect.width / modalRect.width
+          const translateX = thumbnailRect.left - modalRect.left
+          const translateY = thumbnailRect.top - modalRect.top
 
-          image.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
-          image.style.transition = 'none';
+          image.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`
+          image.style.transition = 'none'
 
-          // Force reflow để transition hoạt động
-          void image.offsetHeight;
+          void image.offsetHeight
 
-          image.style.transition = 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
-          image.style.transform = 'translate(0, 0) scale(1)';
+          image.style.transition = 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
+          image.style.transform = 'translate(0, 0) scale(1)'
         }
       }
       setTimeout(() => {
-        textareaRef.current?.focus();
-      }, 10);
+        textareaRef.current?.focus()
+      }, 10)
     } else {
-      setShow(false);
+      setShow(false)
     }
-  }, [isOpen, thumbnailRect]);
+  }, [isOpen, thumbnailRect])
+
   const handleEmojiSelect = (emoji: string) => {
     const textarea = textareaRef.current
     if (textarea) {
       const { selectionStart: start, selectionEnd: end } = textarea
-      const updated =
-        comment.slice(0, start) + emoji + comment.slice(end)
+      const updated = comment.slice(0, start) + emoji + comment.slice(end)
       setComment(updated)
       setTimeout(() => {
         textarea.focus()
@@ -124,103 +124,137 @@ const PostDetailModal: React.FC<ProfilePostsCommentModalProps> = ({ isOpen, onCl
       setComment(comment + emoji)
     }
   }
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (!isOpen) return;
+      if (!isOpen) return
 
       switch (e.key) {
         case 'ArrowLeft':
           if (selectedIndex > 0) {
-            e.preventDefault();
-            setSelectedIndex(selectedIndex - 1);
+            e.preventDefault()
+            setSelectedIndex(selectedIndex - 1)
           }
-          break;
+          break
         case 'ArrowRight':
           if (selectedIndex < posts.length - 1) {
-            e.preventDefault();
-            setSelectedIndex(selectedIndex + 1);
+            e.preventDefault()
+            setSelectedIndex(selectedIndex + 1)
           }
-          break;
+          break
         case 'Escape':
-          e.preventDefault();
-          onClose();
-          break;
+          e.preventDefault()
+          onClose()
+          break
       }
-    };
+    }
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, selectedIndex, posts.length, setSelectedIndex, onClose]);
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, selectedIndex, posts.length, setSelectedIndex, onClose])
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (emojiPickerRef.current && !emojiPickerRef.current.contains(event.target as Node)) {
+      if (
+        emojiPickerRef.current &&
+        !emojiPickerRef.current.contains(event.target as Node)
+      ) {
         // setShowEmojiPicker(false);
       }
-    };
+    }
 
-    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside)
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, []);
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [])
 
-  if (!show) return null;
+  if (!show) return null
 
   const handleLike = () => {
     if (!liked) {
-      setLiked(true);
-      setLikeCount(likeCount + 1);
+      setLiked(true)
+      setLikeCount(likeCount + 1)
     } else {
-      setLiked(false);
-      setLikeCount(likeCount - 1);
+      setLiked(false)
+      setLikeCount(likeCount - 1)
     }
-  };
+  }
 
+  const handleLikeComment = (id: string | undefined) => {
+    if (!id) return
+    setComments((prev) =>
+      prev.map((c) =>
+        c.id === id
+          ? {
+              ...c,
+              isLiked: !c.isLiked,
+              likes: (c.likes || 0) + (c.isLiked ? -1 : 1)
+            }
+          : c
+      )
+    )
+  }
 
-  const handleLikeComment = (id: string) => {
-    setComments(prev => prev.map(c => c.id === id ? { ...c, isLiked: !c.isLiked } : c));
-  };
-
-  const handleReplyClick = (comment: { id: string, username: string }) => {
-    setReplyingTo(comment);
-    textareaRef.current?.focus();
-  };
+  const handleReplyClick = (comment: { id?: string; username: string }) => {
+    if (!comment.id) return
+    setReplyingTo({ id: comment.id, username: comment.username })
+    textareaRef.current?.focus()
+  }
 
   const handleCommentSubmit = () => {
-    if (!comment.trim()) return;
-    const newComment = {
+    if (!comment.trim()) return
+    const newComment: Comment = {
       id: Date.now().toString(),
-      username: 'You',
-      text: replyingTo ? `@${replyingTo.username} ${comment}` : comment,
-      isLiked: false,
-    };
-    setComments([...comments, newComment]);
-    setComment('');
-    setReplyingTo(null);
-  };
+      username: 'You', // Giả sử tên người dùng hiện tại là 'You'
+      content: replyingTo ? `@${replyingTo.username} ${comment}` : comment,
+      timestamp: new Date().toISOString(),
+      likes: 0,
+      isLiked: false
+    }
+    setComments([...comments, newComment])
+    setComment('')
+    setReplyingTo(null)
+  }
 
   const renderComments = (commentList: Comment[]) => (
     <div className="flex flex-col gap-4">
       {commentList.map((c) => (
-        <div key={c.id} className="flex items-start gap-3">
+        <div key={c.id || Math.random()} className="flex items-start gap-3">
           <div className="h-8 w-8 rounded-full bg-gray-200 dark:bg-gray-800" />
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
-              <span className="font-semibold font-['Helvetica'] text-gray-900 dark:text-white cursor-pointer hover:underline">{c.username}</span>
-              <span className="text-gray-900 dark:text-gray-100">{c.text}</span>
+              <span className="font-semibold font-['Helvetica'] text-gray-900 dark:text-white cursor-pointer hover:underline">
+                {c.username}
+              </span>
+              <span className="text-gray-900 dark:text-gray-100">
+                {c.content}
+              </span>
             </div>
             <div className="flex items-center gap-3 mt-1 text-xs text-gray-500 dark:text-gray-400">
-              <button onClick={() => handleLikeComment(c.id)} className="hover:text-red-500 dark:hover:text-red-400 font-semibold flex items-center gap-1">
-                {c.isLiked ? <HeartSolid className="w-4 h-4 text-red-500" /> : <HeartOutline className="w-4 h-4" />}
+              <button
+                onClick={() => handleLikeComment(c.id)}
+                className="hover:text-red-500 dark:hover:text-red-400 font-semibold flex items-center gap-1"
+              >
+                {c.isLiked ? (
+                  <HeartSolid className="w-4 h-4 text-red-500" />
+                ) : (
+                  <HeartOutline className="w-4 h-4" />
+                )}
+                {c.likes || 0}
               </button>
-              <button onClick={() => handleReplyClick(c)} className="hover:text-gray-700 dark:hover:text-gray-300 font-semibold">Reply</button>
+              <button
+                onClick={() => handleReplyClick(c)}
+                className="hover:text-gray-700 dark:hover:text-gray-300 font-semibold"
+              >
+                Reply
+              </button>
             </div>
           </div>
         </div>
       ))}
     </div>
-  );
+  )
 
   return (
     <Modal
@@ -243,11 +277,13 @@ const PostDetailModal: React.FC<ProfilePostsCommentModalProps> = ({ isOpen, onCl
 
       <div className="min-h-screen w-full text-center">
         {/* Navigation Buttons */}
-        <div className={`fixed left-6 top-1/2 -translate-y-1/2 z-[110] transition-all duration-300 ${isOpen ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-5'}`}>
+        <div
+          className={`fixed left-6 top-1/2 -translate-y-1/2 z-[110] transition-all duration-300 ${isOpen ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-5'}`}
+        >
           <button
             className="bg-white dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-black dark:text-white rounded-full p-1.5 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed shadow cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
             onClick={() => {
-              setSelectedIndex(selectedIndex - 1);
+              setSelectedIndex(selectedIndex - 1)
             }}
             disabled={selectedIndex === 0}
             aria-label="Bài trước"
@@ -256,11 +292,13 @@ const PostDetailModal: React.FC<ProfilePostsCommentModalProps> = ({ isOpen, onCl
           </button>
         </div>
 
-        <div className={`fixed right-6 top-1/2 -translate-y-1/2 z-[110] transition-all duration-300 ${isOpen ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-5'}`}>
+        <div
+          className={`fixed right-6 top-1/2 -translate-y-1/2 z-[110] transition-all duration-300 ${isOpen ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-5'}`}
+        >
           <button
             className="bg-white dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-black dark:text-white rounded-full p-1.5 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed shadow cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
             onClick={() => {
-              setSelectedIndex(selectedIndex + 1);
+              setSelectedIndex(selectedIndex + 1)
             }}
             disabled={selectedIndex === posts.length - 1}
             aria-label="Bài kế tiếp"
@@ -270,7 +308,9 @@ const PostDetailModal: React.FC<ProfilePostsCommentModalProps> = ({ isOpen, onCl
         </div>
 
         {/* Close Button */}
-        <div className={`fixed top-4 right-4 z-[100] transition-all duration-300 ${isOpen ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-5'}`}>
+        <div
+          className={`fixed top-4 right-4 z-[100] transition-all duration-300 ${isOpen ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-5'}`}
+        >
           <button
             className="bg-white dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-black dark:text-white rounded-full p-1.5 transition-all duration-300 shadow cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
             onClick={onClose}
@@ -295,14 +335,29 @@ const PostDetailModal: React.FC<ProfilePostsCommentModalProps> = ({ isOpen, onCl
               >
                 <motion.div
                   className="flex w-full h-full"
-                  style={{ transform: `translateX(-${currentMediaIndex * 100}%)`, transition: 'transform 0.4s cubic-bezier(0.4,0,0.2,1)' }}
+                  style={{
+                    transform: `translateX(-${currentMediaIndex * 100}%)`,
+                    transition: 'transform 0.4s cubic-bezier(0.4,0,0.2,1)'
+                  }}
                 >
                   {mediaList.map((url, idx) => (
-                    <div key={idx} className="w-full h-full flex-shrink-0 flex items-center justify-center">
+                    <div
+                      key={idx}
+                      className="w-full h-full flex-shrink-0 flex items-center justify-center"
+                    >
                       {/\.(mp4|webm|ogg|mov|avi|wmv|flv|mkv)$/i.test(url) ? (
-                        <video src={url} controls className="w-full h-full object-cover bg-black" />
+                        <video
+                          src={url}
+                          controls
+                          className="w-full h-full object-cover bg-black"
+                        />
                       ) : (
-                        <img src={url} alt="media" className="w-full h-full object-cover bg-black" draggable={false} />
+                        <img
+                          src={url}
+                          alt="media"
+                          className="w-full h-full object-cover bg-black"
+                          draggable={false}
+                        />
                       )}
                     </div>
                   ))}
@@ -346,8 +401,14 @@ const PostDetailModal: React.FC<ProfilePostsCommentModalProps> = ({ isOpen, onCl
               <div className="w-full md:w-1/2 flex flex-col border-l border-gray-200 dark:border-gray-800">
                 {/* Header */}
                 <div className="flex items-center gap-3 p-4 border-b border-gray-200 dark:border-gray-800">
-                  <div className="h-8 w-8 rounded-full bg-gray-200 dark:bg-gray-800" />
-                  <span className="font-semibold font-['Helvetica'] text-gray-900 dark:text-white">{post.username}</span>
+                  <img
+                    src={post.user.avatar}
+                    alt={post.user.username}
+                    className="h-8 w-8 rounded-full object-cover"
+                  />
+                  <span className="font-semibold font-['Helvetica'] text-gray-900 dark:text-white">
+                    {post.user.username}
+                  </span>
                 </div>
 
                 {/* Comments Section */}
@@ -376,7 +437,7 @@ const PostDetailModal: React.FC<ProfilePostsCommentModalProps> = ({ isOpen, onCl
                       </span>
                       <span>{likeCount} likes</span>
                     </div>
-                    <span>{post.date}</span>
+                    <span>{post.timestamp}</span>
                   </div>
 
                   {/* Comment Input */}
@@ -390,23 +451,20 @@ const PostDetailModal: React.FC<ProfilePostsCommentModalProps> = ({ isOpen, onCl
                     </button>
                     <Textarea
                       ref={textareaRef}
-                      placeholder={replyingTo ? `Reply to @${replyingTo.username}...` : 'Add a comment…'}
+                      placeholder={
+                        replyingTo
+                          ? `Reply to @${replyingTo.username}...`
+                          : 'Add a comment…'
+                      }
                       variant="flat"
                       size="sm"
                       value={comment}
                       onValueChange={setComment}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' && !e.shiftKey) {
-                          e.preventDefault();
-                          handleCommentSubmit();
-                        }
-                      }}
                       minRows={1}
                       maxRows={3}
                       classNames={{
-                        input:
-                          'pl-2 text-sm bg-transparent border-0 outline-none ring-0 focus:ring-0 text-gray-800 dark:text-gray-200 placeholder-gray-500 dark:placeholder-gray-400',
-                        inputWrapper: 'bg-transparent shadow-none px-0'
+                        input: 'text-sm',
+                        inputWrapper: '!bg-transparent !shadow-none px-0'
                       }}
                     />
                     {comment.trim() && (
@@ -435,7 +493,7 @@ const PostDetailModal: React.FC<ProfilePostsCommentModalProps> = ({ isOpen, onCl
         </div>
       </div>
     </Modal>
-  );
-};
+  )
+}
 
-export default PostDetailModal; 
+export default PostDetailModal

@@ -32,7 +32,7 @@ export interface Comment {
   mentions?: string[]
   timestamp?: string
   likes?: number
-  isLiked?: boolean
+  isLiked: boolean
 }
 
 export interface AvatarProps {

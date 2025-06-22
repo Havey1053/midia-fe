@@ -6,7 +6,7 @@ import RightSidebar from '~/components/layout/right-nav/RightSidebar';
 
 const MainLayout = () => {
   return (
-    <div className="flex min-h-screen bg-neutral-100 dark:bg-neutral-900">
+    <div className="flex bg-neutral-100 dark:bg-neutral-900">
       <style>{`
         :root {
           --left-sidebar-width: 4rem;

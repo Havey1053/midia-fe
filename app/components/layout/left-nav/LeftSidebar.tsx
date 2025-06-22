@@ -14,7 +14,7 @@ import {
   Cog6ToothIcon as Cog6ToothIconSolid
 } from '@heroicons/react/24/solid'
 import NavigationItem from '../../ui/NavigationItem'
-import CreatePostModal from './CreatePostModal'
+import CreatePostModal from '~/routes/_main.create-post/CreatePostModal'
 
 const LeftSidebar = () => {
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -60,7 +60,7 @@ const LeftSidebar = () => {
 
   return (
     <>
-      <aside className="sticky top-[60px] left-0 h-screen w-16 md:w-[clamp(180px,calc(180px+((100vw-1600px)*0.46875)),300px)] bg-neutral-100 dark:bg-neutral-900 py-6 overflow-y-auto">
+      <aside className="sticky top-[60px] left-0 h-[calc(100vh-60px)] w-16 md:w-[clamp(180px,calc(180px+((100vw-1600px)*0.46875)),300px)] bg-neutral-100 dark:bg-neutral-900 py-6 overflow-y-auto">
         <nav className="flex flex-col">
           <ul className="flex flex-col gap-4">
             {navigationItems.map((item) => (

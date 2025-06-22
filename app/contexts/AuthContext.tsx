@@ -24,7 +24,7 @@ interface AuthProviderProps {
   initialUser?: User | null
 }
 
-export const AuthProvider = ({ children, initialUser }: AuthProviderProps) => {
+export const AuthProvider = ({ children }: AuthProviderProps) => {
   const dispatch = useDispatch()
   const user = useSelector((state: RootState) => state.auth.user)
   const isAuthenticated = useSelector(

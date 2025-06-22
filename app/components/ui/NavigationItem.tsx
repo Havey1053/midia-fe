@@ -33,7 +33,7 @@ const NavigationItem = ({
       type="button"
     >
       {isActive ? activeIcon : icon}
-      <span className="text-lg hidden lg:inline">{label}</span>
+      <span className="text-lg hidden md:inline">{label}</span>
     </button>
   )
 }

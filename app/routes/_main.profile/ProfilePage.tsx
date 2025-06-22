@@ -1,39 +1,56 @@
 import {
   PhotoIcon,
-  FilmIcon,
   TagIcon,
   BookmarkIcon
 } from '@heroicons/react/24/outline'
 import {
   PhotoIcon as PhotoIconSolid,
-  FilmIcon as FilmIconSolid,
   TagIcon as TagIconSolid,
   BookmarkIcon as BookmarkIconSolid
 } from '@heroicons/react/24/solid'
 import ProfileInfo from './ProfileInfo'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import ProfileGrid from './ProfileGrid'
+import PostDetailModal, { type PostData } from '../../components/post/PostDetailModal'
+import { useState } from 'react'
 
 const mockProfileData = {
-  username: 'diddy',
-  fullName: 'Diddy',
+  username: 'username',
+  fullName: 'Username',
   accountType: 'Influencer',
   bio: 'Your favourite Influencer clips 🐾 in your language 🌍',
-  website: 'https://www.instagram.com/diddy/',
+  website: 'https://www.midia.com/',
   postCount: 11,
   followerCount: 41,
   followingCount: 17,
-  profileImageUrl:
-    'https://th.bing.com/th/id/OIP.SkG-XTbIinPH_GO-l4vYEQHaLI?r=0&rs=1&pid=ImgDetMain',
-  posts: Array.from({ length: 18 }).map((_, index) => ({
+  profileImageUrl: [
+    'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800',
+    'https://images.unsplash.com/photo-1749581434794-d5de133303d9?q=80&w=1170&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1742268582641-7dbe0ea10c82?q=80&w=1074&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1743448748313-80eb7f9eb2b7?q=80&w=1206&auto=format&fit=crop'
+  ],
+  posts: Array.from({ length: 6 }).map((_, index) => ({
     id: `post-${index}`,
-    imageUrl:
-      'https://th.bing.com/th/id/OIP.8rT1-sF2Jz5lsDSaGr12VQHaFI?r=0&rs=1&pid=ImgDetMain',
-    altText: `Post ${index + 1}`
+    imageUrl: [
+      'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800',
+      'https://images.unsplash.com/photo-1465101046530-73398c7f28ca?w=800',
+      'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=800'
+    ],
+    altText: `Post ${index + 1}`,
+    likeCount: [27, 14, 8, 32, 5, 19][index],
+    commentCount: [5, 11, 2, 7, 3, 8][index],
+    username: 'user1',
+    comments: [
+      { id: `c${index}-1`, username: 'userA', text: 'Awesome pic! 😍', isLiked: true },
+      { id: `c${index}-2`, username: 'userB', text: 'Nice! 👍', isLiked: false },
+      { id: `c${index}-3`, username: 'userC', text: 'Love this view! 🌄', isLiked: false },
+      { id: `c${index}-4`, username: 'userD', text: 'So beautiful! ❤️', isLiked: true },
+      { id: `c${index}-5`, username: 'userE', text: '🔥🔥🔥', isLiked: false },
+    ],
   }))
 }
 
-type TabType = 'posts' | 'saved' | 'reels' | 'tagged'
+type TabType = 'posts' | 'saved' | 'tagged'
 
 const ProfilePage = () => {
   const {
@@ -73,13 +90,6 @@ const ProfilePage = () => {
       to: 'saved'
     },
     {
-      type: 'reels',
-      label: 'REELS',
-      icon: FilmIcon,
-      activeIcon: FilmIconSolid,
-      to: 'reels'
-    },
-    {
       type: 'tagged',
       label: 'TAGGED',
       icon: TagIcon,
@@ -94,13 +104,24 @@ const ProfilePage = () => {
 
     const firstSegment = subpath.split('/')[0]
     if (firstSegment === 'saved') return 'saved'
-    if (firstSegment === 'reels') return 'reels'
     if (firstSegment === 'tagged') return 'tagged'
 
     return 'posts'
   }
 
   const activeTab = getActiveTab()
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedPostIndex, setSelectedPostIndex] = useState(0);
+
+  const handlePostClick = (_postData: PostData, index: number) => {
+    setSelectedPostIndex(index);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+  };
 
   return (
     <div className="max-w-4xl mx-auto px-4">
@@ -113,11 +134,11 @@ const ProfilePage = () => {
         postCount={postCount}
         followerCount={followerCount}
         followingCount={followingCount}
-        profileImageUrl={profileImageUrl}
+        profileImageUrl={Array.isArray(profileImageUrl) ? profileImageUrl[0] : profileImageUrl}
       />
 
       <div className="mt-8 border-t border-gray-300 dark:border-gray-700">
-        <div className="flex justify-center gap-16">
+        <div className="flex justify-center gap-8">
           {tabs.map((tab) => {
             const Icon = activeTab === tab.type ? tab.activeIcon : tab.icon
 
@@ -126,8 +147,8 @@ const ProfilePage = () => {
                 key={tab.type}
                 to={tab.to}
                 end={tab.type === 'posts'}
-                className={({ isActive }) =>
-                  `flex items-center gap-2 px-4 py-3 border-t-2 
+                className={({ isActive }: { isActive: boolean }) =>
+                  `flex items-center gap-1.5 px-3 py-2.5 border-t-2 text-xs
                    transition-all duration-200 ease-in-out
                    ${
                      isActive
@@ -136,8 +157,8 @@ const ProfilePage = () => {
                    }`
                 }
               >
-                <Icon className="w-6 h-6" />
-                <span className="text-sm font-semibold">{tab.label}</span>
+                <Icon className="w-4 h-4" />
+                <span className="font-medium">{tab.label}</span>
               </NavLink>
             )
           })}
@@ -145,8 +166,30 @@ const ProfilePage = () => {
       </div>
 
       <div className="mt-4">
-        {activeTab === 'posts' ? <ProfileGrid posts={posts} /> : <Outlet />}
+        {activeTab === 'posts' ? (
+          <ProfileGrid posts={posts} onPostClick={handlePostClick} />
+        ) : (
+          <Outlet />
+        )}
       </div>
+
+      {isModalOpen && posts[selectedPostIndex] && (
+        <PostDetailModal
+          isOpen={isModalOpen}
+          onClose={handleCloseModal}
+          post={{
+            imageUrl: posts[selectedPostIndex].imageUrl,
+            username: posts[selectedPostIndex].username,
+            caption: posts[selectedPostIndex].altText,
+            likes: posts[selectedPostIndex].likeCount,
+            date: new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric' }),
+            comments: posts[selectedPostIndex].comments
+          }}
+          posts={posts}
+          selectedIndex={selectedPostIndex}
+          setSelectedIndex={setSelectedPostIndex}
+        />
+      )}
     </div>
   )
 }

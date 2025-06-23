@@ -2,6 +2,8 @@ import { ApolloHydrationHelper } from '@apollo/client-integration-react-router'
 import { HeroUIProvider, ToastProvider } from '@heroui/react'
 import { ThemeProvider as NextThemeProvider } from 'next-themes'
 import { useNavigate, useHref } from 'react-router'
+// import { NotificationProvider } from '~/contexts/NotificationContext'
+import { MockNotificationProvider } from '~/components/notification/MockNotificationContext'
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate()
@@ -15,7 +17,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
           toastProps={{ radius: 'sm', timeout: 5000 }}
         />
         <NextThemeProvider attribute="class" defaultTheme="system">
-          {children}
+          <MockNotificationProvider>
+            {children}
+          </MockNotificationProvider>
         </NextThemeProvider>
       </HeroUIProvider>
     </ApolloHydrationHelper>

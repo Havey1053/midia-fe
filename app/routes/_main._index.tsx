@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import type { MetaFunction } from 'react-router'
 import PostCard from '~/components/post/PostCard'
+import PostDetailModal from '~/components/post/PostDetailModal'
 import type { Post } from '~/lib/types'
 
 export const meta: MetaFunction = () => {
@@ -7,6 +9,7 @@ export const meta: MetaFunction = () => {
 }
 
 const NewsFeedPage = () => {
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const posts: Post[] = [
     {
       id: '1',
@@ -77,9 +80,24 @@ const NewsFeedPage = () => {
 
   return (
     <div className="max-w-xl mx-auto">
-      {posts.map((post) => (
-        <PostCard key={post.id} post={post} />
+      {posts.map((post, index) => (
+        <PostCard
+          key={post.id}
+          post={post}
+          onOpenComments={() => setSelectedIndex(index)}
+        />
       ))}
+    {selectedIndex !== null &&
+          <PostDetailModal
+        isOpen={selectedIndex !== null}
+        onClose={() => setSelectedIndex(null)}
+        post={posts[selectedIndex]}
+        posts={posts}
+        selectedIndex={selectedIndex || 0}
+        setSelectedIndex={setSelectedIndex}
+      />
+    }
+
     </div>
   )
 }

@@ -11,8 +11,10 @@ import {
 import ProfileInfo from './ProfileInfo'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import ProfileGrid from './ProfileGrid'
-import PostDetailModal, { type PostData } from '../../components/post/PostDetailModal'
+import PostDetailModal from '../../components/post/PostDetailModal'
 import { useState } from 'react'
+import type { Post } from '~/lib/types'
+
 
 const mockProfileData = {
   username: 'username',
@@ -30,24 +32,28 @@ const mockProfileData = {
     'https://images.unsplash.com/photo-1743448748313-80eb7f9eb2b7?q=80&w=1206&auto=format&fit=crop'
   ],
   posts: Array.from({ length: 6 }).map((_, index) => ({
+    user: {
+      avatar: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800',
+      username: 'user1',
+      isVerified: false
+    },
     id: `post-${index}`,
-    imageUrl: [
+    timestamp: new Date().toISOString(),
+    image: [
       'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800',
       'https://images.unsplash.com/photo-1465101046530-73398c7f28ca?w=800',
       'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=800'
     ],
-    altText: `Post ${index + 1}`,
-    likeCount: [27, 14, 8, 32, 5, 19][index],
-    commentCount: [5, 11, 2, 7, 3, 8][index],
-    username: 'user1',
+    likes: [27, 14, 8, 32, 5, 19][index],
+    caption: `Post ${index + 1}`,
     comments: [
-      { id: `c${index}-1`, username: 'userA', text: 'Awesome pic! 😍', isLiked: true },
-      { id: `c${index}-2`, username: 'userB', text: 'Nice! 👍', isLiked: false },
-      { id: `c${index}-3`, username: 'userC', text: 'Love this view! 🌄', isLiked: false },
-      { id: `c${index}-4`, username: 'userD', text: 'So beautiful! ❤️', isLiked: true },
-      { id: `c${index}-5`, username: 'userE', text: '🔥🔥🔥', isLiked: false },
-    ],
-  }))
+      { id: `c${index}-1`, username: 'userA', content: 'Awesome pic! 😍', isLiked: true },
+      { id: `c${index}-2`, username: 'userB', content: 'Nice! 👍', isLiked: false },
+      { id: `c${index}-3`, username: 'userC', content: 'Love this view! 🌄', isLiked: false },
+      { id: `c${index}-4`, username: 'userD', content: 'So beautiful! ❤️', isLiked: true },
+      { id: `c${index}-5`, username: 'userE', content: '🔥🔥🔥', isLiked: false },
+    ]
+  })) as Post[]
 }
 
 type TabType = 'posts' | 'saved' | 'tagged'
@@ -114,7 +120,7 @@ const ProfilePage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedPostIndex, setSelectedPostIndex] = useState(0);
 
-  const handlePostClick = (_postData: PostData, index: number) => {
+  const handlePostClick = (post: Post, index: number) => {
     setSelectedPostIndex(index);
     setIsModalOpen(true);
   };
@@ -177,14 +183,7 @@ const ProfilePage = () => {
         <PostDetailModal
           isOpen={isModalOpen}
           onClose={handleCloseModal}
-          post={{
-            imageUrl: posts[selectedPostIndex].imageUrl,
-            username: posts[selectedPostIndex].username,
-            caption: posts[selectedPostIndex].altText,
-            likes: posts[selectedPostIndex].likeCount,
-            date: new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric' }),
-            comments: posts[selectedPostIndex].comments
-          }}
+          post={posts[selectedPostIndex]}
           posts={posts}
           selectedIndex={selectedPostIndex}
           setSelectedIndex={setSelectedPostIndex}

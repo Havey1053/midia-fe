@@ -7,9 +7,10 @@ interface ProfileThumbnailProps {
   likes?: number
   comments?: number
   onClick?: () => void
+  className?: string
 }
 
-const ProfileThumbnail = ({ src, alt, likes = 0, comments = 0, onClick }: ProfileThumbnailProps) => {
+const ProfileThumbnail = ({ src, alt, likes = 0, comments = 0, onClick, className }: ProfileThumbnailProps) => {
   const imageRef = useRef<HTMLImageElement>(null);
 
   const handleClick = () => {
@@ -31,7 +32,7 @@ const ProfileThumbnail = ({ src, alt, likes = 0, comments = 0, onClick }: Profil
       tabIndex={0}
       onClick={handleClick}
       onKeyPress={handleKeyPress}
-      className="relative w-full h-0 pb-[125%] overflow-hidden group cursor-pointer focus:outline-none rounded-sm"
+      className={`relative w-full h-0 pb-[125%] overflow-hidden group cursor-pointer focus:outline-none rounded-sm ${className}`}
       aria-label={`Post by ${alt}. ${likes} likes, ${comments} comments`}
     >
       <div className="absolute inset-0">

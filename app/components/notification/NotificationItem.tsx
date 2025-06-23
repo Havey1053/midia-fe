@@ -1,23 +1,26 @@
 import { Avatar, Button } from '@heroui/react'
-import { type NotificationType } from './NotificationDropdown'
+import type { NotificationType } from '~/contexts/NotificationContext'
 
 interface NotificationItemProps {
 	notification: NotificationType
 }
 
 const FollowNotification = ({ notification }: NotificationItemProps) => {
+	const actorName = notification.actor.profile?.fullName || notification.actor.username
+	const avatarUrl = notification.actor.profile?.avatarUrl || `https://i.pravatar.cc/150?u=${notification.actor.username}`
+
 	return (
 		<>
 			<Avatar
-				src={notification.user?.avatar}
+				src={avatarUrl}
 				className="size-11 flex-shrink-0"
 				radius="full"
 			/>
 			<div className="flex-grow min-w-0">
 				<span className="font-semibold text-sm">
-					{notification.user?.username}
+					{actorName}
 				</span>{' '}
-				<span className="text-sm">{notification.message}</span>{' '}
+				<span className="text-sm">started following you.</span>{' '}
 				<span className="text-sm text-neutral-500">{notification.time}</span>
 			</div>
 			<Button
@@ -25,7 +28,8 @@ const FollowNotification = ({ notification }: NotificationItemProps) => {
 				radius="sm"
 				className="bg-primary text-white font-semibold px-5 flex-shrink-0"
 				onPress={() => {
-					console.log('Follow button clicked')
+					// TODO: Implement follow back functionality
+					console.log('Follow button clicked for user:', notification.actor.id)
 				}}
 			>
 				Follow
@@ -34,11 +38,106 @@ const FollowNotification = ({ notification }: NotificationItemProps) => {
 	)
 }
 
+const LikeNotification = ({ notification }: NotificationItemProps) => {
+	const actorName = notification.actor.profile?.fullName || notification.actor.username
+	const avatarUrl = notification.actor.profile?.avatarUrl || `https://i.pravatar.cc/150?u=${notification.actor.username}`
+	const postImageUrl = notification.post?.imageUrls?.[0] || 'https://via.placeholder.com/150'
+
+	return (
+		<>
+			<Avatar
+				src={avatarUrl}
+				className="size-11 flex-shrink-0"
+				radius="full"
+			/>
+			<div className="flex-grow text-sm min-w-0">
+				<span className="font-semibold">
+					{actorName}
+				</span>{' '}
+				liked your post.{' '}
+				<span className="text-neutral-500">{notification.time}</span>
+			</div>
+			<div className="relative size-11 flex-shrink-0">
+				<Avatar
+					src={postImageUrl}
+					className="size-11 rounded-lg"
+					radius="sm"
+				/>
+			</div>
+		</>
+	)
+}
+
+const CommentNotification = ({ notification }: NotificationItemProps) => {
+	const actorName = notification.actor.profile?.fullName || notification.actor.username
+	const avatarUrl = notification.actor.profile?.avatarUrl || `https://i.pravatar.cc/150?u=${notification.actor.username}`
+	const postImageUrl = notification.post?.imageUrls?.[0] || 'https://via.placeholder.com/150'
+
+	return (
+		<>
+			<Avatar
+				src={avatarUrl}
+				className="size-11 flex-shrink-0"
+				radius="full"
+			/>
+			<div className="flex-grow text-sm min-w-0">
+				<span className="font-semibold">
+					{actorName}
+				</span>{' '}
+				commented on your post.{' '}
+				<span className="text-neutral-500">{notification.time}</span>
+			</div>
+			{notification.post && (
+				<div className="relative size-11 flex-shrink-0">
+					<Avatar
+						src={postImageUrl}
+						className="size-11 rounded-lg"
+						radius="sm"
+					/>
+				</div>
+			)}
+		</>
+	)
+}
+
+const MentionNotification = ({ notification }: NotificationItemProps) => {
+	const actorName = notification.actor.profile?.fullName || notification.actor.username
+	const avatarUrl = notification.actor.profile?.avatarUrl || `https://i.pravatar.cc/150?u=${notification.actor.username}`
+	const postImageUrl = notification.post?.imageUrls?.[0] || 'https://via.placeholder.com/150'
+
+	return (
+		<>
+			<Avatar
+				src={avatarUrl}
+				className="size-11 flex-shrink-0"
+				radius="full"
+			/>
+			<div className="flex-grow text-sm min-w-0">
+				<span className="font-semibold">
+					{actorName}
+				</span>{' '}
+				mentioned you in a post.{' '}
+				<span className="text-neutral-500">{notification.time}</span>
+			</div>
+			{notification.post && (
+				<div className="relative size-11 flex-shrink-0">
+					<Avatar
+						src={postImageUrl}
+						className="size-11 rounded-lg"
+						radius="sm"
+					/>
+				</div>
+			)}
+		</>
+	)
+}
+
+// Legacy notification types for backward compatibility
 const SuggestionNotification = ({ notification }: NotificationItemProps) => {
 	return (
 		<>
 			<Avatar
-				src={notification.postImage}
+				src="https://via.placeholder.com/150"
 				className="size-11 flex-shrink-0"
 				radius="full"
 			/>
@@ -50,50 +149,45 @@ const SuggestionNotification = ({ notification }: NotificationItemProps) => {
 	)
 }
 
-const LikeNotification = ({ notification }: NotificationItemProps) => {
-	return (
-		<>
-			<div className="relative size-11 flex-shrink-0">
-				<Avatar
-					src={notification.postImage}
-					className="size-8 absolute top-0 left-0"
-					radius="full"
-				/>
-				<Avatar
-					src={notification.users?.[0] ? `https://i.pravatar.cc/150?u=${notification.users[0]}` : ''}
-					className="size-9 absolute bottom-0 right-0 border-2 border-white"
-					radius="full"
-				/>
-			</div>
-			<div className="flex-grow text-sm min-w-0">
-				<span className="font-semibold">
-					{notification.users?.join(', ')}
-				</span>{' '}
-				{notification.message}{' '}
-				<span className="text-neutral-500">{notification.time}</span>
-			</div>
-			<div className="relative size-11 flex-shrink-0">
-				<Avatar
-					src={notification.postImage}
-					className="size-11 rounded-lg"
-					radius="sm"
-				/>
-			</div>
-		</>
-	)
-}
-
 const NotificationItem = ({ notification }: NotificationItemProps) => {
 	const renderNotificationContent = () => {
 		switch (notification.type) {
+			case 'FOLLOW':
+				return <FollowNotification notification={notification} />
+			case 'LIKE':
+				return <LikeNotification notification={notification} />
+			case 'COMMENT':
+				return <CommentNotification notification={notification} />
+			case 'MENTION':
+				return <MentionNotification notification={notification} />
+			// Legacy types for backward compatibility
 			case 'follow':
 				return <FollowNotification notification={notification} />
-			case 'suggestion':
-				return <SuggestionNotification notification={notification} />
 			case 'like':
 				return <LikeNotification notification={notification} />
+			case 'suggestion':
+				return <SuggestionNotification notification={notification} />
 			default:
-				return null
+				// Generic notification renderer
+				const actorName = notification.actor?.profile?.fullName || notification.actor?.username || 'Someone'
+				const avatarUrl = notification.actor?.profile?.avatarUrl || `https://i.pravatar.cc/150?u=${actorName}`
+				
+				return (
+					<>
+						<Avatar
+							src={avatarUrl}
+							className="size-11 flex-shrink-0"
+							radius="full"
+						/>
+						<div className="flex-grow text-sm min-w-0">
+							<span className="font-semibold">
+								{actorName}
+							</span>{' '}
+							{notification.message}{' '}
+							<span className="text-neutral-500">{notification.time}</span>
+						</div>
+					</>
+				)
 		}
 	}
 

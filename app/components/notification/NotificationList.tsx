@@ -1,61 +1,49 @@
 import NotificationSection from './NotificationSection'
-import { type NotificationType } from './NotificationDropdown'
+import { useNotificationContext } from '~/contexts/NotificationContext'
+import { Spinner } from '@heroui/react'
 
 const NotificationList = () => {
-	const notifications: Record<string, NotificationType[]> = {
-		yesterday: [
-			{
-				id: 1,
-				type: 'follow' as const,
-				user: {
-					username: 'roirin_femlivart2931ec',
-					avatar: 'https://i.pravatar.cc/150?img=1'
-				},
-				message: 'started following you.',
-				time: '1d'
-			}
-		],
-		thisWeek: [
-			{
-				id: 2,
-				type: 'suggestion' as const,
-				message: 'Follow victor, daniel and others you know to see their photos and videos.',
-				time: '1d'
-			},
-			{
-				id: 3,
-				type: 'follow' as const,
-				user: {
-					username: 'roirin_femlivart2931ec',
-					avatar: 'https://i.pravatar.cc/150?img=2'
-				},
-				message: 'started following you.',
-				time: '1d'
-			}
-		],
-		earlier: [
-			{
-				id: 4,
-				type: 'suggestion' as const,
-				message: 'Follow victor, daniel and others you know to see their photos and videos.',
-				time: '1d'
-			},
-			{
-				id: 5,
-				type: 'like' as const,
-				users: ['Vincent', 'Leo'],
-				postImage: 'https://i.pravatar.cc/150?img=3',
-				message: 'like your post.',
-				time: '1d'
-			}
-		]
+	const { notifications, loading, error } = useNotificationContext()
+
+	if (loading) {
+		return (
+			<div className="flex justify-center py-8">
+				<Spinner size="lg" />
+			</div>
+		)
+	}
+
+	if (error) {
+		return (
+			<div className="text-red-500 text-center py-8">
+				Error loading notifications: {error.message}
+			</div>
+		)
+	}
+
+	const hasNotifications = notifications.yesterday.length > 0 || 
+		notifications.thisWeek.length > 0 || 
+		notifications.earlier.length > 0
+
+	if (!hasNotifications) {
+		return (
+			<div className="text-center py-8 text-gray-500">
+				<p>No notifications yet</p>
+			</div>
+		)
 	}
 
 	return (
 		<div className="divide-y divide-neutral-200 dark:divide-neutral-700">
-			<NotificationSection title="Yesterday" notifications={notifications.yesterday} />
-			<NotificationSection title="This Week" notifications={notifications.thisWeek} />
-			<NotificationSection title="Earlier" notifications={notifications.earlier} />
+			{notifications.yesterday.length > 0 && (
+				<NotificationSection title="Yesterday" notifications={notifications.yesterday} />
+			)}
+			{notifications.thisWeek.length > 0 && (
+				<NotificationSection title="This Week" notifications={notifications.thisWeek} />
+			)}
+			{notifications.earlier.length > 0 && (
+				<NotificationSection title="Earlier" notifications={notifications.earlier} />
+			)}
 		</div>
 	)
 }

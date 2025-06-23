@@ -12,6 +12,7 @@ import ThemeSwitcher from './ThemeSwitcher'
 import { useNavigate } from 'react-router'
 import SearchBar from '~/components/ui/SearchBar'
 import BrandLogo from '~/components/ui/BrandLogo'
+import NotificationDropdown from '~/components/notification/NotificationDropdown'
 
 const LayoutHeader = () => {
   const navigate = useNavigate()
@@ -41,34 +42,7 @@ const LayoutHeader = () => {
         <ThemeSwitcher />
 
         {/* Notifications Dropdown */}
-        <Dropdown shouldCloseOnScroll={true}>
-          <DropdownTrigger>
-            <Button
-              isIconOnly
-              aria-label="Notifications"
-              variant="bordered"
-              radius="full"
-              className="border border-foreground-400 hover:bg-neutral-100 dark:hover:bg-neutral-700"
-            >
-              <BellIcon className="size-6 text-gray-400" />
-            </Button>
-          </DropdownTrigger>
-          <DropdownMenu
-            disabledKeys={['NotificationLabel']}
-            aria-label="Notifications"
-          >
-            <DropdownSection aria-label="Notifications">
-              <DropdownItem
-                key="NotificationLabel"
-                isReadOnly
-                className="opacity-100"
-                as="div"
-              >
-                <h1 className="text-lg font-bold">Notifications</h1>
-              </DropdownItem>
-            </DropdownSection>
-          </DropdownMenu>
-        </Dropdown>
+        <NotificationDropdown/>
 
         {/* User Avatar Dropdown */}
         <Dropdown placement="bottom-end">

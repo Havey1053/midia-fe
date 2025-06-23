@@ -7,133 +7,51 @@ import {
 	DropdownItem,
 	DropdownMenu,
 	DropdownSection,
-	DropdownTrigger
+	DropdownTrigger,
+	Spinner
 } from '@heroui/react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+// import { useNotificationContext } from '~/contexts/NotificationContext'
+import { useMockNotificationContext as useNotificationContext } from './MockNotificationContext'
 import NotificationItem from './NotificationItem'
 
-export interface NotificationType {
-	id: number
-	type: 'follow' | 'suggestion' | 'like'
-	user?: {
-		username: string
-		avatar: string
-	}
-	users?: string[]
-	postImage?: string
-	message: string
-	time: string
-	read?: boolean
-}
-
 const NotificationDropdown = () => {
-	const [unreadCount, setUnreadCount] = useState(0)
 	const [isOpen, setIsOpen] = useState(false)
-	const [notifications, setNotifications] = useState<Record<string, NotificationType[]>>({
-		yesterday: [
-			{
-				id: 1,
-				type: 'follow' as const,
-				user: {
-					username: 'roirin_femlivart2931ec',
-					avatar: 'https://i.pravatar.cc/150?img=1'
-				},
-				message: 'started following you.',
-				time: '1d',
-				read: false
-			}
-		],
-		thisWeek: [
-			{
-				id: 2,
-				type: 'suggestion' as const,
-				postImage: 'https://i.pravatar.cc/150?img=1',
-				message: 'Follow victor, daniel and others you know to see their photos and videos.',
-				time: '1d',
-				read: false
-			},
-			{
-				id: 3,
-				type: 'follow' as const,
-				user: {
-					username: 'roirin_femlivart2931ec',
-					avatar: 'https://i.pravatar.cc/150?img=2'
-				},
-				message: 'started following you.',
-				time: '1d',
-				read: true
-			}
-		],
-		earlier: [
-			{
-				id: 4,
-				postImage: 'https://i.pravatar.cc/150?img=1',
-				type: 'suggestion' as const,
-				message: 'Follow victor, daniel and others you know to see their photos and videos.',
-				time: '1d',
-				read: true
-			},
-			{
-				id: 5,
-				type: 'like' as const,
-				users: ['Vincent', 'Leo'],
-				postImage: 'https://i.pravatar.cc/150?img=3',
-				message: 'like your post.',
-				time: '1d',
-				read: true
-			}
-		]
-	})
+	const { 
+		notifications, 
+		unreadCount, 
+		loading, 
+		error, 
+		markAsRead, 
+		markAllAsRead,
+		refetch 
+	} = useNotificationContext()
 
-	useEffect(() => {
-		fetchUnreadCount()
-	}, [])
-
-	const fetchUnreadCount = () => {
-		// TODO: Replace with actual API call
-		const count = Object.values(notifications).reduce((total, section) => {
-			return total + section.filter(notification => !notification.read).length
-		}, 0)
-		setUnreadCount(count)
+	const handleNotificationClick = async (key: string | number) => {
+		try {
+			const notificationId = String(key)
+			await markAsRead(notificationId)
+		} catch (error) {
+			// Error handling is done in the context
+			console.error('Error handled in context:', error)
+		}
 	}
 
-	const handleNotificationClick = (key: string | number) => {
-		// Mark notification as read when clicked
-		const notificationId = Number(key)
-		markAsRead(notificationId)
+	const handleMarkAllAsRead = async () => {
+		try {
+			await markAllAsRead()
+		} catch (error) {
+			// Error handling is done in the context
+			console.error('Error handled in context:', error)
+		}
 	}
 
-	const markAsRead = async (notificationId: number) => {
-		// TODO: Replace with actual API call to mark notification as read
-		setNotifications(prev => {
-			const updated = { ...prev }
-			Object.keys(updated).forEach(section => {
-				updated[section] = updated[section].map(notification => {
-					if (notification.id === notificationId) {
-						return { ...notification, read: true }
-					}
-					return notification
-				})
-			})
-			return updated
-		})
-
-		setUnreadCount(prev => Math.max(0, prev - 1))
-	}
-
-	const handleBellClick = () => {
-		// TODO: Replace with actual API call to mark all as read
-		setNotifications(prev => {
-			const updated = { ...prev }
-			Object.keys(updated).forEach(section => {
-				updated[section] = updated[section].map(notification => ({
-					...notification,
-					read: true
-				}))
-			})
-			return updated
-		})
-		setUnreadCount(0)
+	const handleRetry = async () => {
+		try {
+			await refetch()
+		} catch (error) {
+			console.error('Error retrying:', error)
+		}
 	}
 
 	return (
@@ -145,18 +63,17 @@ const NotificationDropdown = () => {
 					variant="bordered"
 					radius="full"
 					className="border border-foreground-400 relative"
-					onClick={handleBellClick}
 				>
 					{isOpen ? (
 						<BellIconSolid className="size-6 text-black dark:text-white" />
 					) : (
 						<BellIconOutline className="size-6 text-gray-400" />
 					)}
-					{unreadCount > 0 && (
+					{unreadCount > 0 && !loading && !error && (
 						<Badge
 							color="danger"
 							size="sm"
-							content={unreadCount}
+							content={unreadCount > 99 ? '99+' : unreadCount}
 							className="absolute -top-1 -right-0 min-w-4 min-h-4 flex items-center justify-center"
 						>
 							<span className="sr-only">Unread notifications</span>
@@ -171,47 +88,110 @@ const NotificationDropdown = () => {
 			>
 				<DropdownSection>
 					<DropdownItem key="header" isReadOnly className="opacity-100 cursor-default data-[hover=true]:bg-transparent">
-						<div className="px-2 py-2">
+						<div className="px-2 py-2 flex justify-between items-center">
 							<h1 className="text-2xl font-bold font-roboto">Notifications</h1>
+							{unreadCount > 0 && !error && (
+								<Button
+									size="sm"
+									variant="light"
+									color="primary"
+									onPress={handleMarkAllAsRead}
+									className="text-xs"
+								>
+									Mark all as read
+								</Button>
+							)}
 						</div>
 					</DropdownItem>
 				</DropdownSection>
 
-				<DropdownSection title="Yesterday" className="mb-0">
-					{notifications.yesterday.map((notification) => (
-						<DropdownItem
-							key={notification.id}
-							className={`py-3 px-4 data-[hover=true]:bg-neutral-100 dark:data-[hover=true]:bg-neutral-700 ${!notification.read ? 'bg-blue-50 dark:bg-blue-900/20' : ''
-								}`}
-						>
-							<NotificationItem notification={notification} />
+				{loading ? (
+					<DropdownSection>
+						<DropdownItem key="loading" isReadOnly className="opacity-100 cursor-default">
+							<div className="flex justify-center py-8">
+								<Spinner size="lg" />
+							</div>
 						</DropdownItem>
-					))}
-				</DropdownSection>
+					</DropdownSection>
+				) : error ? (
+					<DropdownSection>
+						<DropdownItem key="error" isReadOnly className="opacity-100 cursor-default">
+							<div className="text-center py-8 text-red-500">
+								<BellIconOutline className="size-12 mx-auto mb-2 opacity-30" />
+								<p className="text-sm">Unable to load notifications</p>
+								<p className="text-xs text-gray-400 mt-1">
+									{error.message || error.networkError?.message || 'Please check your connection and try again'}
+								</p>
+								<Button
+									size="sm"
+									variant="light"
+									color="primary"
+									onPress={handleRetry}
+									className="text-xs mt-2"
+								>
+									Retry
+								</Button>
+							</div>
+						</DropdownItem>
+					</DropdownSection>
+				) : (
+					<>
+						{notifications.yesterday.length > 0 && (
+							<DropdownSection title="Yesterday" className="mb-0">
+								{notifications.yesterday.map((notification) => (
+									<DropdownItem
+										key={notification.id}
+										className={`py-3 px-4 data-[hover=true]:bg-neutral-100 dark:data-[hover=true]:bg-neutral-700 ${!notification.isRead ? 'bg-blue-50 dark:bg-blue-900/20' : ''
+											}`}
+									>
+										<NotificationItem notification={notification} />
+									</DropdownItem>
+								))}
+							</DropdownSection>
+						)}
 
-				<DropdownSection title="This Week" className="mb-0">
-					{notifications.thisWeek.map((notification) => (
-						<DropdownItem
-							key={notification.id}
-							className={`py-3 px-4 data-[hover=true]:bg-neutral-100 dark:data-[hover=true]:bg-neutral-700 ${!notification.read ? 'bg-blue-50 dark:bg-blue-900/20' : ''
-								}`}
-						>
-							<NotificationItem notification={notification} />
-						</DropdownItem>
-					))}
-				</DropdownSection>
+						{notifications.thisWeek.length > 0 && (
+							<DropdownSection title="This Week" className="mb-0">
+								{notifications.thisWeek.map((notification) => (
+									<DropdownItem
+										key={notification.id}
+										className={`py-3 px-4 data-[hover=true]:bg-neutral-100 dark:data-[hover=true]:bg-neutral-700 ${!notification.isRead ? 'bg-blue-50 dark:bg-blue-900/20' : ''
+											}`}
+									>
+										<NotificationItem notification={notification} />
+									</DropdownItem>
+								))}
+							</DropdownSection>
+						)}
 
-				<DropdownSection title="Earlier" className="mb-0">
-					{notifications.earlier.map((notification) => (
-						<DropdownItem
-							key={notification.id}
-							className={`py-3 px-4 data-[hover=true]:bg-neutral-100 dark:data-[hover=true]:bg-neutral-700 ${!notification.read ? 'bg-blue-50 dark:bg-blue-900/20' : ''
-								}`}
-						>
-							<NotificationItem notification={notification} />
-						</DropdownItem>
-					))}
-				</DropdownSection>
+						{notifications.earlier.length > 0 && (
+							<DropdownSection title="Earlier" className="mb-0">
+								{notifications.earlier.map((notification) => (
+									<DropdownItem
+										key={notification.id}
+										className={`py-3 px-4 data-[hover=true]:bg-neutral-100 dark:data-[hover=true]:bg-neutral-700 ${!notification.isRead ? 'bg-blue-50 dark:bg-blue-900/20' : ''
+											}`}
+									>
+										<NotificationItem notification={notification} />
+									</DropdownItem>
+								))}
+							</DropdownSection>
+						)}
+
+						{notifications.yesterday.length === 0 && 
+						 notifications.thisWeek.length === 0 && 
+						 notifications.earlier.length === 0 && (
+							<DropdownSection>
+								<DropdownItem key="empty" isReadOnly className="opacity-100 cursor-default">
+									<div className="text-center py-8 text-gray-500">
+										<BellIconOutline className="size-12 mx-auto mb-2 opacity-30" />
+										<p>No notifications yet</p>
+									</div>
+								</DropdownItem>
+							</DropdownSection>
+						)}
+					</>
+				)}
 			</DropdownMenu>
 		</Dropdown>
 	)

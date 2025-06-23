@@ -1,17 +1,16 @@
 import { PhotoIcon } from '@heroicons/react/24/outline'
 import { useRef } from 'react'
-
 interface ImageUploadModalProps {
-  onImageSelect: (file: File) => void
+  onFilesSelect: (files: File[]) => void
 }
 
-const ImageUploadModal = ({ onImageSelect }: ImageUploadModalProps) => {
+const ImageUploadModal = ({ onFilesSelect }: ImageUploadModalProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (file) {
-      onImageSelect(file)
+    const files = Array.from(event.target.files || [])
+    if (files.length > 0) {
+      onFilesSelect(files)
     }
   }
 
@@ -21,9 +20,9 @@ const ImageUploadModal = ({ onImageSelect }: ImageUploadModalProps) => {
 
   const handleDrop = (event: React.DragEvent) => {
     event.preventDefault()
-    const file = event.dataTransfer.files?.[0]
-    if (file) {
-      onImageSelect(file)
+    const files = Array.from(event.dataTransfer.files || [])
+    if (files.length > 0) {
+      onFilesSelect(files)
     }
   }
 
@@ -38,6 +37,9 @@ const ImageUploadModal = ({ onImageSelect }: ImageUploadModalProps) => {
         <h3 className="text-xl font-semibold mb-2">
           Drag photos and videos here
         </h3>
+        <p className="text-gray-500 mb-4">
+          You can select multiple files at once
+        </p>
         <button
           onClick={() => fileInputRef.current?.click()}
           className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors"
@@ -48,7 +50,8 @@ const ImageUploadModal = ({ onImageSelect }: ImageUploadModalProps) => {
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/*"
+          accept="image/*,video/*"
+          multiple
           className="hidden"
           onChange={handleFileSelect}
         />
@@ -57,4 +60,4 @@ const ImageUploadModal = ({ onImageSelect }: ImageUploadModalProps) => {
   )
 }
 
-export default ImageUploadModal
+export default ImageUploadModal 

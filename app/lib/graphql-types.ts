@@ -2,7 +2,7 @@ export interface RegisterUserInput {
   input: {
     email: string
     password: string
-    userName: string
+    username: string
     firstName: string
     lastName?: string
     dob: string

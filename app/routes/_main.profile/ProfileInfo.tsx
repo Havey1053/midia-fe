@@ -1,4 +1,5 @@
 import { Cog6ToothIcon } from '@heroicons/react/24/outline'
+import { Button } from '@heroui/react'
 
 interface ProfileInfoProps {
   username: string
@@ -43,12 +44,12 @@ const ProfileInfo = ({
       <div className="flex flex-col flex-grow items-center md:items-start gap-4">
         <div className="flex items-center gap-4">
           <h2 className="text-xl md:text-2xl font-light">{username}</h2>
-          <button className="px-4 py-1.5 text-sm font-semibold bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 rounded transition-colors">
+          <Button variant="flat" size="md">
             Edit profile
-          </button>
-          <button className="px-4 py-1.5 text-sm font-semibold bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 rounded transition-colors">
+          </Button>
+          <Button variant="flat" size="md">
             View Archive
-          </button>
+          </Button>
           {/* Settings Icon */}
           <Cog6ToothIcon className="w-6 h-6 cursor-pointer" />
         </div>

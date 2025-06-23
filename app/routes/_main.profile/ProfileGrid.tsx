@@ -1,18 +1,9 @@
+import type { Post } from '~/lib/types'
 import ProfileThumbnail from './ProfileThumbnail'
 
-interface PostData {
-  id: string;
-  imageUrl: string[];
-  altText: string;
-  likeCount: number;
-  commentCount: number;
-  username: string;
-  comments: { id: string; username: string; text: string }[];
-}
-
 interface ProfileGridProps {
-  posts: PostData[];
-  onPostClick: (post: PostData, idx: number) => void;
+  posts: Post[]
+  onPostClick: (post: Post, idx: number) => void
 }
 
 const ProfileGrid = ({ posts, onPostClick }: ProfileGridProps) => {
@@ -21,10 +12,10 @@ const ProfileGrid = ({ posts, onPostClick }: ProfileGridProps) => {
       {posts.map((post, idx) => (
         <ProfileThumbnail
           key={post.id}
-          src={post.imageUrl[0]}
-          alt={post.altText}
-          likes={post.likeCount}
-          comments={post.commentCount}
+          src={Array.isArray(post.image) ? post.image[0] : post.image}
+          alt={post.caption}
+          likes={post.likes}
+          comments={post.comments.length}
           onClick={() => onPostClick(post, idx)}
         />
       ))}

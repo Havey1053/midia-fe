@@ -1,9 +1,17 @@
 import NotificationSection from './NotificationSection'
 import { useNotificationContext } from '~/contexts/NotificationContext'
 import { Spinner } from '@heroui/react'
+import type { NotificationType } from '~/contexts/NotificationContext'
 
 const NotificationList = () => {
-	const { notifications, loading, error } = useNotificationContext()
+	const { notifications, loading, error, markAsRead } = useNotificationContext()
+
+	const handleNotificationClick = async (notification: NotificationType) => {
+		if (!notification.isRead) {
+			await markAsRead(notification.id)
+		}
+		console.log('Notification clicked:', notification.id)
+	}
 
 	if (loading) {
 		return (
@@ -36,13 +44,25 @@ const NotificationList = () => {
 	return (
 		<div className="divide-y divide-neutral-200 dark:divide-neutral-700">
 			{notifications.yesterday.length > 0 && (
-				<NotificationSection title="Yesterday" notifications={notifications.yesterday} />
+				<NotificationSection
+					title="Yesterday"
+					notifications={notifications.yesterday}
+					onNotificationClick={handleNotificationClick}
+				/>
 			)}
 			{notifications.thisWeek.length > 0 && (
-				<NotificationSection title="This Week" notifications={notifications.thisWeek} />
+				<NotificationSection
+					title="This Week"
+					notifications={notifications.thisWeek}
+					onNotificationClick={handleNotificationClick}
+				/>
 			)}
 			{notifications.earlier.length > 0 && (
-				<NotificationSection title="Earlier" notifications={notifications.earlier} />
+				<NotificationSection
+					title="Earlier"
+					notifications={notifications.earlier}
+					onNotificationClick={handleNotificationClick}
+				/>
 			)}
 		</div>
 	)

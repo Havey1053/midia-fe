@@ -8,14 +8,19 @@ interface NotificationBatch {
   earlier: NotificationType[]
 }
 
+interface NotificationError {
+  message: string
+  code?: string
+}
+
 interface NotificationContextType {
   notifications: NotificationBatch
   unreadCount: number
   loading: boolean
-  error: any
+  error: NotificationError | null
   markAsRead: (id: string) => Promise<void>
   markAllAsRead: () => Promise<void>
-  refetch: () => Promise<any>
+  refetch: () => Promise<void>
 }
 
 const MockNotificationContext = createContext<NotificationContextType | undefined>(undefined)
@@ -201,7 +206,7 @@ interface MockNotificationProviderProps {
 export const MockNotificationProvider = ({ children }: MockNotificationProviderProps) => {
   const [notifications, setNotifications] = useState<NotificationBatch>(mockNotifications)
   const [loading] = useState(false)
-  const [error] = useState(null)
+  const [error] = useState<NotificationError | null>(null)
 
   // Calculate unread count
   const unreadCount = useMemo(() => {
@@ -257,9 +262,9 @@ export const MockNotificationProvider = ({ children }: MockNotificationProviderP
   }), [notifications, unreadCount, loading, error, markAsRead, markAllAsRead, refetch])
 
   return (
-    <MockNotificationContext value={contextValue}>
+    <MockNotificationContext.Provider value={contextValue}>
       {children}
-    </MockNotificationContext>
+    </MockNotificationContext.Provider>
   )
 }
 

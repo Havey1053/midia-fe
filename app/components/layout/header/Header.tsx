@@ -1,17 +1,8 @@
-import {
-  Button,
-  Dropdown,
-  DropdownItem,
-  DropdownMenu,
-  DropdownSection,
-  DropdownTrigger
-} from '@heroui/react'
-import { BellIcon } from '@heroicons/react/24/outline'
-import ThemeSwitcher from './ThemeSwitcher'
-import SearchBar from '~/components/ui/SearchBar'
-import BrandLogo from '~/components/ui/BrandLogo'
-import NotificationDropdown from '~/components/notification/NotificationDropdown'
 import { MockNotificationProvider } from '~/components/notification/MockNotificationContext'
+import NotificationDropdown from '~/components/notification/NotificationDropdown'
+import BrandLogo from '~/components/ui/BrandLogo'
+import SearchBar from '~/components/ui/SearchBar'
+import ThemeSwitcher from './ThemeSwitcher'
 
 const LayoutHeader = () => {
   return (

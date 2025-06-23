@@ -1,34 +1,39 @@
-import { createContext, use, useCallback, useEffect, useMemo, useState } from 'react'
-import { 
-  useNotifications, 
-  useUnreadNotificationCount,
-  useNotificationUpdates,
-  useMarkNotificationAsRead,
-  useMarkAllNotificationsAsRead,
-  formatNotificationTime
-} from '~/lib/notification-api'
-import type { Notification, NotificationType as BackendNotificationType } from '~/lib/graphql-types'
 import { addToast } from '@heroui/react'
+import { createContext, use, useCallback, useEffect, useMemo, useState } from 'react'
+import type { NotificationType as BackendNotificationType, Notification } from '~/lib/graphql-types'
+import {
+  formatNotificationTime,
+  useMarkAllNotificationsAsRead,
+  useMarkNotificationAsRead,
+  useNotifications,
+  useNotificationUpdates,
+  useUnreadNotificationCount
+} from '~/lib/notification-api'
+import type { ApolloError, ApolloQueryResult } from '@apollo/client'
 
 export interface NotificationType extends Omit<Notification, 'type'> {
   time?: string
   type: BackendNotificationType | 'follow' | 'like' | 'suggestion'
 }
 
-interface NotificationBatch {
+export interface NotificationBatch {
   yesterday: NotificationType[]
   thisWeek: NotificationType[]
   earlier: NotificationType[]
+}
+
+interface NotificationsQueryResponse {
+  notifications: NotificationBatch
 }
 
 interface NotificationContextType {
   notifications: NotificationBatch
   unreadCount: number
   loading: boolean
-  error: any
+  error: ApolloError | undefined
   markAsRead: (id: string) => Promise<void>
   markAllAsRead: () => Promise<void>
-  refetch: () => Promise<any>
+  refetch: () => Promise<ApolloQueryResult<NotificationsQueryResponse>>
 }
 
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined)
@@ -44,19 +49,15 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
     earlier: []
   })
 
-  // API hooks
   const { data: notificationsData, loading: notificationsLoading, error: notificationsError, refetch } = useNotifications()
   const { data: unreadCountData, loading: unreadCountLoading, error: unreadCountError } = useUnreadNotificationCount()
   const [markAsReadMutation] = useMarkNotificationAsRead()
   const [markAllAsReadMutation] = useMarkAllNotificationsAsRead()
   
-  // Real-time subscription
   const { data: subscriptionData, error: subscriptionError } = useNotificationUpdates()
 
-  // Combine errors from different sources
   const combinedError = notificationsError || unreadCountError || subscriptionError
 
-  // Process notifications with computed time field
   const processNotifications = useCallback((notifications: Notification[]): NotificationType[] => {
     return notifications.map(notification => ({
       ...notification,
@@ -64,7 +65,6 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
     }))
   }, [])
 
-  // Update local notifications when API data changes
   useEffect(() => {
     if (notificationsData?.notifications) {
       setLocalNotifications({
@@ -73,7 +73,6 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
         earlier: processNotifications(notificationsData.notifications.earlier || [])
       })
     } else if (notificationsError) {
-      // If there's an error, ensure we have empty arrays instead of keeping stale data
       console.error('Notifications error:', notificationsError)
       setLocalNotifications({
         yesterday: [],
@@ -83,19 +82,16 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
     }
   }, [notificationsData, notificationsError, processNotifications])
 
-  // Handle real-time notifications
   useEffect(() => {
     if (subscriptionData?.notificationUpdates) {
       const newNotification = subscriptionData.notificationUpdates
       
-      // Show toast for new notification
       addToast({
         title: 'New Notification',
         description: `${newNotification.actor.username} ${newNotification.message}`,
         color: 'primary'
       })
 
-      // Refetch to get updated data
       refetch()
     }
   }, [subscriptionData, refetch])

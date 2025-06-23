@@ -11,12 +11,14 @@ import {
 	Spinner
 } from '@heroui/react'
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
 // import { useNotificationContext } from '~/contexts/NotificationContext'
 import { useMockNotificationContext as useNotificationContext } from './MockNotificationContext'
 import NotificationItem from './NotificationItem'
 
 const NotificationDropdown = () => {
 	const [isOpen, setIsOpen] = useState(false)
+	const navigate = useNavigate()
 	const { 
 		notifications, 
 		unreadCount, 
@@ -52,6 +54,11 @@ const NotificationDropdown = () => {
 		} catch (error) {
 			console.error('Error retrying:', error)
 		}
+	}
+
+	const handleViewAll = () => {
+		navigate('/notifications')
+		setIsOpen(false)
 	}
 
 	return (
@@ -90,17 +97,28 @@ const NotificationDropdown = () => {
 					<DropdownItem key="header" isReadOnly className="opacity-100 cursor-default data-[hover=true]:bg-transparent">
 						<div className="px-2 py-2 flex justify-between items-center">
 							<h1 className="text-2xl font-bold font-roboto">Notifications</h1>
-							{unreadCount > 0 && !error && (
+							<div className="flex items-center gap-2">
+								{unreadCount > 0 && !error && (
+									<Button
+										size="sm"
+										variant="light"
+										color="primary"
+										onPress={handleMarkAllAsRead}
+										className="text-xs"
+									>
+										Mark all as read
+									</Button>
+								)}
 								<Button
 									size="sm"
 									variant="light"
 									color="primary"
-									onPress={handleMarkAllAsRead}
-									className="text-xs"
+									onPress={handleViewAll}
+									className="text-xs font-medium"
 								>
-									Mark all as read
+									View all
 								</Button>
-							)}
+							</div>
 						</div>
 					</DropdownItem>
 				</DropdownSection>

@@ -33,11 +33,10 @@ const FollowNotification = ({ notification }: NotificationItemProps) => {
 			<Button
 				size="sm"
 				radius="sm"
-				className={`font-semibold px-5 flex-shrink-0 ${
-					isFollowing 
-						? 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600' 
+				className={`font-semibold px-5 flex-shrink-0 ${isFollowing
+						? 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600'
 						: 'bg-primary text-white'
-				}`}
+					}`}
 				onPress={handleFollowClick}
 			>
 				{isFollowing ? 'Following' : 'Follow'}
@@ -175,11 +174,11 @@ const NotificationItem = ({ notification }: NotificationItemProps) => {
 				return <LikeNotification notification={notification} />
 			case 'suggestion':
 				return <SuggestionNotification notification={notification} />
-			default:
+			default: {
 				// Generic notification renderer
 				const actorName = notification.actor?.profile?.fullName || notification.actor?.username || 'Someone'
 				const avatarUrl = notification.actor?.profile?.avatarUrl || `https://i.pravatar.cc/150?u=${actorName}`
-				
+
 				return (
 					<>
 						<Avatar
@@ -196,6 +195,7 @@ const NotificationItem = ({ notification }: NotificationItemProps) => {
 						</div>
 					</>
 				)
+			}
 		}
 	}
 

@@ -103,6 +103,7 @@ const PostCard = ({ post, onOpenComments }: { post: Post; onOpenComments: () => 
 
         <div className="w-full space-y-3">
           <p className="text-sm font-bold text-gray-900 dark:text-white">
+            {/* This line cause hydration mismatch. Fix it later */}
             {(post.likes + (isLiked ? 1 : 0)).toLocaleString()} likes
           </p>
           <p className="text-sm text-gray-800 dark:text-gray-200">

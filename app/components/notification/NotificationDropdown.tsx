@@ -84,7 +84,7 @@ const NotificationDropdown = () => {
 			<DropdownMenu
 				aria-label="Notifications"
 				className="w-[25rem] max-h-[38rem] overflow-y-auto"
-				onAction={handleNotificationClick}
+				disableAnimation
 			>
 				<DropdownSection>
 					<DropdownItem key="header" isReadOnly className="opacity-100 cursor-default data-[hover=true]:bg-transparent">
@@ -141,8 +141,11 @@ const NotificationDropdown = () => {
 								{notifications.yesterday.map((notification) => (
 									<DropdownItem
 										key={notification.id}
+										isReadOnly={notification.type === 'FOLLOW'}
 										className={`py-3 px-4 data-[hover=true]:bg-neutral-100 dark:data-[hover=true]:bg-neutral-700 ${!notification.isRead ? 'bg-blue-50 dark:bg-blue-900/20' : ''
 											}`}
+										textValue={`${notification.actor.profile?.fullName || notification.actor.username} ${notification.message}`}
+										onPress={notification.type === 'FOLLOW' ? undefined : () => handleNotificationClick(notification.id)}
 									>
 										<NotificationItem notification={notification} />
 									</DropdownItem>
@@ -155,8 +158,11 @@ const NotificationDropdown = () => {
 								{notifications.thisWeek.map((notification) => (
 									<DropdownItem
 										key={notification.id}
+										isReadOnly={notification.type === 'FOLLOW'}
 										className={`py-3 px-4 data-[hover=true]:bg-neutral-100 dark:data-[hover=true]:bg-neutral-700 ${!notification.isRead ? 'bg-blue-50 dark:bg-blue-900/20' : ''
 											}`}
+										textValue={`${notification.actor.profile?.fullName || notification.actor.username} ${notification.message}`}
+										onPress={notification.type === 'FOLLOW' ? undefined : () => handleNotificationClick(notification.id)}
 									>
 										<NotificationItem notification={notification} />
 									</DropdownItem>
@@ -169,8 +175,11 @@ const NotificationDropdown = () => {
 								{notifications.earlier.map((notification) => (
 									<DropdownItem
 										key={notification.id}
+										isReadOnly={notification.type === 'FOLLOW'}
 										className={`py-3 px-4 data-[hover=true]:bg-neutral-100 dark:data-[hover=true]:bg-neutral-700 ${!notification.isRead ? 'bg-blue-50 dark:bg-blue-900/20' : ''
 											}`}
+										textValue={`${notification.actor.profile?.fullName || notification.actor.username} ${notification.message}`}
+										onPress={notification.type === 'FOLLOW' ? undefined : () => handleNotificationClick(notification.id)}
 									>
 										<NotificationItem notification={notification} />
 									</DropdownItem>

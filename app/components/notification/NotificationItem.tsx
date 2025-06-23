@@ -1,4 +1,5 @@
 import { Avatar, Button } from '@heroui/react'
+import { useState } from 'react'
 import type { NotificationType } from '~/contexts/NotificationContext'
 
 interface NotificationItemProps {
@@ -6,8 +7,14 @@ interface NotificationItemProps {
 }
 
 const FollowNotification = ({ notification }: NotificationItemProps) => {
+	const [isFollowing, setIsFollowing] = useState(false)
 	const actorName = notification.actor.profile?.fullName || notification.actor.username
 	const avatarUrl = notification.actor.profile?.avatarUrl || `https://i.pravatar.cc/150?u=${notification.actor.username}`
+
+	const handleFollowClick = () => {
+		setIsFollowing(!isFollowing)
+		console.log('Follow button clicked for user:', notification.actor.id, 'New status:', !isFollowing ? 'following' : 'not following')
+	}
 
 	return (
 		<>
@@ -26,13 +33,14 @@ const FollowNotification = ({ notification }: NotificationItemProps) => {
 			<Button
 				size="sm"
 				radius="sm"
-				className="bg-primary text-white font-semibold px-5 flex-shrink-0"
-				onPress={() => {
-					// TODO: Implement follow back functionality
-					console.log('Follow button clicked for user:', notification.actor.id)
-				}}
+				className={`font-semibold px-5 flex-shrink-0 ${
+					isFollowing 
+						? 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600' 
+						: 'bg-primary text-white'
+				}`}
+				onPress={handleFollowClick}
 			>
-				Follow
+				{isFollowing ? 'Following' : 'Follow'}
 			</Button>
 		</>
 	)

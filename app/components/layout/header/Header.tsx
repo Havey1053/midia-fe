@@ -1,5 +1,5 @@
-import { MockNotificationProvider } from '~/components/notification/MockNotificationContext'
-import NotificationDropdown from '~/components/notification/NotificationDropdown'
+import { MockNotificationProvider } from '~/routes/_main.notifications/elements/MockNotificationContext'
+import NotificationDropdown from '~/routes/_main.notifications/elements/NotificationDropdown'
 import BrandLogo from '~/components/ui/BrandLogo'
 import SearchBar from '~/components/ui/SearchBar'
 import ThemeSwitcher from './ThemeSwitcher'

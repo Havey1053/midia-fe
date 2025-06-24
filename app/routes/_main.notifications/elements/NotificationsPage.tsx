@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button, Spinner } from '@heroui/react'
 import { BellIcon as BellIconOutline } from '@heroicons/react/24/outline'
-import { useMockNotificationContext as useNotificationContext } from '~/components/notification/MockNotificationContext'
+import { useMockNotificationContext as useNotificationContext } from '~/routes/_main.notifications/elements/MockNotificationContext'
 import type { NotificationType } from '~/contexts/NotificationContext'
 import NotificationsHeader from './NotificationsHeader'
 import NotificationsContent from './NotificationsContent'

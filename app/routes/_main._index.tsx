@@ -1,12 +1,8 @@
 import { useState } from 'react'
-import type { MetaFunction } from 'react-router'
 import PostCard from '~/components/post/PostCard'
 import PostDetailModal from '~/components/post/PostDetailModal'
 import type { Post } from '~/lib/types'
 
-export const meta: MetaFunction = () => {
-  return [{ title: 'Midia' }]
-}
 
 const NewsFeedPage = () => {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);

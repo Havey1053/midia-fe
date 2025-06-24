@@ -1,15 +1,8 @@
-import {
-  Button,
-  Dropdown,
-  DropdownItem,
-  DropdownMenu,
-  DropdownSection,
-  DropdownTrigger
-} from '@heroui/react'
-import { BellIcon } from '@heroicons/react/24/outline'
-import ThemeSwitcher from './ThemeSwitcher'
-import SearchBar from '~/components/ui/SearchBar'
+import { MockNotificationProvider } from '~/routes/_main.notifications/elements/MockNotificationContext'
+import NotificationDropdown from '~/routes/_main.notifications/elements/NotificationDropdown'
 import BrandLogo from '~/components/ui/BrandLogo'
+import SearchBar from '~/components/ui/SearchBar'
+import ThemeSwitcher from './ThemeSwitcher'
 
 const LayoutHeader = () => {
   return (
@@ -30,34 +23,9 @@ const LayoutHeader = () => {
         </div>
 
         {/* Notifications Dropdown */}
-        <Dropdown shouldCloseOnScroll={true}>
-          <DropdownTrigger>
-            <Button
-              isIconOnly
-              aria-label="Notifications"
-              variant="bordered"
-              radius="full"
-              className="border border-foreground-400 hover:bg-neutral-100 dark:hover:bg-neutral-700"
-            >
-              <BellIcon className="size-6" />
-            </Button>
-          </DropdownTrigger>
-          <DropdownMenu
-            disabledKeys={['NotificationLabel']}
-            aria-label="Notifications"
-          >
-            <DropdownSection aria-label="Notifications">
-              <DropdownItem
-                key="NotificationLabel"
-                isReadOnly
-                className="opacity-100"
-                as="div"
-              >
-                <h1 className="text-lg font-bold">Notifications</h1>
-              </DropdownItem>
-            </DropdownSection>
-          </DropdownMenu>
-        </Dropdown>
+        <MockNotificationProvider>
+          <NotificationDropdown/>
+        </MockNotificationProvider>
 
         <ThemeSwitcher />
       </div>

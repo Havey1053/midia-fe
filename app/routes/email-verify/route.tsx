@@ -1,5 +1,4 @@
 import { EnvelopeIcon } from '@heroicons/react/24/outline'
-import { ExclamationCircleIcon } from '@heroicons/react/24/solid'
 import ThemeSwitcher from '~/components/layout/header/ThemeSwitcher'
 import { useNavigate, useSearchParams, type MetaFunction } from 'react-router'
 import { useEffect, useState } from 'react'

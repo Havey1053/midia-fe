@@ -1,11 +1,18 @@
 import { createContext, use, useCallback, useMemo } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import type { User } from '~/lib/types'
+<<<<<<< HEAD
 import type { RootState } from '~/redux/store'
+=======
+>>>>>>> 1609fe7d0c7f3391de119dfdb656d071a2a42d4b
 import {
   signIn as signInAction,
   signOut as signOutAction
 } from '~/redux/auth-slice'
+<<<<<<< HEAD
+=======
+import type { RootState } from '~/redux/store'
+>>>>>>> 1609fe7d0c7f3391de119dfdb656d071a2a42d4b
 
 interface AuthContextInterface {
   user: User | null

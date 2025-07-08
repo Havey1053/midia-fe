@@ -23,6 +23,7 @@ export const Setting = () => {
     email: '',
     phoneNumber: '',
     gender: '',
+    avatarUrl: '',
     suggestion: false
   })
 

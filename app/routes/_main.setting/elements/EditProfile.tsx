@@ -53,8 +53,12 @@ export default function EditProfile({ data, onChange }: EditProfileProps) {
 
   const mutation = `mutation {
     editUserProfile(${params}) {
-      status
-      message
+      avatarUrl
+      fullName
+      username
+      bio
+      phoneNumber
+      birthDate
     }
   }`
 
@@ -71,8 +75,17 @@ export default function EditProfile({ data, onChange }: EditProfileProps) {
       })
       const content = await response.json()
       const data = content.data
-      if (data.editUserProfile.status === 200) {
-        alert(data.editUserProfile.message)
+      if (data.editUserProfile) {
+        onChange({
+          name: data.editUserProfile.fullName,
+          username: data.editUserProfile.username,
+          bio: data.editUserProfile.bio,
+          website: data.editUserProfile.website,
+          email: data.editUserProfile.email,
+          phoneNumber: data.editUserProfile.phoneNumber,
+          avatarUrl: data.editUserProfile.avatarUrl
+        })
+        setUsername(data.editUserProfile.username)
       }
     } catch (e) {
       console.error(e)

@@ -1,8 +1,9 @@
 import { ApolloHydrationHelper } from '@apollo/client-integration-react-router'
 import { HeroUIProvider, ToastProvider } from '@heroui/react'
 import { ThemeProvider as NextThemeProvider } from 'next-themes'
-import { useNavigate, useHref } from 'react-router'
 import { Provider as ReduxProvider } from 'react-redux'
+import { useHref, useNavigate } from 'react-router'
+import { NotificationProvider } from '~/contexts/NotificationContext'
 import { store } from '~/redux/store'
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -18,7 +19,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
             toastProps={{ radius: 'sm', timeout: 5000 }}
           />
           <NextThemeProvider attribute="class" defaultTheme="system">
-            {children}
+              <NotificationProvider>
+                {children}
+              </NotificationProvider>
           </NextThemeProvider>
         </HeroUIProvider>
       </ReduxProvider>

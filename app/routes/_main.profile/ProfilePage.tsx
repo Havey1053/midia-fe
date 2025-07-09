@@ -1,20 +1,14 @@
+import { BookmarkIcon, PhotoIcon, TagIcon } from '@heroicons/react/24/outline'
 import {
-  PhotoIcon,
-  TagIcon,
-  BookmarkIcon
-} from '@heroicons/react/24/outline'
-import {
+  BookmarkIcon as BookmarkIconSolid,
   PhotoIcon as PhotoIconSolid,
-  TagIcon as TagIconSolid,
-  BookmarkIcon as BookmarkIconSolid
+  TagIcon as TagIconSolid
 } from '@heroicons/react/24/solid'
-import ProfileInfo from './ProfileInfo'
-import { NavLink, Outlet, useLocation } from 'react-router'
-import ProfileGrid from './ProfileGrid'
-import PostDetailModal from '../../components/post/PostDetailModal'
 import { useState } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import type { Post } from '~/lib/types'
-
+import PostDetailModal from '../../components/post/PostDetailModal'
+import ProfileGrid from './ProfileGrid'
 
 const mockProfileData = {
   username: 'username',
@@ -142,15 +136,15 @@ type TabType = 'posts' | 'saved' | 'tagged'
 
 const ProfilePage = () => {
   const {
-    username,
-    fullName,
-    accountType,
-    bio,
-    website,
-    postCount,
-    followerCount,
-    followingCount,
-    profileImageUrl,
+    //username,
+    //fullName,
+    //accountType,
+    //bio,
+    //website,
+    //postCount,
+    //followerCount,
+    //followingCount,
+    //profileImageUrl,
     posts
   } = mockProfileData
 
@@ -199,32 +193,20 @@ const ProfilePage = () => {
 
   const activeTab = getActiveTab()
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedPostIndex, setSelectedPostIndex] = useState(0);
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [selectedPostIndex, setSelectedPostIndex] = useState(0)
 
   const handlePostClick = (post: Post, index: number) => {
-    setSelectedPostIndex(index);
-    setIsModalOpen(true);
-  };
+    setSelectedPostIndex(index)
+    setIsModalOpen(true)
+  }
 
   const handleCloseModal = () => {
-    setIsModalOpen(false);
-  };
+    setIsModalOpen(false)
+  }
 
   return (
     <div className="max-w-4xl mx-auto px-4">
-      <ProfileInfo
-        username={username}
-        fullName={fullName}
-        accountType={accountType}
-        bio={bio}
-        website={website}
-        postCount={postCount}
-        followerCount={followerCount}
-        followingCount={followingCount}
-        profileImageUrl={Array.isArray(profileImageUrl) ? profileImageUrl[0] : profileImageUrl}
-      />
-
       <div className="mt-8 border-t border-gray-300 dark:border-gray-700">
         <div className="flex justify-center gap-8">
           {tabs.map((tab) => {

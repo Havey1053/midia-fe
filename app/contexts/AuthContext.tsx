@@ -1,6 +1,5 @@
-import { createContext, use, useEffect, useState } from 'react'
 import { gql, useLazyQuery } from '@apollo/client/index.js'
-import { useNavigate } from 'react-router'
+import { createContext, use, useEffect, useState } from 'react'
 import type { User } from '~/lib/graphql-types'
 
 interface AuthContextInterface {
@@ -36,8 +35,6 @@ interface AuthProviderProps {
 }
 
 export const AuthProvider = ({ children }: AuthProviderProps) => {
-  const navigate = useNavigate()
-
   const [user, setUser] = useState<User | null>(null)
   const isAuthenticated = !!user
 

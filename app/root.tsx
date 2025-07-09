@@ -30,7 +30,7 @@ export const links: Route.LinksFunction = () => [
     type: 'font/otf',
     crossOrigin: 'anonymous'
   },
-    {
+  {
     rel: 'icon',
     href: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRazMwVsbNCUPn4kCU8khY4mjuoDwIA-uGaCQ&s',
     type: 'image/x-icon'
@@ -43,17 +43,17 @@ export const meta: MetaFunction = () => {
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <Meta />
-        <Links />
-      </head>
-      <body>
-        <Providers>{children}</Providers>
-        <ScrollRestoration />
-        <Scripts />
-      </body>
+    <head>
+      <meta charSet="utf-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1" />
+      <Meta />
+      <Links />
+    </head>
+    <body>
+    <Providers>{children}</Providers>
+    <ScrollRestoration />
+    <Scripts />
+    </body>
     </html>
   )
 }

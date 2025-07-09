@@ -9,8 +9,14 @@ export type TaggedUser = {
   y: number
 }
 
+export type Attachment = {
+  id: string
+  file: File
+}
+
 export type CreatePostData = {
   files: File[]
+  attachmentIds: string[]
   caption: string
   visibility: string
   taggedUsers: TaggedUser[]
@@ -26,36 +32,47 @@ const CreatePostModal = ({ isOpen, onClose }: CreatePostModalProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [postData, setPostData] = useState<CreatePostData>({
     files: [],
+    attachmentIds: [],
     caption: '',
     visibility: 'PUBLIC',
     taggedUsers: []
   })
 
-  const handleFilesSelect = (files: File[]) => {
-    setPostData((prev) => ({ ...prev, files }))
+  const handleFilesSelect = (attachments: Attachment[]) => {
+    setPostData((prev) => ({
+      ...prev,
+      files: attachments.map(a => a.file),
+      attachmentIds: attachments.map(a => a.id)
+    }))
     setStep('edit')
   }
 
   const handleSubmit = async () => {
-    if (postData.files.length === 0) return
+    if (postData.attachmentIds.length === 0) return
 
     setIsSubmitting(true)
     try {
-      const formData = new FormData()
-      formData.append('caption', postData.caption)
-      formData.append('visibility', postData.visibility)
-      
-      postData.files.forEach((file) => {
-        formData.append('files', file)
-      })
-
-      const response = await fetch('http://localhost:8000/api/posts', {
+      // Gửi mutation GraphQL
+      const mutation = `
+        mutation CreatePost($input: CreatePostInput!) {
+          createPost(input: $input) { id }
+        }
+      `
+      const variables = {
+        input: {
+          attachmentIds: postData.attachmentIds,
+          caption: postData.caption,
+          visibility: postData.visibility,
+          taggedUsers: postData.taggedUsers,
+        }
+      }
+      const response = await fetch('http://localhost:8000/graphql', {
         method: 'POST',
-        body: formData,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: mutation, variables }),
       })
 
       if (response.ok) {
-        console.log('Post created successfully')
         handleClose()
       } else {
         console.error('Failed to create post')
@@ -71,6 +88,7 @@ const CreatePostModal = ({ isOpen, onClose }: CreatePostModalProps) => {
     setStep('upload')
     setPostData({
       files: [],
+      attachmentIds: [],
       caption: '',
       visibility: 'PUBLIC',
       taggedUsers: []
@@ -123,4 +141,4 @@ const CreatePostModal = ({ isOpen, onClose }: CreatePostModalProps) => {
   )
 }
 
-export default CreatePostModal 
+export default CreatePostModal

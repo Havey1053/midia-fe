@@ -20,60 +20,116 @@ const mockProfileData = {
   followerCount: 41,
   followingCount: 17,
   profileImageUrl: [
-    'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800',
-    'https://images.unsplash.com/photo-1749581434794-d5de133303d9?q=80&w=1170&auto=format&fit=crop',
-    'https://images.unsplash.com/photo-1742268582641-7dbe0ea10c82?q=80&w=1074&auto=format&fit=crop',
     'https://images.unsplash.com/photo-1743448748313-80eb7f9eb2b7?q=80&w=1206&auto=format&fit=crop'
   ],
-  posts: Array.from({ length: 6 }).map((_, index) => ({
-    user: {
-      avatar:
-        'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800',
-      username: 'user1',
-      isVerified: false
+  posts: [
+    {
+      user: {
+        avatar: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800',
+        username: 'user1',
+        isVerified: false
+      },
+      id: 'post-0',
+      timestamp: new Date().toISOString(),
+      image: [
+        'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800'
+      ],
+      likes: 27,
+      caption: 'Chilling in the park',
+      comments: [
+        { id: 'c0-1', username: 'alice', content: 'Looks fun!', isLiked: true },
+        { id: 'c0-2', username: 'bob', content: 'Wish I was there!', isLiked: false }
+      ]
     },
-    id: `post-${index}`,
-    timestamp: new Date().toISOString(),
-    image: [
-      'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800',
-      'https://images.unsplash.com/photo-1465101046530-73398c7f28ca?w=800',
-      'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=800'
-    ],
-    likes: [27, 14, 8, 32, 5, 19][index],
-    caption: `Post ${index + 1}`,
-    comments: [
-      {
-        id: `c${index}-1`,
-        username: 'userA',
-        content: 'Awesome pic! 😍',
-        isLiked: true
+    {
+      user: {
+        avatar: 'https://images.unsplash.com/photo-1465101046530-73398c7f28ca?w=800',
+        username: 'user2',
+        isVerified: true
       },
-      {
-        id: `c${index}-2`,
-        username: 'userB',
-        content: 'Nice! 👍',
-        isLiked: false
+      id: 'post-1',
+      timestamp: new Date().toISOString(),
+      image: [
+        'https://images.unsplash.com/photo-1465101046530-73398c7f28ca?w=800'
+      ],
+      likes: 14,
+      caption: 'Amazing sunset',
+      comments: [
+        { id: 'c1-1', username: 'carol', content: 'So beautiful!', isLiked: true }
+      ]
+    },
+    {
+      user: {
+        avatar: 'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=800',
+        username: 'user3',
+        isVerified: false
       },
-      {
-        id: `c${index}-3`,
-        username: 'userC',
-        content: 'Love this view! 🌄',
-        isLiked: false
+      id: 'post-2',
+      timestamp: new Date().toISOString(),
+      image: [
+        'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=800'
+      ],
+      likes: 8,
+      caption: 'Coffee time',
+      comments: [
+        { id: 'c2-1', username: 'dave', content: 'I need coffee too!', isLiked: false },
+        { id: 'c2-2', username: 'eve', content: 'Yummy!', isLiked: true }
+      ]
+    },
+    {
+      user: {
+        avatar: 'https://images.unsplash.com/photo-1749581434794-d5de133303d9?q=80&w=1170&auto=format&fit=crop',
+        username: 'user4',
+        isVerified: true
       },
-      {
-        id: `c${index}-4`,
-        username: 'userD',
-        content: 'So beautiful! ❤️',
-        isLiked: true
+      id: 'post-3',
+      timestamp: new Date().toISOString(),
+      image: [
+        'https://images.unsplash.com/photo-1749581434794-d5de133303d9?q=80&w=1170&auto=format&fit=crop'
+      ],
+      likes: 32,
+      caption: 'Hiking adventure',
+      comments: [
+        { id: 'c3-1', username: 'frank', content: 'Where is this?', isLiked: false },
+        { id: 'c3-2', username: 'grace', content: 'So cool!', isLiked: true }
+      ]
+    },
+    {
+      user: {
+        avatar: 'https://images.unsplash.com/photo-1742268582641-7dbe0ea10c82?q=80&w=1074&auto=format&fit=crop',
+        username: 'user5',
+        isVerified: false
       },
-      {
-        id: `c${index}-5`,
-        username: 'userE',
-        content: '🔥🔥🔥',
-        isLiked: false
-      }
-    ]
-  })) as Post[]
+      id: 'post-4',
+      timestamp: new Date().toISOString(),
+      image: [
+        'https://images.unsplash.com/photo-1742268582641-7dbe0ea10c82?q=80&w=1074&auto=format&fit=crop'
+      ],
+      likes: 5,
+      caption: 'Delicious food',
+      comments: [
+        { id: 'c4-1', username: 'heidi', content: 'I want to try this!', isLiked: true }
+      ]
+    },
+    {
+      user: {
+        avatar: 'https://images.unsplash.com/photo-1743448748313-80eb7f9eb2b7?q=80&w=1206&auto=format&fit=crop',
+        username: 'user6',
+        isVerified: true
+      },
+      id: 'post-5',
+      timestamp: new Date().toISOString(),
+      image: [
+        'https://images.unsplash.com/photo-1743448748313-80eb7f9eb2b7?q=80&w=1206&auto=format&fit=crop'
+      ],
+      likes: 19,
+      caption: 'City lights',
+      comments: [
+        { id: 'c5-1', username: 'ivan', content: 'Nice shot!', isLiked: false },
+        { id: 'c5-2', username: 'judy', content: 'Love the vibe!', isLiked: true }
+      ]
+    }
+  ] as Post[]
 }
 
 type TabType = 'posts' | 'saved' | 'tagged'

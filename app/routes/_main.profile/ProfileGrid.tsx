@@ -8,7 +8,7 @@ interface ProfileGridProps {
 
 const ProfileGrid = ({ posts, onPostClick }: ProfileGridProps) => {
   return (
-    <div className="grid grid-cols-3 gap-0.5 md:gap-1">
+    <div className="grid grid-cols-2 md:grid-cols-3 gap-0.5 md:gap-1">
       {posts.map((post, idx) => (
         <ProfileThumbnail
           key={post.id}

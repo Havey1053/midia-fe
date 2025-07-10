@@ -56,6 +56,7 @@ const mockProfileData = {
       id: 'post-1',
       timestamp: new Date().toISOString(),
       image: [
+        'https://images.unsplash.com/photo-1465101046530-73398c7f28ca?w=800',
         'https://images.unsplash.com/photo-1465101046530-73398c7f28ca?w=800'
       ],
       likes: 14,

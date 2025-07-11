@@ -1,5 +1,3 @@
-<<<<<<< HEAD
-=======
 ### GraphQL Notes:
 
 If you want to use query or mutation that need authentication, add the requiresAuth to the query/mutation context:
@@ -10,7 +8,6 @@ requiresAuth: true
 }
 })
 
->>>>>>> 1609fe7d0c7f3391de119dfdb656d071a2a42d4b
 ### Basic setup
 
 1. **Install Dependencies**:

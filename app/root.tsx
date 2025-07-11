@@ -6,14 +6,17 @@ import {
   Scripts,
   ScrollRestoration
 } from 'react-router'
-
 import type { Route } from './+types/root'
-import './app.css'
-import { Providers } from './providers'
 import type { MetaFunction } from 'react-router'
 
+import './app.css'
+import { Providers } from './providers'
+
 export const links: Route.LinksFunction = () => [
-  { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+  {
+    rel: 'preconnect',
+    href: 'https://fonts.googleapis.com'
+  },
   {
     rel: 'preconnect',
     href: 'https://fonts.gstatic.com',
@@ -37,23 +40,30 @@ export const links: Route.LinksFunction = () => [
   }
 ]
 export const meta: MetaFunction = () => {
-  return [{ title: 'Midia' }]
+  return [
+    {
+      title: 'Midia'
+    }
+  ]
 }
 
+// Main layout component
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-    <head>
-      <meta charSet="utf-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1" />
-      <Meta />
-      <Links />
-    </head>
-    <body>
-    <Providers>{children}</Providers>
-    <ScrollRestoration />
-    <Scripts />
-    </body>
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <Meta />
+        <Links />
+      </head>
+      <body>
+        <Providers>
+          {children}
+        </Providers>
+        <ScrollRestoration />
+        <Scripts />
+      </body>
     </html>
   )
 }

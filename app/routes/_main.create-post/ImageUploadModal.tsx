@@ -1,6 +1,12 @@
 import { PhotoIcon, PlusIcon } from '@heroicons/react/24/outline'
 import { useRef, useState } from 'react'
-import type { Attachment } from './CreatePostModal'
+import { uploadFile } from '../../services/post.service'
+
+interface Attachment {
+  id?: string
+  file: File
+  uploading?: boolean
+}
 
 interface ImageUploadModalProps {
   onFilesSelect: (attachments: Attachment[]) => void
@@ -10,22 +16,16 @@ const ImageUploadModal = ({ onFilesSelect }: ImageUploadModalProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [attachments, setAttachments] = useState<Attachment[]>([])
 
-  // Upload 1 file, trả về id
-  const uploadFile = async (file: File, index: number) => {
-    const formData = new FormData()
-    formData.append('file', file)
-    const res = await fetch('http://localhost:8000/api/v1/upload', {
-      method: 'POST',
-      body: formData,
-    })
-    if (res.ok) {
-      const data = await res.json()
+  const handleUploadFile = async (file: File, index: number) => {
+    try {
+      const response = await uploadFile(file) as { attachmentId: string; originalLink: string }
       setAttachments(prev =>
         prev.map((att, i) =>
-          i === index ? { ...att, id: data.id, uploading: false } : att
+          i === index ? { ...att, id: response.attachmentId, uploading: false } : att
         )
       )
-    } else {
+    } catch (error) {
+      console.error('Upload failed:', error)
       setAttachments(prev =>
         prev.map((att, i) =>
           i === index ? { ...att, uploading: false } : att
@@ -34,54 +34,62 @@ const ImageUploadModal = ({ onFilesSelect }: ImageUploadModalProps) => {
     }
   }
 
-  // Khi chọn file từ input
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || [])
     if (files.length > 0) {
-      const newAttachments = files.map(file => ({
+      const newAttachments: Attachment[] = files.map(file => ({
         file,
         uploading: true,
       }))
+      
       setAttachments(prev => {
         const startIdx = prev.length
-        // Upload từng file và cập nhật id khi xong
+        // Upload each file and update ID when complete
         newAttachments.forEach((att, i) => {
-          uploadFile(att.file, startIdx + i)
+          handleUploadFile(att.file, startIdx + i)
         })
         return [...prev, ...newAttachments]
       })
     }
   }
 
-  // Drag & drop
+  /**
+   * Handle drag and drop events
+   */
   const handleDragOver = (event: React.DragEvent) => {
     event.preventDefault()
   }
+
   const handleDrop = (event: React.DragEvent) => {
     event.preventDefault()
     const files = Array.from(event.dataTransfer.files || [])
     if (files.length > 0) {
-      const newAttachments = files.map(file => ({
+      const newAttachments: Attachment[] = files.map(file => ({
         file,
         uploading: true,
       }))
+      
       setAttachments(prev => {
         const startIdx = prev.length
         newAttachments.forEach((att, i) => {
-          uploadFile(att.file, startIdx + i)
+          handleUploadFile(att.file, startIdx + i)
         })
         return [...prev, ...newAttachments]
       })
     }
   }
 
-  // Khi bấm Next
+  /**
+   * Handle Next button click - only send attachments that have been uploaded (have ID)
+   */
   const handleNext = () => {
-    // Chỉ gửi những ảnh đã upload xong (có id)
-    onFilesSelect(attachments.filter(att => att.id) as Attachment[])
+    const completedAttachments = attachments.filter(att => att.id) as Attachment[]
+    onFilesSelect(completedAttachments)
   }
 
-  // Khi bấm nút +
+  /**
+   * Handle Add More button click
+   */
   const handleAddMore = () => {
     fileInputRef.current?.click()
   }
@@ -92,7 +100,7 @@ const ImageUploadModal = ({ onFilesSelect }: ImageUploadModalProps) => {
       onDragOver={handleDragOver}
       onDrop={handleDrop}
     >
-      {/* Nút Next */}
+      {/* Next button */}
       {attachments.length > 0 && (
         <button
           className="absolute top-4 right-6 bg-blue-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-blue-600 transition-colors z-10"
@@ -104,7 +112,7 @@ const ImageUploadModal = ({ onFilesSelect }: ImageUploadModalProps) => {
         </button>
       )}
 
-      {/* Nếu chưa có ảnh nào */}
+      {/* Empty state - no images selected */}
       {attachments.length === 0 && (
         <div className="text-center">
           <PhotoIcon className="w-16 h-16 mx-auto text-gray-400 mb-4" />
@@ -132,23 +140,28 @@ const ImageUploadModal = ({ onFilesSelect }: ImageUploadModalProps) => {
         </div>
       )}
 
-      {/* Nếu đã có ảnh, hiển thị thumbnail và nút + */}
+      {/* Image thumbnails and add button */}
       {attachments.length > 0 && (
         <div className="flex flex-col items-center w-full">
           <div className="flex gap-4 mb-6">
             {attachments.map((att, idx) => (
-              <div key={idx} className="relative w-24 h-24 rounded overflow-hidden border border-gray-200 flex items-center justify-center">
+              <div 
+                key={idx} 
+                className="relative w-24 h-24 rounded overflow-hidden border border-gray-200 flex items-center justify-center"
+              >
                 <img
                   src={URL.createObjectURL(att.file)}
                   alt={`Attachment ${idx + 1}`}
                   className="w-full h-full object-cover"
                 />
+                {att.uploading && (
                   <div className="absolute inset-0 bg-white bg-opacity-60 flex items-center justify-center">
                     <span className="text-xs text-gray-500">Uploading...</span>
                   </div>
+                )}
               </div>
             ))}
-            {/* Nút + */}
+            {/* Add more button */}
             <button
               onClick={handleAddMore}
               className="w-24 h-24 flex items-center justify-center border-2 border-dashed border-gray-300 rounded hover:bg-gray-100 transition-colors"

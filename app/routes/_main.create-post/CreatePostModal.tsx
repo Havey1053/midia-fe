@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Modal, ModalContent, ModalHeader, ModalBody } from '@heroui/react'
+import { createPost } from '../../services/post.service'
 import ImageUploadModal from './ImageUploadModal'
 import ImageEditModal from './ImageEditModal'
 
@@ -10,8 +11,9 @@ export type TaggedUser = {
 }
 
 export type Attachment = {
-  id: string
+  id?: string
   file: File
+  uploading?: boolean
 }
 
 export type CreatePostData = {
@@ -42,7 +44,7 @@ const CreatePostModal = ({ isOpen, onClose }: CreatePostModalProps) => {
     setPostData((prev) => ({
       ...prev,
       files: attachments.map(a => a.file),
-      attachmentIds: attachments.map(a => a.id)
+      attachmentIds: attachments.map(a => a.id!).filter(Boolean)
     }))
     setStep('edit')
   }
@@ -52,31 +54,15 @@ const CreatePostModal = ({ isOpen, onClose }: CreatePostModalProps) => {
 
     setIsSubmitting(true)
     try {
-      // Gửi mutation GraphQL
-      const mutation = `
-        mutation CreatePost($input: CreatePostInput!) {
-          createPost(input: $input) { id }
-        }
-      `
-      const variables = {
-        input: {
-          attachmentIds: postData.attachmentIds,
-          caption: postData.caption,
-          visibility: postData.visibility,
-          taggedUsers: postData.taggedUsers,
-        }
-      }
-      const response = await fetch('http://localhost:8000/graphql', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: mutation, variables }),
+      // Use createPost method with GraphQL mutation
+      await createPost({
+        caption: postData.caption,
+        visibility: postData.visibility,
+        attachmentIds: postData.attachmentIds,
+        taggedUsers: postData.taggedUsers
       })
 
-      if (response.ok) {
-        handleClose()
-      } else {
-        console.error('Failed to create post')
-      }
+      handleClose()
     } catch (error) {
       console.error('Error creating post:', error)
     } finally {

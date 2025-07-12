@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Modal, ModalContent, ModalHeader, ModalBody } from '@heroui/react'
-import { createPost } from '../../services/post.service'
+import { usePost } from '~/hooks/usePost'
 import ImageUploadModal from './ImageUploadModal'
 import ImageEditModal from './ImageEditModal'
 
@@ -49,12 +49,13 @@ const CreatePostModal = ({ isOpen, onClose }: CreatePostModalProps) => {
     setStep('edit')
   }
 
+  const { createPost } = usePost()
+  
   const handleSubmit = async () => {
     if (postData.attachmentIds.length === 0) return
 
     setIsSubmitting(true)
     try {
-      // Use createPost method with GraphQL mutation
       await createPost({
         caption: postData.caption,
         visibility: postData.visibility,

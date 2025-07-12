@@ -1,6 +1,6 @@
 import { PhotoIcon, PlusIcon } from '@heroicons/react/24/outline'
 import { useRef, useState } from 'react'
-import { uploadFile } from '../../services/post.service'
+import { uploadFile } from '../../services/attachment.service'
 
 interface Attachment {
   id?: string

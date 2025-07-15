@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router'
 import { useState } from 'react'
 import EditProfile, { type EditProfileData } from './EditProfile'
+import { HeroUIProvider } from '@heroui/react'
 
 const navItems = [
   'Edit profile',
@@ -70,7 +71,9 @@ export const Setting = () => {
 
       <section className="flex-1 p-4 w-3/4">
         {selected === 'Edit profile' ? (
-          <EditProfile data={editData} onChange={handleChangeEditProfile} />
+          <HeroUIProvider>
+            <EditProfile data={editData} onChange={handleChangeEditProfile} />
+          </HeroUIProvider>
         ) : (
           <Outlet />
         )}

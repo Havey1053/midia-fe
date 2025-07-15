@@ -1,13 +1,16 @@
 import React, { useState } from 'react'
 import { FormField } from './FormField'
 import {
+  addToast,
   Button,
   Checkbox,
   Input,
   Select,
   SelectItem,
-  Textarea
+  Textarea,
+  type ToastProps
 } from '@heroui/react'
+import { useAuth } from '~/contexts/AuthContext'
 
 interface EditProfileProps {
   data: EditProfileData
@@ -36,11 +39,12 @@ export default function EditProfile({ data, onChange }: EditProfileProps) {
     phoneNumber?: string
     gender?: string
   }>({})
-
   const [username, setUsername] = useState(() => data.username || '')
+  const { user } = useAuth();
+  // const [placement, setPlacement] = useState<ToastPlacement>("bottom-right");
 
   const params = `input: {
-        userId: 6
+        userId: ${user?.id}
         ${data.name ? `fullName: "${data.name}"` : ''}
         ${data.username ? `username: "${data.username}"` : ''}
         ${data.bio ? `bio: "${data.bio}"` : ''}
@@ -62,7 +66,23 @@ export default function EditProfile({ data, onChange }: EditProfileProps) {
     }
   }`
 
-  const handleSubmitForm = async () => {
+  const createToast = (
+    title: string,
+    description: string,
+    type: ToastProps['color']
+  ) => {
+    addToast({
+      title: title,
+      description: description,
+      timeout: 4000,
+      shouldShowTimeoutProgress: true,
+      color: type,
+      variant: 'flat'
+    })
+  }
+
+  const handleSubmitForm = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
     try {
       const response = await fetch(`http://localhost:8000/graphql`, {
         method: 'POST',
@@ -86,20 +106,27 @@ export default function EditProfile({ data, onChange }: EditProfileProps) {
           avatarUrl: data.editUserProfile.avatarUrl
         })
         setUsername(data.editUserProfile.username)
+        createToast(
+          'Successfully!',
+          'Update your profile successfully.',
+          'success'
+        )
       }
     } catch (e) {
       console.error(e)
+      createToast('Error', 'Failed to update your profile.', 'warning')
     }
   }
 
   return (
     <div className="rounded-lg h-full">
-      <div className="p-0">
+      {/*<ToastProvider placement={placement} />*/}
+      <form className="p-0" onSubmit={handleSubmitForm}>
         <div className="px-4 pt-4 pb-2">
           {/* Profile Header */}
           <div className="mb-4 flex flex-wrap md:flex-nowrap items-center gap-4">
             <div className="flex-shrink-0">
-              {data.avatarUrl ? (
+              {data.avatarUrl?.trim() ? (
                 <img
                   src={data.avatarUrl}
                   alt="Profile"
@@ -347,7 +374,7 @@ export default function EditProfile({ data, onChange }: EditProfileProps) {
           />
         </div>
         <div className="p-4 flex justify-center items-center gap-3">
-          <Button color="primary" onClick={handleSubmitForm} type="button">
+          <Button color="primary" type="submit">
             Submit
           </Button>
           <a
@@ -357,7 +384,7 @@ export default function EditProfile({ data, onChange }: EditProfileProps) {
             Temporarily deactivate my account
           </a>
         </div>
-      </div>
+      </form>
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { FormField } from './FormField'
 import {
   addToast,
@@ -39,8 +39,8 @@ export default function EditProfile({ data, onChange }: EditProfileProps) {
     phoneNumber?: string
     gender?: string
   }>({})
-  const [username, setUsername] = useState(() => data.username || '')
   const { user } = useAuth();
+  const [username, setUsername] = useState(() => user?.username || '')
   // const [placement, setPlacement] = useState<ToastPlacement>("bottom-right");
 
   const params = `input: {
@@ -118,6 +118,10 @@ export default function EditProfile({ data, onChange }: EditProfileProps) {
     }
   }
 
+  useEffect(() => {
+    console.log(user)
+  }, [])
+
   return (
     <div className="rounded-lg h-full">
       {/*<ToastProvider placement={placement} />*/}
@@ -126,15 +130,15 @@ export default function EditProfile({ data, onChange }: EditProfileProps) {
           {/* Profile Header */}
           <div className="mb-4 flex flex-wrap md:flex-nowrap items-center gap-4">
             <div className="flex-shrink-0">
-              {data.avatarUrl?.trim() ? (
+              {user?.profile?.avatarUrl?.trim() ? (
                 <img
-                  src={data.avatarUrl}
+                  src={user?.profile?.avatarUrl}
                   alt="Profile"
                   className="ml-[135px] w-[50px] h-[50px] rounded-full object-cover"
                 />
               ) : (
                 <div className="ml-[135px] bg-gradient-to-tr from-orange-400 via-pink-500 to-purple-600 w-[50px] h-[50px] rounded-full flex items-center justify-center text-white font-bold">
-                  {username.at(0)?.toUpperCase()}
+                  {user?.username.at(0)?.toUpperCase()}
                 </div>
               )}
             </div>

@@ -18,7 +18,7 @@ export const Setting = () => {
   const [selected, setSelected] = useState('Edit profile')
   const [editData, setEditData] = useState({
     name: '',
-    username: 'Hehe',
+    username: '',
     bio: '',
     website: '',
     email: '',

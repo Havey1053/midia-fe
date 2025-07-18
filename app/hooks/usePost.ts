@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react'
 import axios from 'axios'
+import { getToken } from '~/services/auth.service'
 
 const API_BASE_URL = 'http://localhost:8000'
 const GRAPHQL_URL = `${API_BASE_URL}/graphql`
@@ -56,9 +57,11 @@ export const usePost = () => {
           caption: postData.caption || '',
           visibility: postData.visibility || 'PUBLIC',
           attachmentIds: postData.attachmentIds || [],
-          taggedUsers: postData.taggedUsers || []
+          // taggedUsers: postData.taggedUsers || []
         }
       }
+
+      const token = await getToken();
 
       const response = await axios.post(GRAPHQL_URL, {
         query: mutation,
@@ -66,13 +69,14 @@ export const usePost = () => {
       }, {
         headers: {
           'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
         },
         withCredentials: true
       })
 
       return response.data.data.createPost
     } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to create post'
+      const errorMessage = err.response?.data?.message 
       setError(errorMessage)
       throw new Error(errorMessage)
     } finally {
@@ -80,14 +84,14 @@ export const usePost = () => {
     }
   }, [])
 
-  const getPosts = useCallback(async (page: number = 1, limit: number = 10): Promise<Post[]> => {
+  const getPostsByAuthorId = useCallback(async (authorId: string): Promise<Post[]> => {
     setIsLoading(true)
     setError(null)
 
     try {
       const query = `
-        query GetPosts($page: Int!, $limit: Int!) {
-          posts(page: $page, limit: $limit) {
+        query($authorId: String!) {
+          posts(authorId: $authorId) {
             id
             caption
             visibility
@@ -107,7 +111,7 @@ export const usePost = () => {
 
       const response = await axios.post(GRAPHQL_URL, {
         query,
-        variables: { page, limit }
+        variables: { authorId }
       }, {
         headers: {
           'Content-Type': 'application/json',
@@ -131,7 +135,7 @@ export const usePost = () => {
 
   return {
     createPost,
-    getPosts,
+    getPostsByAuthorId,
     isLoading,
     error,
     clearError

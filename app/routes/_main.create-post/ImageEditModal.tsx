@@ -7,11 +7,11 @@ interface ImageEditModalProps {
   files: File[]
   caption: string
   visibility: string
-  taggedUsers: { username: string; x: number; y: number }[]
+  taggedUsers?: { username: string; x: number; y: number }[]
   isSubmitting: boolean
   onCaptionChange: (value: string) => void
   onVisibilityChange: (value: string) => void
-  onTaggedUsersChange: (
+  onTaggedUsersChange?: (
     users: { username: string; x: number; y: number }[]
   ) => void
   onSubmit: () => void
@@ -35,6 +35,7 @@ const ImageEditModal = ({
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   const currentFile = files[currentFileIndex]
+  const taggedUsersSafe = taggedUsers || [];
 
   const handleImageClick = (event: React.MouseEvent<HTMLImageElement>) => {
     const rect = event.currentTarget.getBoundingClientRect()
@@ -86,7 +87,7 @@ const ImageEditModal = ({
             onClick={handleImageClick}
           />
         )}
-        {taggedUsers.map((user, index) => (
+        {taggedUsersSafe.map((user, index) => (
           <div
             key={`${user.username}-${index}`}
             className="absolute w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs"
@@ -206,10 +207,12 @@ const ImageEditModal = ({
         <UserTagModal
           onClose={() => setIsTagging(false)}
           onTagUser={(username) => {
-            onTaggedUsersChange([
-              ...taggedUsers,
-              { ...clickPosition, username }
-            ])
+            if (onTaggedUsersChange) {
+              onTaggedUsersChange([
+                ...taggedUsersSafe,
+                { ...clickPosition, username }
+              ])
+            }
             setIsTagging(false)
           }}
         />

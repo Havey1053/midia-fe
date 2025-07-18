@@ -21,7 +21,7 @@ export type CreatePostData = {
   attachmentIds: string[]
   caption: string
   visibility: string
-  taggedUsers: TaggedUser[]
+  // taggedUsers: TaggedUser[]
 }
 
 interface CreatePostModalProps {
@@ -37,7 +37,7 @@ const CreatePostModal = ({ isOpen, onClose }: CreatePostModalProps) => {
     attachmentIds: [],
     caption: '',
     visibility: 'PUBLIC',
-    taggedUsers: []
+    // taggedUsers: []
   })
 
   const handleFilesSelect = (attachments: Attachment[]) => {
@@ -60,7 +60,7 @@ const CreatePostModal = ({ isOpen, onClose }: CreatePostModalProps) => {
         caption: postData.caption,
         visibility: postData.visibility,
         attachmentIds: postData.attachmentIds,
-        taggedUsers: postData.taggedUsers
+        // taggedUsers: postData.taggedUsers
       })
 
       handleClose()
@@ -78,7 +78,7 @@ const CreatePostModal = ({ isOpen, onClose }: CreatePostModalProps) => {
       attachmentIds: [],
       caption: '',
       visibility: 'PUBLIC',
-      taggedUsers: []
+      // taggedUsers: []
     })
     setIsSubmitting(false)
     onClose()
@@ -108,7 +108,7 @@ const CreatePostModal = ({ isOpen, onClose }: CreatePostModalProps) => {
               files={postData.files}
               caption={postData.caption}
               visibility={postData.visibility}
-              taggedUsers={postData.taggedUsers}
+              // taggedUsers={postData.taggedUsers}
               isSubmitting={isSubmitting}
               onCaptionChange={(value) =>
                 setPostData((prev) => ({ ...prev, caption: value }))
@@ -116,9 +116,9 @@ const CreatePostModal = ({ isOpen, onClose }: CreatePostModalProps) => {
               onVisibilityChange={(value) =>
                 setPostData((prev) => ({ ...prev, visibility: value }))
               }
-              onTaggedUsersChange={(users) =>
-                setPostData((prev) => ({ ...prev, taggedUsers: users }))
-              }
+              // onTaggedUsersChange={(users) =>
+              //   setPostData((prev) => ({ ...prev, taggedUsers: users }))
+              // }
               onSubmit={handleSubmit}
             />
           )}

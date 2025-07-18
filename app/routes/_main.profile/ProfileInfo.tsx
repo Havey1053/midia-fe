@@ -34,7 +34,7 @@ const ProfileInfo = ({
       {/* Profile Picture (Left Column) */}
       <div className="flex-shrink-0 w-28 h-28 md:w-40 md:h-40 flex items-center justify-center rounded-full overflow-hidden border-2 border-gray-200 dark:border-gray-700">
         <img
-          src={profileImageUrl}
+          src={profileImageUrl || `https://i.pravatar.cc/150?u=${username}`}
           alt={`${username}'s profile`}
           className="w-full h-full object-cover"
         />

@@ -1,6 +1,7 @@
 import { PhotoIcon, PlusIcon } from '@heroicons/react/24/outline'
 import { useRef, useState } from 'react'
 import { uploadFile } from '../../services/attachment.service'
+import { getToken } from '../../services/auth.service'
 
 interface Attachment {
   id?: string
@@ -18,7 +19,8 @@ const ImageUploadModal = ({ onFilesSelect }: ImageUploadModalProps) => {
 
   const handleUploadFile = async (file: File, index: number) => {
     try {
-      const response = await uploadFile(file) as { attachmentId: string; originalLink: string }
+      const token = await getToken()
+      const response = await uploadFile(file, token) as { attachmentId: string; originalLink: string }
       setAttachments(prev =>
         prev.map((att, i) =>
           i === index ? { ...att, id: response.attachmentId, uploading: false } : att

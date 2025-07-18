@@ -2,7 +2,6 @@ import { Button, Input } from '@heroui/react'
 import { useNavigate, Link } from 'react-router'
 import { useState } from 'react'
 import { sendResetPasswordEmail } from '../../services/email.service';
-import { restApiClient } from '~/lib/rest-client';
 import { LockClosedIcon } from '@heroicons/react/24/outline'
 import ThemeSwitcher from '~/components/layout/header/ThemeSwitcher'
 
@@ -31,18 +30,16 @@ const ForgotPassword = () => {
     }
 
     try {
-      // Kiểm tra email tồn tại
-      const checkRes = await restApiClient.post('/api/check-email-exists', { email });
-      if (!checkRes?.data?.exists) {
-        setError('Email address does not exist in the system.')
-        setIsLoading(false)
-        return
-      }
-      // Gửi email reset password
+      // Gửi email reset password (bao gồm cả việc kiểm tra email tồn tại)
       await sendResetPasswordEmail(email)
       setIsEmailSent(true)
     } catch (error: any) {
-      setError('An error occurred while sending the reset email.')
+      // Xử lý lỗi từ API
+      if (error?.response?.status === 400) {
+        setError(error?.response?.data?.message || 'Email address does not exist in the system.')
+      } else {
+        setError('An error occurred while sending the reset email.')
+      }
     } finally {
       setIsLoading(false)
     }

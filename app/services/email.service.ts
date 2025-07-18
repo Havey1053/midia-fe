@@ -9,6 +9,6 @@ export const resendVerificationEmail = async (email: string) => {
 }
 
 export const sendResetPasswordEmail = async (email: string) => {
-  return restApiClient.post('/api/send-reset-email', { email })
+  return restApiClient.post('/api/v1/reset-password', { email })
 }
 

@@ -72,8 +72,18 @@ export interface Attachment {
 
 export interface Post {
   id: string
-  caption?: string
-  attachments?: Attachment[]
+  caption: string
+  visibility: string
+  createdAt: string
+  updatedAt: string
+  author: {
+    id: string
+    username: string
+  }
+  attachments: Array<{
+    id: string
+    originalLink: string
+  }>
 }
 
 // Notification API responses
@@ -112,4 +122,18 @@ export interface CreateMentionNotificationResponse {
 // Subscription types
 export interface NotificationUpdatesSubscription {
   notificationUpdates: Notification
+}
+
+//Attachment
+export interface UploadResult {
+  attachmentId: string;
+  file: File;
+}
+
+//Create post
+export interface CreatePostData {
+  caption?: string
+  visibility?: string
+  attachmentIds?: string[]
+  taggedUsers?: Array<{ username: string; x: number; y: number }>
 }

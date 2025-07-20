@@ -1,11 +1,8 @@
 import axios from 'axios'
 import { getToken } from './auth.service'
+import type { UploadResult } from '~/lib/graphql-types'
 
 const API_BASE_URL = 'http://localhost:8000'
-export interface UploadResult {
-  attachmentId: string;
-  file: File;
-}
 
 export const uploadFile = async (
   files: File | File[],

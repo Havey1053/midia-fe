@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Modal, ModalContent, ModalHeader, ModalBody } from '@heroui/react'
-import { usePost } from '~/hooks/usePost'
+import { useCreatePost } from '~/lib/post-api'
 import ImageUploadModal from './ImageUploadModal'
 import ImageEditModal from './ImageEditModal'
 
@@ -50,7 +50,7 @@ const CreatePostModal = ({ isOpen, onClose }: CreatePostModalProps) => {
     setStep('edit')
   }
 
-  const { createPost } = usePost()
+  const { createPost, isLoading: isCreating, error: createError } = useCreatePost()
   
   const handleSubmit = async () => {
     if (postData.attachmentIds.length === 0) return

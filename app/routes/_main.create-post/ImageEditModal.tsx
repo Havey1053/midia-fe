@@ -1,10 +1,17 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { Button, Select, SelectItem } from '@heroui/react'
 import UserTagModal from '~/components/layout/left-nav/UserTagModal'
 import EmojiPicker from '~/components/ui/EmojiPicker'
 
+interface Attachment {
+  id?: string
+  file: File
+  uploading?: boolean
+  onDemandLink?: string
+}
+
 interface ImageEditModalProps {
-  files: File[]
+  files: Attachment[]
   caption: string
   visibility: string
   taggedUsers?: { username: string; x: number; y: number }[]
@@ -15,6 +22,7 @@ interface ImageEditModalProps {
     users: { username: string; x: number; y: number }[]
   ) => void
   onSubmit: () => void
+  attachmentIds?: string[] 
 }
 
 const MAX_CHARS = 200
@@ -27,14 +35,17 @@ const ImageEditModal = ({
   onCaptionChange,
   onVisibilityChange,
   onTaggedUsersChange,
-  onSubmit
+  onSubmit,
+  attachmentIds = []
 }: ImageEditModalProps) => {
   const [isTagging, setIsTagging] = useState(false)
   const [clickPosition, setClickPosition] = useState({ x: 0, y: 0 })
   const [currentFileIndex, setCurrentFileIndex] = useState(0)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
-  const currentFile = files[currentFileIndex]
+  const currentAttachment = files[currentFileIndex]
+  const isVideo = currentAttachment?.file.type.startsWith('video/')
+  const src = currentAttachment?.onDemandLink ? currentAttachment.onDemandLink : URL.createObjectURL(currentAttachment.file)
   const taggedUsersSafe = taggedUsers || [];
 
   const handleImageClick = (event: React.MouseEvent<HTMLImageElement>) => {
@@ -43,6 +54,17 @@ const ImageEditModal = ({
     const y = ((event.clientY - rect.top) / rect.height) * 100
     setClickPosition({ x, y })
     setIsTagging(true)
+  }
+
+  const handleVideoClick = (event: React.MouseEvent<HTMLVideoElement>) => {
+    // Ví dụ: mở modal tag user tại vị trí click
+    if (event.currentTarget) {
+      const rect = event.currentTarget.getBoundingClientRect()
+      const x = ((event.clientX - rect.left) / rect.width) * 100
+      const y = ((event.clientY - rect.top) / rect.height) * 100
+      setClickPosition({ x, y })
+      setIsTagging(true)
+    }
   }
 
   const handleCaptionChange = (
@@ -79,13 +101,12 @@ const ImageEditModal = ({
     <div className="flex h-[600px]">
       {/* Image Preview */}
       <div className="w-2/3 relative">
-        {currentFile && (
-          <img
-            src={URL.createObjectURL(currentFile)}
-            alt="Preview"
-            className="w-full h-full object-contain cursor-pointer"
-            onClick={handleImageClick}
-          />
+        {currentAttachment && src && (
+          isVideo ? (
+            <video src={src} className="w-full h-full object-contain cursor-pointer" controls onClick={handleVideoClick} />
+          ) : (
+            <img src={src} alt="Preview" className="w-full h-full object-contain cursor-pointer" onClick={handleImageClick} />
+          )
         )}
         {taggedUsersSafe.map((user, index) => (
           <div
@@ -135,17 +156,27 @@ const ImageEditModal = ({
         {files.length > 1 && (
           <div className="p-4 border-b border-gray-200 dark:border-neutral-700">
             <div className="flex gap-2 overflow-x-auto">
-              {files.map((file, index) => (
-                <img
-                  key={index}
-                  src={URL.createObjectURL(file)}
-                  alt={`File ${index + 1}`}
-                  className={`w-16 h-16 object-cover rounded cursor-pointer ${
-                    index === currentFileIndex ? 'ring-2 ring-blue-500' : ''
-                  }`}
-                  onClick={() => setCurrentFileIndex(index)}
-                />
-              ))}
+              {files.map((att, index) => {
+                const isVideo = att.file.type.startsWith('video/')
+                const src = att.onDemandLink ? att.onDemandLink : URL.createObjectURL(att.file)
+                return isVideo ? (
+                  <video
+                    key={index}
+                    src={src}
+                    className={`w-16 h-16 object-cover rounded cursor-pointer ${index === currentFileIndex ? 'ring-2 ring-blue-500' : ''}`}
+                    onClick={() => setCurrentFileIndex(index)}
+                    controls
+                  />
+                ) : (
+                  <img
+                    key={index}
+                    src={src}
+                    alt={`File ${index + 1}`}
+                    className={`w-16 h-16 object-cover rounded cursor-pointer ${index === currentFileIndex ? 'ring-2 ring-blue-500' : ''}`}
+                    onClick={() => setCurrentFileIndex(index)}
+                  />
+                )
+              })}
             </div>
           </div>
         )}

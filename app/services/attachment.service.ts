@@ -1,11 +1,13 @@
 import axios from 'axios'
+import { getToken } from './auth.service'
+import type { UploadResult } from '~/lib/graphql-types'
 
 const API_BASE_URL = 'http://localhost:8000'
 
 export const uploadFile = async (
   files: File | File[],
   token: string
-): Promise<{ attachmentId: string; originalLink: string } | { attachmentId: string; originalLink: string }[]> => {
+): Promise<UploadResult[]> => {
   const fileArray = Array.isArray(files) ? files : [files]
   
   const uploadPromises = fileArray.map(async (file) => {
@@ -20,13 +22,27 @@ export const uploadFile = async (
       withCredentials: true
     })
 
+    const attachmentId = response.data.attachmentId
     return {
-      attachmentId: response.data.attachmentId,
-      originalLink: response.data.originalLink
+      attachmentId,
+      file
     }
   })
 
-  const results = await Promise.all(uploadPromises)
-  // Return single result for single file, array for multiple files
-  return fileArray.length === 1 ? results[0] : results
-} 
+  return await Promise.all(uploadPromises)
+}
+
+export const getAttachmentUrls = async (ids: string[], token?: string): Promise<Record<string, string>> => {
+  const accessToken = token || await getToken();
+  const response = await axios.post(
+    `${API_BASE_URL}/api/v1/attachments/urls`,
+    ids,
+    {
+      headers: {
+        'Content-Type': 'application/json',
+        ...(accessToken ? { 'Authorization': `Bearer ${accessToken}` } : {})
+      }
+    }
+  );
+  return response.data;
+}; 

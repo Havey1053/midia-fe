@@ -1,12 +1,13 @@
 import { PhotoIcon, PlusIcon } from '@heroicons/react/24/outline'
-import { useRef, useState } from 'react'
-import { uploadFile } from '../../services/attachment.service'
+import { useRef, useState, useEffect } from 'react'
+import { getAttachmentUrls, uploadFile } from '../../services/attachment.service'
 import { getToken } from '../../services/auth.service'
 
 interface Attachment {
   id?: string
   file: File
-  uploading?: boolean
+  uploading: boolean
+  onDemandLink?: string
 }
 
 interface ImageUploadModalProps {
@@ -17,17 +18,24 @@ const ImageUploadModal = ({ onFilesSelect }: ImageUploadModalProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [attachments, setAttachments] = useState<Attachment[]>([])
 
+  // Log attachments mỗi khi thay đổi
+  useEffect(() => {
+    console.log('[ImageUploadModal] attachments state:', attachments)
+  }, [attachments])
+
   const handleUploadFile = async (file: File, index: number) => {
+    console.log('[handleUploadFile] Start upload', { fileName: file.name, fileSize: file.size, index })
     try {
       const token = await getToken()
-      const response = await uploadFile(file, token) as { attachmentId: string; originalLink: string }
+      const [response] = await uploadFile([file], token);
+      console.log('[handleUploadFile] Upload success', { fileName: file.name, attachmentId: response.attachmentId })
       setAttachments(prev =>
         prev.map((att, i) =>
           i === index ? { ...att, id: response.attachmentId, uploading: false } : att
         )
       )
     } catch (error) {
-      console.error('Upload failed:', error)
+      console.error('[handleUploadFile] Upload failed:', { fileName: file.name, error })
       setAttachments(prev =>
         prev.map((att, i) =>
           i === index ? { ...att, uploading: false } : att
@@ -35,23 +43,28 @@ const ImageUploadModal = ({ onFilesSelect }: ImageUploadModalProps) => {
       )
     }
   }
-
-  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files || [])
+  const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files || []);
     if (files.length > 0) {
-      const newAttachments: Attachment[] = files.map(file => ({
-        file,
-        uploading: true,
-      }))
-      
-      setAttachments(prev => {
-        const startIdx = prev.length
-        // Upload each file and update ID when complete
-        newAttachments.forEach((att, i) => {
-          handleUploadFile(att.file, startIdx + i)
-        })
-        return [...prev, ...newAttachments]
-      })
+      // Lọc file đã có trong attachments (theo name+size)
+      const existing = new Set(attachments.map(att => att.file.name + att.file.size));
+      const newFiles = files.filter(f => !existing.has(f.name + f.size));
+      if (newFiles.length === 0) return;
+      const token = await getToken();
+      // uploadFile luôn trả về UploadResult[]
+      const results = await uploadFile(newFiles, token); // results: UploadResult[]
+      // Lấy tất cả id vừa upload
+      const ids = results.map(r => r.attachmentId);
+      // Gọi batch lấy on-demand link
+      const urlMap = await getAttachmentUrls(ids, token);
+      // Gộp vào attachments
+      const newAttachments: Attachment[] = results.map(r => ({
+        file: r.file,
+        id: r.attachmentId,
+        uploading: false,
+        onDemandLink: urlMap[r.attachmentId]
+      }));
+      setAttachments([...attachments, ...newAttachments]);
     }
   }
 
@@ -65,18 +78,17 @@ const ImageUploadModal = ({ onFilesSelect }: ImageUploadModalProps) => {
   const handleDrop = (event: React.DragEvent) => {
     event.preventDefault()
     const files = Array.from(event.dataTransfer.files || [])
+    console.log('[handleDrop] Files dropped:', files.map(f => ({ name: f.name, size: f.size })))
     if (files.length > 0) {
       const newAttachments: Attachment[] = files.map(file => ({
         file,
         uploading: true,
       }))
-      
-      setAttachments(prev => {
-        const startIdx = prev.length
-        newAttachments.forEach((att, i) => {
-          handleUploadFile(att.file, startIdx + i)
-        })
-        return [...prev, ...newAttachments]
+      const startIdx = attachments.length
+      setAttachments(prev => [...prev, ...newAttachments])
+      newAttachments.forEach((att, i) => {
+        console.log('[handleDrop] Trigger uploadFile', { fileName: att.file.name, index: startIdx + i })
+        handleUploadFile(att.file, startIdx + i)
       })
     }
   }
@@ -146,23 +158,24 @@ const ImageUploadModal = ({ onFilesSelect }: ImageUploadModalProps) => {
       {attachments.length > 0 && (
         <div className="flex flex-col items-center w-full">
           <div className="flex gap-4 mb-6">
-            {attachments.map((att, idx) => (
-              <div 
-                key={idx} 
-                className="relative w-24 h-24 rounded overflow-hidden border border-gray-200 flex items-center justify-center"
-              >
-                <img
-                  src={URL.createObjectURL(att.file)}
-                  alt={`Attachment ${idx + 1}`}
-                  className="w-full h-full object-cover"
-                />
-                {att.uploading && (
-                  <div className="absolute inset-0 bg-white bg-opacity-60 flex items-center justify-center">
-                    <span className="text-xs text-gray-500">Uploading...</span>
-                  </div>
-                )}
-              </div>
-            ))}
+            {attachments.map((att, idx) => {
+              const isVideo = att.file.type.startsWith('video/');
+              const src = att.onDemandLink ? att.onDemandLink : URL.createObjectURL(att.file);
+              return (
+                <div key={idx} className="relative w-24 h-24 rounded overflow-hidden border border-gray-200 flex items-center justify-center">
+                  {isVideo ? (
+                    <video src={src} className="w-full h-full object-cover" controls />
+                  ) : (
+                    <img src={src} alt={`Attachment ${idx + 1}`} className="w-full h-full object-cover" />
+                  )}
+                  {att.uploading && (
+                    <div className="absolute inset-0 bg-white bg-opacity-60 flex items-center justify-center">
+                      <span className="text-xs text-gray-500">Uploading...</span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
             {/* Add more button */}
             <button
               onClick={handleAddMore}

@@ -14,10 +14,11 @@ export type Attachment = {
   id?: string
   file: File
   uploading?: boolean
+  onDemandLink?: string
 }
 
 export type CreatePostData = {
-  files: File[]
+  files: Attachment[]
   attachmentIds: string[]
   caption: string
   visibility: string
@@ -43,7 +44,7 @@ const CreatePostModal = ({ isOpen, onClose }: CreatePostModalProps) => {
   const handleFilesSelect = (attachments: Attachment[]) => {
     setPostData((prev) => ({
       ...prev,
-      files: attachments.map(a => a.file),
+      files: attachments,
       attachmentIds: attachments.map(a => a.id!).filter(Boolean)
     }))
     setStep('edit')
@@ -120,6 +121,7 @@ const CreatePostModal = ({ isOpen, onClose }: CreatePostModalProps) => {
               //   setPostData((prev) => ({ ...prev, taggedUsers: users }))
               // }
               onSubmit={handleSubmit}
+              attachmentIds={postData.attachmentIds}
             />
           )}
         </ModalBody>

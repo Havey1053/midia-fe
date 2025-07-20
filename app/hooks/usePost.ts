@@ -5,14 +5,14 @@ import { getToken } from '~/services/auth.service'
 const API_BASE_URL = 'http://localhost:8000'
 const GRAPHQL_URL = `${API_BASE_URL}/graphql`
 
-interface CreatePostData {
+export interface CreatePostData {
   caption?: string
   visibility?: string
   attachmentIds?: string[]
   taggedUsers?: Array<{ username: string; x: number; y: number }>
 }
 
-interface Post {
+export interface Post {
   id: string
   caption: string
   visibility: string
@@ -32,10 +32,10 @@ export const usePost = () => {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  // Tạo post mới
   const createPost = useCallback(async (postData: CreatePostData): Promise<any> => {
     setIsLoading(true)
     setError(null)
-
     try {
       const mutation = `
         mutation CreatePost($input: CreatePostInput!) {
@@ -51,7 +51,6 @@ export const usePost = () => {
           }
         }
       `
-
       const variables = {
         input: {
           caption: postData.caption || '',
@@ -60,9 +59,7 @@ export const usePost = () => {
           // taggedUsers: postData.taggedUsers || []
         }
       }
-
-      const token = await getToken();
-
+      const token = await getToken()
       const response = await axios.post(GRAPHQL_URL, {
         query: mutation,
         variables
@@ -73,10 +70,9 @@ export const usePost = () => {
         },
         withCredentials: true
       })
-
       return response.data.data.createPost
     } catch (err: any) {
-      const errorMessage = err.response?.data?.message 
+      const errorMessage = err.response?.data?.message
       setError(errorMessage)
       throw new Error(errorMessage)
     } finally {
@@ -84,10 +80,10 @@ export const usePost = () => {
     }
   }, [])
 
+  // Lấy post theo authorId
   const getPostsByAuthorId = useCallback(async (authorId: string): Promise<Post[]> => {
     setIsLoading(true)
     setError(null)
-
     try {
       const query = `
         query($authorId: String!) {
@@ -108,7 +104,6 @@ export const usePost = () => {
           }
         }
       `
-
       const response = await axios.post(GRAPHQL_URL, {
         query,
         variables: { authorId }
@@ -118,7 +113,6 @@ export const usePost = () => {
         },
         withCredentials: true
       })
-
       return response.data.data.posts
     } catch (err: any) {
       const errorMessage = err.response?.data?.message || 'Failed to fetch posts'
@@ -129,6 +123,7 @@ export const usePost = () => {
     }
   }, [])
 
+  // Xóa lỗi
   const clearError = useCallback(() => {
     setError(null)
   }, [])

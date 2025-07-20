@@ -1,15 +1,15 @@
+import type { ApolloError, ApolloQueryResult } from '@apollo/client'
 import { addToast } from '@heroui/react'
 import { createContext, use, useCallback, useEffect, useMemo, useState } from 'react'
-import type { NotificationType as BackendNotificationType, Notification } from '~/lib/graphql-types'
 import {
-  formatNotificationTime,
   useMarkAllNotificationsAsRead,
   useMarkNotificationAsRead,
   useNotifications,
   useNotificationUpdates,
   useUnreadNotificationCount
-} from '~/lib/notification-api'
-import type { ApolloError, ApolloQueryResult } from '@apollo/client'
+} from '~/hooks/useNotifications'
+import type { NotificationType as BackendNotificationType, Notification } from '~/lib/graphql-types'
+import { formatNotificationTime } from '~/lib/notification-api'
 
 export interface NotificationType extends Omit<Notification, 'type'> {
   time?: string
@@ -53,7 +53,7 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
   const { data: unreadCountData, loading: unreadCountLoading, error: unreadCountError } = useUnreadNotificationCount()
   const [markAsReadMutation] = useMarkNotificationAsRead()
   const [markAllAsReadMutation] = useMarkAllNotificationsAsRead()
-  
+
   const { data: subscriptionData, error: subscriptionError } = useNotificationUpdates()
 
   const combinedError = notificationsError || unreadCountError || subscriptionError
@@ -85,7 +85,7 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
   useEffect(() => {
     if (subscriptionData?.notificationUpdates) {
       const newNotification = subscriptionData.notificationUpdates
-      
+
       addToast({
         title: 'New Notification',
         description: `${newNotification.actor.username} ${newNotification.message}`,
@@ -99,12 +99,12 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
   const markAsRead = useCallback(async (id: string) => {
     try {
       await markAsReadMutation({ variables: { id } })
-      
+
       // Optimistically update local state
       setLocalNotifications(prev => {
         const updated = { ...prev }
         Object.keys(updated).forEach(section => {
-          updated[section as keyof NotificationBatch] = updated[section as keyof NotificationBatch].map(notification => 
+          updated[section as keyof NotificationBatch] = updated[section as keyof NotificationBatch].map(notification =>
             notification.id === id ? { ...notification, isRead: true } : notification
           )
         })

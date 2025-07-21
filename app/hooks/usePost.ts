@@ -17,7 +17,7 @@ export const CREATE_POST = gql`
 `
 
 export const GET_POSTS_BY_AUTHOR = gql`
-  query GetPostsByAuthor($userId: String!, first: Int, after: String, sort: Sort) {
+  query GetPostsByAuthor($userId: String!, $first: Int, $after: String, $sort: Sort) {
     postsByUser(userId: $userId, first: $first, after: $after, sort: $sort) {
       id
       caption

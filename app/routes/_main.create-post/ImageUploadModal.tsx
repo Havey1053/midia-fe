@@ -150,10 +150,10 @@ const ImageUploadModal = ({ onFilesSelect }: ImageUploadModalProps) => {
         <div className="text-center">
           <PhotoIcon className="w-16 h-16 mx-auto text-gray-400 mb-4" />
           <h3 className="text-xl font-semibold mb-2">
-            Drag photos and videos here
+            Upload photos and videos here
           </h3>
           <p className="text-gray-500 mb-4">
-            You can select multiple files at once
+            You can select only one file
           </p>
           <button
             onClick={handleAddMore}

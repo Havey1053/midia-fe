@@ -65,21 +65,18 @@ const ProfilePage = () => {
     setHasNextPage(true)
     isFirstLoad.current = true
   }, [userId])
-
-  // Khi fetch xong thì gộp posts
   useEffect(() => {
     if (!userId) return
     if (isFirstLoad.current && fetchedPosts.length > 0) {
       setPosts(fetchedPosts)
       isFirstLoad.current = false
     } else if (!isFirstLoad.current && fetchedPosts.length > 0) {
-      setPosts(prev => [...prev, ...fetchedPosts.filter(p => !prev.some(pp => pp.id === p.id))])
+      setPosts(prev => [
+        ...prev,
+        ...fetchedPosts.filter((p: Post) => !prev.some((pp: Post) => pp.id === p.id))
+      ])
     }
   }, [fetchedPosts, userId])
-
-  // Lấy pageInfo từ Apollo cache (hoặc có thể sửa usePostsByAuthorId trả về pageInfo)
-  // Ở đây ta sẽ lấy từ window.__APOLLO_CLIENT__ nếu cần, hoặc đơn giản hơn là sửa usePostsByAuthorId trả về pageInfo
-  // Nhưng để đơn giản, ta sẽ fetch tiếp khi fetchedPosts.length === 12, hết thì setHasNextPage(false)
   useEffect(() => {
     if (fetchedPosts.length < 12) setHasNextPage(false)
     else setHasNextPage(true)
@@ -96,8 +93,6 @@ const ProfilePage = () => {
         setLoading(true)
         // Lấy cursor cuối cùng
         const last = fetchedPosts[fetchedPosts.length - 1]
-        // Giả sử usePostsByAuthorId trả về cursor, nếu không thì cần sửa lại hook
-        // Ở đây ta sẽ dùng refetch để lấy pageInfo
         refetch({ userId, first: 12, after: cursor }).then((res: any) => {
           const edges = res.data?.postsByUser?.edges || []
           const newPosts = edges.map((edge: any) => edge.node)

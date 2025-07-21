@@ -9,6 +9,11 @@ export interface RegisterUserInput {
   }
 }
 
+export enum Sort {
+  ASC = 'ASC',
+  DESC = 'DESC'
+}
+
 export interface RegisterUserResp {
   register: {
     id: string
@@ -49,6 +54,7 @@ export interface User {
   stats?: UserStats
   followers?: User[]
   followings?: User[]
+  posts?: Post[]
 }
 
 export interface UserProfile {
@@ -67,13 +73,30 @@ export interface UserStats {
 
 export interface Attachment {
   id: string
-  optimizedLinks: string[]
+  originalLink: string
+  optimizedLinks: Record<string, string>
+  createdAt?: string
+  updatedAt?: string
 }
 
+//Post
 export interface Post {
   id: string
-  caption?: string
+  caption: string
+  visibility: string
+  createdAt: string
+  updatedAt: string
+  author?: User
+  comments?: Comment[]
   attachments?: Attachment[]
+  totalLikes: number
+  totalComments: number
+}
+
+export interface CreatePostInput {
+  caption: string
+  visibility: string
+  attachmentIds?: string[]
 }
 
 // Notification API responses
@@ -113,3 +136,5 @@ export interface CreateMentionNotificationResponse {
 export interface NotificationUpdatesSubscription {
   notificationUpdates: Notification
 }
+
+//Attachment

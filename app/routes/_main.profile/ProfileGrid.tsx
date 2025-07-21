@@ -1,21 +1,49 @@
-import type { Post } from '~/lib/types'
+import type { Post } from '~/lib/graphql-types'
 import ProfileThumbnail from './ProfileThumbnail'
+import { PhotoIcon, BookmarkIcon, TagIcon } from '@heroicons/react/24/outline'
 
 interface ProfileGridProps {
   posts: Post[]
   onPostClick: (post: Post, idx: number) => void
+  message?: string // Thông báo tuỳ chỉnh cho saved/tagged
 }
 
-const ProfileGrid = ({ posts, onPostClick }: ProfileGridProps) => {
+const getMessageIcon = (message?: string) => {
+  const iconClass = 'w-12 h-12 text-gray-300 dark:text-gray-600'
+  if (message === 'No saved posts') {
+    // Bookmark icon
+    return <BookmarkIcon className={iconClass} strokeWidth={1.5} />
+  }
+  if (message === 'No tagged yet') {
+    // Tag icon
+    return <TagIcon className={iconClass} strokeWidth={1.5} />
+  }
+  // Default: No posts yet (Photo icon)
+  return <PhotoIcon className={iconClass} strokeWidth={1.5} />
+}
+
+const ProfileGrid = ({ posts, onPostClick, message }: ProfileGridProps) => {
+  if (!posts || posts.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center py-16 w-full">
+        <div className="rounded-full border-2 border-gray-300 dark:border-gray-600 w-20 h-20 flex items-center justify-center mb-4 bg-white dark:bg-neutral-900">
+          {getMessageIcon(message)}
+        </div>
+        <div className="text-lg font-semibold text-gray-500 dark:text-gray-400">
+          {message || 'No posts yet'}
+        </div>
+      </div>
+    )
+  }
   return (
-    <div className="grid grid-cols-3 gap-0.5 md:gap-1">
+    <div className="grid grid-cols-2 md:grid-cols-3 gap-0.5 md:gap-1">
       {posts.map((post, idx) => (
         <ProfileThumbnail
           key={post.id}
-          src={Array.isArray(post.image) ? post.image[0] : post.image}
+          src={post?.attachments?.[0]?.originalLink || ''}
           alt={post.caption}
-          likes={post.likes}
-          comments={post.comments.length}
+          likes={post?.totalLikes}
+          comments={post.totalComments}
           onClick={() => onPostClick(post, idx)}
         />
       ))}

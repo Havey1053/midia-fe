@@ -6,72 +6,72 @@ import {
 } from '@heroicons/react/24/solid'
 import { useState, useEffect } from 'react'
 import { useAuth } from '~/contexts/AuthContext'
-import { usePost } from '~/hooks/usePost'
+import { usePostsByAuthorId } from '~/hooks/usePost'
 import { NavLink, useLocation } from 'react-router'
-import type { Post } from '~/lib/types'
+import type { Post } from '~/lib/graphql-types'
 import PostDetailModal from '../../components/post/PostDetailModal'
 import ProfileGrid from './ProfileGrid'
 
 type TabType = 'posts' | 'saved' | 'tagged'
 
+const tabs: {
+  type: TabType
+  label: string
+  icon: React.FunctionComponent<React.SVGProps<SVGSVGElement>>
+  activeIcon: React.FunctionComponent<React.SVGProps<SVGSVGElement>>
+  to: string
+}[] = [
+  {
+    type: 'posts',
+    label: 'POSTS',
+    icon: PhotoIcon,
+    activeIcon: PhotoIconSolid,
+    to: ''
+  },
+  {
+    type: 'saved',
+    label: 'SAVED',
+    icon: BookmarkIcon,
+    activeIcon: BookmarkIconSolid,
+    to: 'saved'
+  },
+  {
+    type: 'tagged',
+    label: 'TAGGED',
+    icon: TagIcon,
+    activeIcon: TagIconSolid,
+    to: 'tagged'
+  }
+]
+
 const ProfilePage = () => {
   const { user } = useAuth()
-  const { getPostsByAuthorId, isLoading } = usePost()
-  const [posts, setPosts] = useState<Post[]>([])
+  const { posts, isLoading } = usePostsByAuthorId(user?.id || '')
+  // const [posts, setPosts] = useState<Post[]>([])
 
-  useEffect(() => {
-    if (user?.id) {
-      getPostsByAuthorId(user.id)
-        .then(apiPosts => setPosts(
-          apiPosts.map(apiPost => ({
-            id: apiPost.id,
-            caption: apiPost.caption,
-            timestamp: apiPost.createdAt,
-            image: apiPost.attachments?.map(a => a.originalLink) || [],
-            likes: 0, // API không trả về, dùng mặc định
-            comments: [], // API không trả về, dùng mặc định
-            user: {
-              username: apiPost.author?.username || '',
-              avatar: `https://i.pravatar.cc/150?u=${apiPost.author?.username}`,
-              isVerified: false,
-            },
-          }))
-        ))
-        .catch(() => setPosts([]))
-    }
-  }, [user, getPostsByAuthorId])
+  // useEffect(() => {
+  //   if (user?.id) {
+  //     getPostsByAuthorId(user.id)
+  //       .then(apiPosts => setPosts(
+  //         apiPosts.map(apiPost => ({
+  //           id: apiPost.id,
+  //           caption: apiPost.caption,
+  //           timestamp: apiPost.createdAt,
+  //           image: apiPost.attachments?.map(a => a.originalLink) || [],
+  //           likes: 0, // API không trả về, dùng mặc định
+  //           comments: [], // API không trả về, dùng mặc định
+  //           user: {
+  //             username: apiPost.author?.username || '',
+  //             avatar: `https://i.pravatar.cc/150?u=${apiPost.author?.username}`,
+  //             isVerified: false,
+  //           },
+  //         }))
+  //       ))
+  //       .catch(() => setPosts([]))
+  //   }
+  // }, [user, getPostsByAuthorId])
 
   const location = useLocation()
-
-  const tabs: {
-    type: TabType
-    label: string
-    icon: React.FunctionComponent<React.SVGProps<SVGSVGElement>>
-    activeIcon: React.FunctionComponent<React.SVGProps<SVGSVGElement>>
-    to: string
-  }[] = [
-    {
-      type: 'posts',
-      label: 'POSTS',
-      icon: PhotoIcon,
-      activeIcon: PhotoIconSolid,
-      to: ''
-    },
-    {
-      type: 'saved',
-      label: 'SAVED',
-      icon: BookmarkIcon,
-      activeIcon: BookmarkIconSolid,
-      to: 'saved'
-    },
-    {
-      type: 'tagged',
-      label: 'TAGGED',
-      icon: TagIcon,
-      activeIcon: TagIconSolid,
-      to: 'tagged'
-    }
-  ]
 
   const getActiveTab = (): TabType => {
     const subpath = location.pathname.replace(/\/profile\/?/, '')
@@ -96,7 +96,8 @@ const ProfilePage = () => {
     setIsModalOpen(false)
   }
 
-  const validSelectedIndex = selectedPostIndex >= 0 && selectedPostIndex < posts.length
+  const validSelectedIndex =
+    selectedPostIndex >= 0 && selectedPostIndex < posts.length
 
   return (
     <div className="max-w-4xl mx-auto px-4">
@@ -130,14 +131,24 @@ const ProfilePage = () => {
       <div className="mt-4">
         {isLoading ? (
           <div>Loading...</div>
+        ) : activeTab === 'posts' ? (
+          <ProfileGrid
+            posts={posts}
+            onPostClick={handlePostClick}
+            message="No posts yet"
+          />
+        ) : activeTab === 'saved' ? (
+          <ProfileGrid
+            posts={[]}
+            onPostClick={handlePostClick}
+            message="No saved posts"
+          />
         ) : (
-          activeTab === 'posts' ? (
-            <ProfileGrid posts={posts} onPostClick={handlePostClick} message="No posts yet" />
-          ) : activeTab === 'saved' ? (
-            <ProfileGrid posts={[]} onPostClick={handlePostClick} message="No saved posts" />
-          ) : (
-            <ProfileGrid posts={[]} onPostClick={handlePostClick} message="No tagged yet" />
-          )
+          <ProfileGrid
+            posts={[]}
+            onPostClick={handlePostClick}
+            message="No tagged yet"
+          />
         )}
       </div>
 

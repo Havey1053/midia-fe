@@ -1,5 +1,5 @@
 import { Cog6ToothIcon } from '@heroicons/react/24/outline'
-import { Button } from '@heroui/react'
+import { Avatar, Button } from '@heroui/react'
 
 interface ProfileInfoProps {
   username: string
@@ -33,8 +33,8 @@ const ProfileInfo = ({
     <div className="flex flex-col md:flex-row items-center md:items-start md:gap-20 gap-10 mb-10 px-4 md:px-0">
       {/* Profile Picture (Left Column) */}
       <div className="flex-shrink-0 w-28 h-28 md:w-40 md:h-40 flex items-center justify-center rounded-full overflow-hidden border-2 border-gray-200 dark:border-gray-700">
-        <img
-          src={profileImageUrl || `https://i.pravatar.cc/150?u=${username}`}
+        <Avatar
+          src={profileImageUrl}
           alt={`${username}'s profile`}
           className="w-full h-full object-cover"
         />

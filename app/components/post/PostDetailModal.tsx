@@ -5,7 +5,7 @@ import {
   ChevronRightIcon,
   XMarkIcon
 } from '@heroicons/react/24/outline'
-import { Modal } from '@heroui/react'
+import { Avatar, Modal } from '@heroui/react'
 import { motion } from 'framer-motion'
 import {
   HeartIcon as HeartSolid,
@@ -14,7 +14,8 @@ import {
 import { HeartIcon as HeartOutline } from '@heroicons/react/24/outline'
 import { Textarea } from '@heroui/react'
 import EmojiPicker from '../ui/EmojiPicker'
-import type { Post, Comment } from '~/lib/types'
+import type { Comment } from '~/lib/types'
+import type { Post } from '~/lib/graphql-types'
 
 interface PostDetailModalProps {
   isOpen: boolean
@@ -38,7 +39,7 @@ const PostDetailModal = ({
   const [show, setShow] = useState(isOpen)
   const [comment, setComment] = useState('')
   const [liked, setLiked] = useState(false)
-  const [likeCount, setLikeCount] = useState(post.likes)
+  const [likeCount, setLikeCount] = useState(post.totalLikes)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const imageRef = useRef<HTMLImageElement>(null)
   const emojiPickerRef = useRef<HTMLDivElement>(null)
@@ -401,13 +402,12 @@ const PostDetailModal = ({
               <div className="w-full md:w-1/2 flex flex-col border-l border-gray-200 dark:border-gray-800">
                 {/* Header */}
                 <div className="flex items-center gap-3 p-4 border-b border-gray-200 dark:border-gray-800">
-                  <img
-                    src={post.user.avatar}
-                    alt={post.user.username}
+                  <Avatar
+                    src={post?.author?.profile?.avatarUrl}
                     className="h-8 w-8 rounded-full object-cover"
                   />
                   <span className="font-semibold font-['Helvetica'] text-gray-900 dark:text-white">
-                    {post.user.username}
+                    {post?.author?.username}
                   </span>
                 </div>
 
@@ -437,7 +437,7 @@ const PostDetailModal = ({
                       </span>
                       <span>{likeCount} likes</span>
                     </div>
-                    <span>{post.timestamp}</span>
+                    <span>{post.createdAt}</span>
                   </div>
 
                   {/* Comment Input */}

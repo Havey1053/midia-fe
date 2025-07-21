@@ -1,7 +1,8 @@
-import { useState, useRef, useEffect } from 'react'
-import { Button, Select, SelectItem } from '@heroui/react'
+import { useState, useRef } from 'react'
+import { Avatar, Button, Select, SelectItem } from '@heroui/react'
 import UserTagModal from '~/components/layout/left-nav/UserTagModal'
 import EmojiPicker from '~/components/ui/EmojiPicker'
+import { useAuth } from '~/contexts/AuthContext'
 
 interface Attachment {
   id?: string
@@ -22,7 +23,7 @@ interface ImageEditModalProps {
     users: { username: string; x: number; y: number }[]
   ) => void
   onSubmit: () => void
-  attachmentIds?: string[] 
+  attachmentIds?: string[]
 }
 
 const MAX_CHARS = 200
@@ -38,6 +39,7 @@ const ImageEditModal = ({
   onSubmit,
   attachmentIds = []
 }: ImageEditModalProps) => {
+  const { user } = useAuth()
   const [isTagging, setIsTagging] = useState(false)
   const [clickPosition, setClickPosition] = useState({ x: 0, y: 0 })
   const [currentFileIndex, setCurrentFileIndex] = useState(0)
@@ -45,8 +47,10 @@ const ImageEditModal = ({
 
   const currentAttachment = files[currentFileIndex]
   const isVideo = currentAttachment?.file.type.startsWith('video/')
-  const src = currentAttachment?.onDemandLink ? currentAttachment.onDemandLink : URL.createObjectURL(currentAttachment.file)
-  const taggedUsersSafe = taggedUsers || [];
+  const src = currentAttachment?.onDemandLink
+    ? currentAttachment.onDemandLink
+    : URL.createObjectURL(currentAttachment.file)
+  const taggedUsersSafe = taggedUsers || []
 
   const handleImageClick = (event: React.MouseEvent<HTMLImageElement>) => {
     const rect = event.currentTarget.getBoundingClientRect()
@@ -67,9 +71,7 @@ const ImageEditModal = ({
     }
   }
 
-  const handleCaptionChange = (
-    e: React.ChangeEvent<HTMLTextAreaElement>
-  ) => {
+  const handleCaptionChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const value = e.target.value
     if (value.length <= MAX_CHARS) {
       onCaptionChange(value)
@@ -81,8 +83,7 @@ const ImageEditModal = ({
       const textarea = textareaRef.current
       const start = textarea.selectionStart
       const end = textarea.selectionEnd
-      const newValue =
-        caption.slice(0, start) + emoji + caption.slice(end)
+      const newValue = caption.slice(0, start) + emoji + caption.slice(end)
       if (newValue.length <= MAX_CHARS) {
         onCaptionChange(newValue)
         setTimeout(() => {
@@ -101,13 +102,23 @@ const ImageEditModal = ({
     <div className="flex h-[600px]">
       {/* Image Preview */}
       <div className="w-2/3 relative">
-        {currentAttachment && src && (
-          isVideo ? (
-            <video src={src} className="w-full h-full object-contain cursor-pointer" controls onClick={handleVideoClick} />
+        {currentAttachment &&
+          src &&
+          (isVideo ? (
+            <video
+              src={src}
+              className="w-full h-full object-contain cursor-pointer"
+              controls
+              onClick={handleVideoClick}
+            />
           ) : (
-            <img src={src} alt="Preview" className="w-full h-full object-contain cursor-pointer" onClick={handleImageClick} />
-          )
-        )}
+            <img
+              src={src}
+              alt="Preview"
+              className="w-full h-full object-contain cursor-pointer"
+              onClick={handleImageClick}
+            />
+          ))}
         {taggedUsersSafe.map((user, index) => (
           <div
             key={`${user.username}-${index}`}
@@ -117,19 +128,25 @@ const ImageEditModal = ({
             @
           </div>
         ))}
-        
+
         {/* File navigation arrows */}
         {files.length > 1 && (
           <>
             <button
-              onClick={() => setCurrentFileIndex(prev => Math.max(0, prev - 1))}
+              onClick={() =>
+                setCurrentFileIndex((prev) => Math.max(0, prev - 1))
+              }
               disabled={currentFileIndex === 0}
               className="absolute left-2 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-50 text-white p-2 rounded-full disabled:opacity-50"
             >
               ←
             </button>
             <button
-              onClick={() => setCurrentFileIndex(prev => Math.min(files.length - 1, prev + 1))}
+              onClick={() =>
+                setCurrentFileIndex((prev) =>
+                  Math.min(files.length - 1, prev + 1)
+                )
+              }
               disabled={currentFileIndex === files.length - 1}
               className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-50 text-white p-2 rounded-full disabled:opacity-50"
             >
@@ -143,12 +160,11 @@ const ImageEditModal = ({
       <div className="w-1/3 border-l border-gray-200 dark:border-neutral-700 flex flex-col">
         <div className="p-4 border-b border-gray-200 dark:border-neutral-700">
           <div className="flex items-center gap-2">
-            <img
-              src="https://i.pravatar.cc/150?img=1"
-              alt="User"
+            <Avatar
+              src={user?.profile?.avatarUrl}
               className="w-8 h-8 rounded-full"
             />
-            <span className="font-semibold">username</span>
+            <span className="font-semibold">{user?.username}</span>
           </div>
         </div>
 
@@ -158,7 +174,9 @@ const ImageEditModal = ({
             <div className="flex gap-2 overflow-x-auto">
               {files.map((att, index) => {
                 const isVideo = att.file.type.startsWith('video/')
-                const src = att.onDemandLink ? att.onDemandLink : URL.createObjectURL(att.file)
+                const src = att.onDemandLink
+                  ? att.onDemandLink
+                  : URL.createObjectURL(att.file)
                 return isVideo ? (
                   <video
                     key={index}
@@ -220,7 +238,7 @@ const ImageEditModal = ({
             <SelectItem key="PRIVATE">Private</SelectItem>
             <SelectItem key="FRIENDS_ONLY">Friends Only</SelectItem>
           </Select>
-          
+
           <Button
             color="primary"
             className="w-full"
@@ -231,7 +249,7 @@ const ImageEditModal = ({
           >
             {isSubmitting ? 'Sharing...' : 'Share'}
           </Button>
-        </div>  
+        </div>
       </div>
 
       {isTagging && (
@@ -252,4 +270,4 @@ const ImageEditModal = ({
   )
 }
 
-export default ImageEditModal 
+export default ImageEditModal

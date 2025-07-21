@@ -1,4 +1,4 @@
-import type { Post } from '~/lib/types'
+import type { Post } from '~/lib/graphql-types'
 import ProfileThumbnail from './ProfileThumbnail'
 import { PhotoIcon, BookmarkIcon, TagIcon } from '@heroicons/react/24/outline'
 
@@ -9,7 +9,7 @@ interface ProfileGridProps {
 }
 
 const getMessageIcon = (message?: string) => {
-  const iconClass = "w-12 h-12 text-gray-300 dark:text-gray-600"
+  const iconClass = 'w-12 h-12 text-gray-300 dark:text-gray-600'
   if (message === 'No saved posts') {
     // Bookmark icon
     return <BookmarkIcon className={iconClass} strokeWidth={1.5} />
@@ -40,10 +40,10 @@ const ProfileGrid = ({ posts, onPostClick, message }: ProfileGridProps) => {
       {posts.map((post, idx) => (
         <ProfileThumbnail
           key={post.id}
-          src={Array.isArray(post.image) ? post.image[0] : post.image}
+          src={post?.attachments?.[0]?.originalLink || ''}
           alt={post.caption}
-          likes={post.likes}
-          comments={post.comments.length}
+          likes={post?.totalLikes}
+          comments={post.totalComments}
           onClick={() => onPostClick(post, idx)}
         />
       ))}

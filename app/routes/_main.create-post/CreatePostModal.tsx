@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Modal, ModalContent, ModalHeader, ModalBody } from '@heroui/react'
-import { useCreatePost } from '~/lib/post-api'
+import { useCreatePost } from '~/hooks/usePost'
 import ImageUploadModal from './ImageUploadModal'
 import ImageEditModal from './ImageEditModal'
 
@@ -33,34 +33,38 @@ interface CreatePostModalProps {
 const CreatePostModal = ({ isOpen, onClose }: CreatePostModalProps) => {
   const [step, setStep] = useState<'upload' | 'edit'>('upload')
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [postData, setPostData] = useState<CreatePostData>({
+  const [postInput, setPostInput] = useState<CreatePostData>({
     files: [],
     attachmentIds: [],
     caption: '',
-    visibility: 'PUBLIC',
+    visibility: 'PUBLIC'
     // taggedUsers: []
   })
 
   const handleFilesSelect = (attachments: Attachment[]) => {
-    setPostData((prev) => ({
+    setPostInput((prev) => ({
       ...prev,
       files: attachments,
-      attachmentIds: attachments.map(a => a.id!).filter(Boolean)
+      attachmentIds: attachments.map((a) => a.id!).filter(Boolean)
     }))
     setStep('edit')
   }
 
-  const { createPost, isLoading: isCreating, error: createError } = useCreatePost()
-  
+  const {
+    createPost,
+    isLoading: isCreating,
+    error: createError
+  } = useCreatePost()
+
   const handleSubmit = async () => {
-    if (postData.attachmentIds.length === 0) return
+    if (postInput.attachmentIds.length === 0) return
 
     setIsSubmitting(true)
     try {
       await createPost({
-        caption: postData.caption,
-        visibility: postData.visibility,
-        attachmentIds: postData.attachmentIds,
+        caption: postInput.caption,
+        visibility: postInput.visibility,
+        attachmentIds: postInput.attachmentIds
         // taggedUsers: postData.taggedUsers
       })
 
@@ -74,11 +78,11 @@ const CreatePostModal = ({ isOpen, onClose }: CreatePostModalProps) => {
 
   const handleClose = () => {
     setStep('upload')
-    setPostData({
+    setPostInput({
       files: [],
       attachmentIds: [],
       caption: '',
-      visibility: 'PUBLIC',
+      visibility: 'PUBLIC'
       // taggedUsers: []
     })
     setIsSubmitting(false)
@@ -106,22 +110,22 @@ const CreatePostModal = ({ isOpen, onClose }: CreatePostModalProps) => {
             <ImageUploadModal onFilesSelect={handleFilesSelect} />
           ) : (
             <ImageEditModal
-              files={postData.files}
-              caption={postData.caption}
-              visibility={postData.visibility}
+              files={postInput.files}
+              caption={postInput.caption}
+              visibility={postInput.visibility}
               // taggedUsers={postData.taggedUsers}
               isSubmitting={isSubmitting}
               onCaptionChange={(value) =>
-                setPostData((prev) => ({ ...prev, caption: value }))
+                setPostInput((prev) => ({ ...prev, caption: value }))
               }
               onVisibilityChange={(value) =>
-                setPostData((prev) => ({ ...prev, visibility: value }))
+                setPostInput((prev) => ({ ...prev, visibility: value }))
               }
               // onTaggedUsersChange={(users) =>
               //   setPostData((prev) => ({ ...prev, taggedUsers: users }))
               // }
               onSubmit={handleSubmit}
-              attachmentIds={postData.attachmentIds}
+              attachmentIds={postInput.attachmentIds}
             />
           )}
         </ModalBody>

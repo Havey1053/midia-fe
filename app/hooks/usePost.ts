@@ -17,20 +17,31 @@ export const CREATE_POST = gql`
 `
 
 export const GET_POSTS_BY_AUTHOR = gql`
-  query GetPostsByAuthor($userId: String!, $first: Int, $after: String, $sort: Sort) {
+  query GetPostsByAuthor($userId: ID!, $first: Int, $after: String, $sort: Sort) {
     postsByUser(userId: $userId, first: $first, after: $after, sort: $sort) {
-      id
-      caption
-      visibility
-      createdAt
-      updatedAt
-      author {
-        id
-        username
+      edges {
+        node {
+          id
+          caption
+          visibility
+          createdAt
+          updatedAt
+          author {
+            id
+            username
+          }
+          attachments {
+            id
+            originalLink
+          }
+        }
+        cursor
       }
-      attachments {
-        id
-        originalLink
+      pageInfo {
+        hasNextPage
+        hasPreviousPage
+        startCursor
+        endCursor
       }
     }
   }
@@ -62,19 +73,24 @@ export const usePostsByAuthorId = (
   after?: string,
   sort: Sort = Sort.DESC
 ) => {
-  const { data, loading, error, refetch } = useQuery<{ posts: Post[] }>(
+  // Nếu authorId rỗng thì không gọi query, trả về mảng rỗng
+  const skip = !authorId;
+  const { data, loading, error, refetch } = useQuery(
     GET_POSTS_BY_AUTHOR,
     {
-      variables: { authorId, first, after, sort },
+      variables: { userId: authorId, first, after, sort },
       context: { requiresAuth: true },
-      errorPolicy: 'all'
+      errorPolicy: 'all',
+      skip,
     }
-  )
+  );
+
+  const posts = data?.postsByUser?.edges?.map((edge: any) => edge.node) ?? [];
 
   return {
-    posts: data?.posts ?? [],
-    isLoading: loading,
+    posts,
+    isLoading: skip ? false : loading,
     error,
     refetch
-  }
+  };
 }

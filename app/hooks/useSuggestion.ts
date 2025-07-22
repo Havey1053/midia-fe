@@ -1,4 +1,8 @@
-import { gql, useQuery } from '@apollo/client/index.js'
+import {
+  gql,
+  useQuery,
+  type WatchQueryFetchPolicy
+} from '@apollo/client/index.js'
 import type { Connection, User } from '~/lib/graphql-types'
 
 const SUGGESTION = gql`
@@ -39,12 +43,21 @@ const SUGGESTION = gql`
 interface Props {
   first?: number
   after?: string
+  fetchPolicy?: WatchQueryFetchPolicy
+  nextFetchPolicy?: WatchQueryFetchPolicy
 }
 
-const useSuggestUsers = ({ first = 10, after }: Props) => {
+const useSuggestUsers = ({
+  first = 10,
+  after,
+  fetchPolicy,
+  nextFetchPolicy
+}: Props) => {
   const { data, loading, error, fetchMore, refetch } = useQuery(SUGGESTION, {
     variables: { first, after },
-    context: { requiresAuth: true }
+    context: { requiresAuth: true },
+    fetchPolicy: fetchPolicy,
+    nextFetchPolicy: nextFetchPolicy
   })
 
   const userConnection = data?.suggestUsers as Connection<User>
@@ -58,6 +71,7 @@ const useSuggestUsers = ({ first = 10, after }: Props) => {
 
     return fetchMore({
       variables: {
+        first: first,
         after: userConnection?.pageInfo?.endCursor
       }
     })

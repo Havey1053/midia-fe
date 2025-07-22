@@ -1,5 +1,10 @@
 import { gql, useMutation, useQuery } from '@apollo/client/index.js'
-import { Sort, type CreatePostInput, type Post } from '~/lib/graphql-types'
+import {
+  Sort,
+  type Connection,
+  type CreatePostInput,
+  type Post
+} from '~/lib/graphql-types'
 
 export const CREATE_POST = gql`
   mutation CreatePost($input: CreatePostInput!) {
@@ -26,7 +31,12 @@ export const DELETE_POST = gql`
 `
 
 export const GET_POSTS_BY_AUTHOR = gql`
-  query GetPostsByAuthor($userId: ID!, $first: Int, $after: String, $sort: Sort) {
+  query GetPostsByAuthor(
+    $userId: ID!
+    $first: Int
+    $after: String
+    $sort: Sort
+  ) {
     postsByUser(userId: $userId, first: $first, after: $after, sort: $sort) {
       edges {
         node {
@@ -35,6 +45,9 @@ export const GET_POSTS_BY_AUTHOR = gql`
           visibility
           createdAt
           updatedAt
+          totalLikes
+          totalComments
+          createdAt
           author {
             id
             username
@@ -103,22 +116,22 @@ export const usePostsByAuthorId = (
   sort: Sort = Sort.DESC
 ) => {
   // Nếu authorId rỗng thì không gọi query, trả về mảng rỗng
-  const skip = !authorId;
-  const { data, loading, error, fetchMore } = useQuery(
-    GET_POSTS_BY_AUTHOR,
-    {
-      variables: { userId: authorId, first, after, sort },
-      context: { requiresAuth: true },
-      errorPolicy: 'all',
-      skip,
-    }
-  );
+  const skip = !authorId
+  const { data, loading, error, fetchMore } = useQuery(GET_POSTS_BY_AUTHOR, {
+    variables: { userId: authorId, first, after, sort },
+    context: { requiresAuth: true },
+    errorPolicy: 'all',
+    skip
+  })
 
-  const postsConnection = data?.postsByUser;
+  const postsConnection = data?.postsByUser as Connection<Post>
 
   const loadMore = async () => {
-    if (!postsConnection?.pageInfo.hasNextPage || !postsConnection?.pageInfo.endCursor) {
-      return;
+    if (
+      !postsConnection?.pageInfo.hasNextPage ||
+      !postsConnection?.pageInfo.endCursor
+    ) {
+      return
     }
 
     return await fetchMore({
@@ -129,17 +142,20 @@ export const usePostsByAuthorId = (
         sort
       },
       updateQuery: (prev: any, { fetchMoreResult }: any) => {
-        if (!fetchMoreResult) return prev;
+        if (!fetchMoreResult) return prev
         return {
           postsByUser: {
             __typename: prev.postsByUser.__typename,
-            edges: [...prev.postsByUser.edges, ...fetchMoreResult.postsByUser.edges],
+            edges: [
+              ...prev.postsByUser.edges,
+              ...fetchMoreResult.postsByUser.edges
+            ],
             pageInfo: fetchMoreResult.postsByUser.pageInfo
           }
-        };
+        }
       }
-    });
-  };
+    })
+  }
 
   return {
     edges: postsConnection?.edges || [],
@@ -148,5 +164,5 @@ export const usePostsByAuthorId = (
     error,
     loadMore,
     fetchMore
-  };
+  }
 }

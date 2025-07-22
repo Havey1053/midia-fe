@@ -17,7 +17,11 @@ const NewsFeedPage = () => {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
 
   if (user?.stats?.totalFollowings === 0) {
-    return <InitialSuggestUsers />
+    return (
+      <div className="max-w-xl mx-auto">
+        <InitialSuggestUsers />
+      </div>
+    )
   }
 
   return (

@@ -1,60 +1,60 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react'
 import {
   BookmarkIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   XMarkIcon,
   EllipsisHorizontalIcon
-} from '@heroicons/react/24/outline';
-import { Avatar, Modal, Textarea, Button } from '@heroui/react';
-import { motion, AnimatePresence } from 'framer-motion';
+} from '@heroicons/react/24/outline'
+import { Avatar, Modal, Textarea, Button } from '@heroui/react'
+import { motion, AnimatePresence } from 'framer-motion'
 import {
   HeartIcon as HeartSolid,
   BookmarkIcon as BookmarkSolid
-} from '@heroicons/react/24/solid';
-import { HeartIcon as HeartOutline } from '@heroicons/react/24/outline';
-import EmojiPicker from '../ui/EmojiPicker';
-import type { Post as PostType, Attachment } from '~/lib/graphql-types';
+} from '@heroicons/react/24/solid'
+import { HeartIcon as HeartOutline } from '@heroicons/react/24/outline'
+import EmojiPicker from '../ui/EmojiPicker'
+import type { Post as PostType, Attachment } from '~/lib/graphql-types'
 
 import {
   useCreateComment,
   useLikeComment,
   useUnlikeComment,
   useCommentsByPostId,
-} from '~/hooks/useComment';
+} from '~/hooks/useComment'
 
 interface CommentType {
-  id: string;
-  content: string;
-  createdAt: string;
-  totalLikes: number;
+  id: string
+  content: string
+  createdAt: string
+  totalLikes: number
   author: {
-    id: string;
-    username: string;
+    id: string
+    username: string
     profile?: {
-        avatarUrl?: string | null;
-    };
-  };
-  isLiked: boolean;
+        avatarUrl?: string | null
+    }
+  }
+  isLiked: boolean
 }
 
 
 function formatDate(dateString: string) {
-  const d = new Date(dateString);
-  const day = String(d.getDate()).padStart(2, '0');
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const year = d.getFullYear();
-  return `${day}-${month}-${year}`;
+  const d = new Date(dateString)
+  const day = String(d.getDate()).padStart(2, '0')
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  const year = d.getFullYear()
+  return `${day}-${month}-${year}`
 }
 
 interface PostDetailModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  post: PostType;
-  posts: PostType[];
-  selectedIndex: number;
-  setSelectedIndex: (idx: number) => void;
-  thumbnailRect?: DOMRect;
+  isOpen: boolean
+  onClose: () => void
+  post: PostType
+  posts: PostType[]
+  selectedIndex: number
+  setSelectedIndex: (idx: number) => void
+  thumbnailRect?: DOMRect
 }
 
 
@@ -67,46 +67,46 @@ const PostDetailModal = ({
   setSelectedIndex,
   thumbnailRect
 }: PostDetailModalProps) => {
-  const [show, setShow] = useState(isOpen);
-  const [commentContent, setCommentContent] = useState('');
-  const [liked, setLiked] = useState(false);
-  const [likeCount, setLikeCount] = useState(post?.totalLikes || 0);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const imageRef = useRef<HTMLImageElement>(null);
-  const emojiPickerRef = useRef<HTMLDivElement>(null);
+  const [show, setShow] = useState(isOpen)
+  const [commentContent, setCommentContent] = useState('')
+  const [liked, setLiked] = useState(false)
+  const [likeCount, setLikeCount] = useState(post?.totalLikes || 0)
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const imageRef = useRef<HTMLImageElement>(null)
+  const emojiPickerRef = useRef<HTMLDivElement>(null)
   const [replyingTo, setReplyingTo] = useState<{
-    id: string;
-    username: string;
-  } | null>(null);
+    id: string
+    username: string
+  } | null>(null)
 
-  const { createComment } = useCreateComment();
-  const { likeComment } = useLikeComment();
-  const { unlikeComment } = useUnlikeComment();
+  const { createComment } = useCreateComment()
+  const { likeComment } = useLikeComment()
+  const { unlikeComment } = useUnlikeComment()
 
   const {
     comments,
     isLoading: commentsLoading,
     error: commentsError,
     loadMoreComments
-  } = useCommentsByPostId(post?.id);
+  } = useCommentsByPostId(post?.id)
 
-  const [localComments, setLocalComments] = useState<CommentType[]>([]);
+  const [localComments, setLocalComments] = useState<CommentType[]>([])
 
   useEffect(() => {
     if (comments && comments.length > 0) {
       setLocalComments(comments.map((c:any) => ({
         ...c,
         isLiked: c.isLiked ?? false
-      })));
+      })))
     } else if (comments && comments.length === 0) {
-      setLocalComments([]);
+      setLocalComments([])
     }
-  }, [comments]);
+  }, [comments])
 
 
-  const [isBookmarked, setIsBookmarked] = useState(false);
-  const [currentMediaIndex, setCurrentMediaIndex] = useState(0);
-  const [showOptions, setShowOptions] = useState(false);
+  const [isBookmarked, setIsBookmarked] = useState(false)
+  const [currentMediaIndex, setCurrentMediaIndex] = useState(0)
+  const [showOptions, setShowOptions] = useState(false)
 
   const mediaList: string[] = Array.isArray(post?.attachments)
     ? post.attachments.flatMap((att: Attachment) => {
@@ -114,110 +114,110 @@ const PostDetailModal = ({
           att.optimizedLinks &&
           Object.values(att.optimizedLinks).length > 0
         ) {
-          return Object.values(att.optimizedLinks) as string[];
+          return Object.values(att.optimizedLinks) as string[]
         }
-        return att.originalLink ? [att.originalLink] : [];
+        return att.originalLink ? [att.originalLink] : []
       })
-    : [];
+    : []
 
-  const handlePrevMedia = () => setCurrentMediaIndex((i) => Math.max(i - 1, 0));
+  const handlePrevMedia = () => setCurrentMediaIndex((i) => Math.max(i - 1, 0))
   const handleNextMedia = () =>
-    setCurrentMediaIndex((i) => Math.min(i + 1, mediaList.length - 1));
-  const touchStartX = useRef<number | null>(null);
+    setCurrentMediaIndex((i) => Math.min(i + 1, mediaList.length - 1))
+  const touchStartX = useRef<number | null>(null)
   const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
-  };
+    touchStartX.current = e.touches[0].clientX
+  }
   const handleTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartX.current === null) return;
-    const deltaX = e.changedTouches[0].clientX - touchStartX.current;
-    if (deltaX > 50 && currentMediaIndex > 0) handlePrevMedia();
+    if (touchStartX.current === null) return
+    const deltaX = e.changedTouches[0].clientX - touchStartX.current
+    if (deltaX > 50 && currentMediaIndex > 0) handlePrevMedia()
     if (deltaX < -50 && currentMediaIndex < mediaList.length - 1)
-      handleNextMedia();
-    touchStartX.current = null;
-  };
+      handleNextMedia()
+    touchStartX.current = null
+  }
 
   useEffect(() => {
     if (isOpen) {
-      document.body.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden'
     } else {
-      document.body.style.overflow = '';
+      document.body.style.overflow = ''
     }
 
     return () => {
-      document.body.style.overflow = '';
-    };
-  }, [isOpen]);
+      document.body.style.overflow = ''
+    }
+  }, [isOpen])
 
   useEffect(() => {
     if (isOpen) {
-      setShow(true);
+      setShow(true)
       if (thumbnailRect && imageRef.current) {
-        const image = imageRef.current;
-        const modalRect = image.parentElement?.getBoundingClientRect();
+        const image = imageRef.current
+        const modalRect = image.parentElement?.getBoundingClientRect()
         if (modalRect) {
-          const scale = thumbnailRect.width / modalRect.width;
-          const translateX = thumbnailRect.left - modalRect.left;
-          const translateY = thumbnailRect.top - modalRect.top;
+          const scale = thumbnailRect.width / modalRect.width
+          const translateX = thumbnailRect.left - modalRect.left
+          const translateY = thumbnailRect.top - modalRect.top
 
-          image.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
-          image.style.transition = 'none';
+          image.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`
+          image.style.transition = 'none'
 
-          void image.offsetHeight;
+          void image.offsetHeight
 
-          image.style.transition = 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
-          image.style.transform = 'translate(0, 0) scale(1)';
+          image.style.transition = 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
+          image.style.transform = 'translate(0, 0) scale(1)'
         }
       }
       setTimeout(() => {
-        textareaRef.current?.focus();
-      }, 10);
+        textareaRef.current?.focus()
+      }, 10)
     } else {
-      setShow(false);
+      setShow(false)
     }
-  }, [isOpen, thumbnailRect]);
+  }, [isOpen, thumbnailRect])
 
   const handleEmojiSelect = (emoji: string) => {
-    const textarea = textareaRef.current;
+    const textarea = textareaRef.current
     if (textarea) {
-      const { selectionStart: start, selectionEnd: end } = textarea;
-      const updated = commentContent.slice(0, start) + emoji + commentContent.slice(end);
-      setCommentContent(updated);
+      const { selectionStart: start, selectionEnd: end } = textarea
+      const updated = commentContent.slice(0, start) + emoji + commentContent.slice(end)
+      setCommentContent(updated)
       setTimeout(() => {
-        textarea.focus();
-        textarea.selectionStart = textarea.selectionEnd = start + emoji.length;
-      }, 0);
+        textarea.focus()
+        textarea.selectionStart = textarea.selectionEnd = start + emoji.length
+      }, 0)
     } else {
-      setCommentContent(commentContent + emoji);
+      setCommentContent(commentContent + emoji)
     }
-  };
+  }
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (!isOpen) return;
+      if (!isOpen) return
 
       switch (e.key) {
         case 'ArrowLeft':
           if (selectedIndex > 0) {
-            e.preventDefault();
-            setSelectedIndex(selectedIndex - 1);
+            e.preventDefault()
+            setSelectedIndex(selectedIndex - 1)
           }
-          break;
+          break
         case 'ArrowRight':
           if (selectedIndex < posts.length - 1) {
-            e.preventDefault();
-            setSelectedIndex(selectedIndex + 1);
+            e.preventDefault()
+            setSelectedIndex(selectedIndex + 1)
           }
-          break;
+          break
         case 'Escape':
-          e.preventDefault();
-          onClose();
-          break;
+          e.preventDefault()
+          onClose()
+          break
       }
-    };
+    }
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, selectedIndex, posts.length, setSelectedIndex, onClose]);
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, selectedIndex, posts.length, setSelectedIndex, onClose])
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -225,48 +225,48 @@ const PostDetailModal = ({
         emojiPickerRef.current &&
         !emojiPickerRef.current.contains(event.target as Node)
       ) {
-        // setShowEmojiPicker(false);
+        // setShowEmojiPicker(false)
       }
-    };
+    }
 
-    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside)
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, []);
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [])
 
   useEffect(() => {
-    if (!showOptions) return;
+    if (!showOptions) return
     const handleClick = (e: MouseEvent) => {
-      const popup = document.getElementById('post-option-popup');
-      const btn = document.getElementById('post-option-btn');
-      if (popup && popup.contains(e.target as Node)) return;
-      if (btn && btn.contains(e.target as Node)) return;
-      setShowOptions(false);
-    };
-    document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
-  }, [showOptions]);
+      const popup = document.getElementById('post-option-popup')
+      const btn = document.getElementById('post-option-btn')
+      if (popup && popup.contains(e.target as Node)) return
+      if (btn && btn.contains(e.target as Node)) return
+      setShowOptions(false)
+    }
+    document.addEventListener('mousedown', handleClick)
+    return () => document.removeEventListener('mousedown', handleClick)
+  }, [showOptions])
 
-  if (!show) return null;
+  if (!show) return null
 
   const handlePostLike = () => {
     if (!liked) {
-      setLiked(true);
-      setLikeCount(likeCount + 1);
+      setLiked(true)
+      setLikeCount(likeCount + 1)
     } else {
-      setLiked(false);
-      setLikeCount(likeCount - 1);
+      setLiked(false)
+      setLikeCount(likeCount - 1)
     }
-  };
+  }
 
   const handleLikeComment = async (commentId: string | undefined) => {
-    if (!commentId) return;
+    if (!commentId) return
 
-    const commentToUpdate = localComments.find(c => c.id === commentId);
-    if (!commentToUpdate) return;
+    const commentToUpdate = localComments.find(c => c.id === commentId)
+    if (!commentToUpdate) return
 
-    const isCurrentlyLiked = commentToUpdate.isLiked;
+    const isCurrentlyLiked = commentToUpdate.isLiked
 
     setLocalComments((prev) =>
       prev.map((c) =>
@@ -302,11 +302,11 @@ const PostDetailModal = ({
     }
   };
 
-  // const handleReplyClick = (comment: { id?: string; username: string }) => {
-  //   if (!comment.id) return;
-  //   setReplyingTo({ id: comment.id, username: comment.username });
-  //   textareaRef.current?.focus();
-  // };
+  // const handleReplyClick = (comment: { id?: string username: string }) => {
+  //   if (!comment.id) return
+  //   setReplyingTo({ id: comment.id, username: comment.username })
+  //   textareaRef.current?.focus()
+  // }
 
   const handleCommentSubmit = async () => {
     if (!commentContent.trim() || !post.id) return;
@@ -343,9 +343,9 @@ const PostDetailModal = ({
         setReplyingTo(null);
       }
     } catch (error) {
-      console.error('Error creating comment:', error);
+      console.error('Error creating comment:', error)
     }
-  };
+  }
 
   const renderComments = (commentList: CommentType[]) => (
     <div className="flex flex-col gap-4">
@@ -405,14 +405,14 @@ const PostDetailModal = ({
         </div>
       ))}
     </div>
-  );
+  )
 
   const handleOption = (action: 'update' | 'delete') => {
-    setShowOptions(false);
+    setShowOptions(false)
     if (action === 'update') {
     } else if (action === 'delete') {
     }
-  };
+  }
 
   return (
     <Modal
@@ -439,7 +439,7 @@ const PostDetailModal = ({
           <button
             className="bg-white dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-black dark:text-white rounded-full p-1.5 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed shadow cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
             onClick={() => {
-              setSelectedIndex(selectedIndex - 1);
+              setSelectedIndex(selectedIndex - 1)
             }}
             disabled={selectedIndex === 0}
             aria-label="Bài trước"
@@ -454,7 +454,7 @@ const PostDetailModal = ({
           <button
             className="bg-white dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-black dark:text-white rounded-full p-1.5 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed shadow cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
             onClick={() => {
-              setSelectedIndex(selectedIndex + 1);
+              setSelectedIndex(selectedIndex + 1)
             }}
             disabled={selectedIndex === posts.length - 1}
             aria-label="Bài kế tiếp"
@@ -584,8 +584,8 @@ const PostDetailModal = ({
                         <Button
                           className="w-full text-left px-4 py-2 rounded hover:bg-gray-100 dark:hover:bg-white-100 text-blue-400 font-semibold"
                           onPress={() => {
-                            setShowOptions(false);
-                            handleOption('update');
+                            setShowOptions(false)
+                            handleOption('update')
                           }}
                           variant="light"
                         >
@@ -594,8 +594,8 @@ const PostDetailModal = ({
                         <Button
                           className="w-full text-left px-4 py-2 rounded hover:bg-gray-100 dark:hover:bg-white-800 text-red-400 font-semibold"
                           onPress={() => {
-                            setShowOptions(false);
-                            handleOption('delete');
+                            setShowOptions(false)
+                            handleOption('delete')
                           }}
                           variant="light"
                         >
@@ -690,7 +690,7 @@ const PostDetailModal = ({
         </div>
       </div>
     </Modal>
-  );
-};
+  )
+}
 
-export default PostDetailModal;
+export default PostDetailModal

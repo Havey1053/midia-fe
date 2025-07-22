@@ -41,7 +41,7 @@ const LeftSidebar = () => {
       icon: <FireIcon className="size-6 min-w-[1.5rem]" />,
       activeIcon: <FireIconSolid className="size-6 min-w-[1.5rem]" />,
       label: 'Explore',
-      path: '/explore'
+      path: '/explore/posts'
     },
     {
       icon: <ChatBubbleLeftIcon className="size-6 min-w-[1.5rem]" />,

@@ -1,6 +1,6 @@
 import { TagIcon } from '@heroicons/react/24/outline'
 
-export default function TaggedPosts() {
+export default function UserTaggedPosts() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
       <div className="flex flex-col items-center justify-center py-12 text-gray-500">

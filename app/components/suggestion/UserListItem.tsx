@@ -2,12 +2,13 @@ import { Button } from '@heroui/react'
 import Avatar from '../ui/Avatar'
 import useFollow from '~/hooks/useFollow'
 import { useState } from 'react'
+import { cn } from '~/lib/utils'
 
 interface UserListItemProps {
   id: string
   avatar?: string
   username: string
-  subtitle: string
+  subtitle?: string
   isFollowing?: boolean
   onActionClick?: () => void
   className?: string
@@ -20,17 +21,21 @@ const UserListItem = ({
   subtitle,
   isFollowing = false,
   onActionClick,
-  className = ''
+  className
 }: UserListItemProps) => {
   const [follow, setFollow] = useState(isFollowing)
   const { toggleFollow, isLoading } = useFollow()
 
   return (
     <div
-      className={`flex items-center justify-between w-full h-[38px] ${className}`}
+      className={cn(
+        `flex items-center justify-between w-full h-full p-2`,
+        className
+      )}
     >
       {/* User Info Section */}
       <Avatar
+        id={id}
         avatar={avatar}
         username={username}
         subtitle={subtitle}

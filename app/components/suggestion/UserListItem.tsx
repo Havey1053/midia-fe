@@ -1,8 +1,11 @@
 import { Button } from '@heroui/react'
 import Avatar from '../ui/Avatar'
+import useFollow from '~/hooks/useFollow'
+import { useState } from 'react'
 
 interface UserListItemProps {
-  avatar: string
+  id: string
+  avatar?: string
   username: string
   subtitle: string
   isFollowing?: boolean
@@ -11,6 +14,7 @@ interface UserListItemProps {
 }
 
 const UserListItem = ({
+  id,
   avatar,
   username,
   subtitle,
@@ -18,22 +22,41 @@ const UserListItem = ({
   onActionClick,
   className = ''
 }: UserListItemProps) => {
+  const [follow, setFollow] = useState(isFollowing)
+  const { toggleFollow, isLoading } = useFollow()
+
   return (
     <div
       className={`flex items-center justify-between w-full h-[38px] ${className}`}
     >
       {/* User Info Section */}
-      <Avatar avatar={avatar} username={username} subtitle={subtitle} hideFollow/>
+      <Avatar
+        avatar={avatar}
+        username={username}
+        subtitle={subtitle}
+        hideFollow
+      />
 
       <Button
-        onPress={onActionClick}
+        onPress={() => {
+          toggleFollow({
+            variables: { targetUserId: id },
+            onCompleted: () => {
+              setFollow(!follow)
+            },
+            onError: (err) => {
+              console.error('Error toggling follow:', err)
+            }
+          })
+        }}
         variant="bordered"
         size="sm"
         className={`px-5 py-2 rounded-lg border text-[12px] font-semibold h-8 ${
-          isFollowing ? 'text-[#616161]' : ''
+          follow ? 'text-[#616161]' : ''
         }`}
+        disabled={isLoading}
       >
-        {isFollowing ? 'Following' : 'Follow'}
+        {follow ? 'Following' : 'Follow'}
       </Button>
     </div>
   )

@@ -1,11 +1,15 @@
 import SuggestedUsersList from '~/components/suggestion/SuggestedUsersList'
 import { useAuth } from '~/contexts/AuthContext'
 import { Avatar } from '@heroui/react'
+import { useNavigate } from 'react-router'
 
 const RightSidebar = () => {
+  const navigate = useNavigate()
   const { user } = useAuth()
 
-  const handleSwitch = () => {}
+  const handleSwitch = () => {
+    navigate('/signin')
+  }
 
   return (
     <aside className="sticky right-0 top-[60px] h-[calc(100vh-60px)] w-80 md:translate-x-0 translate-x-full hidden lg:flex flex-col">

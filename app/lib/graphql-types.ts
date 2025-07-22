@@ -1,3 +1,17 @@
+export interface Connection<T> {
+  edges: {
+    cursor: String
+    node: T
+  }[]
+
+  pageInfo: {
+    hasPreviousPage: boolean
+    hasNextPage: boolean
+    startCursor?: string
+    endCursor?: string
+  }
+}
+
 export interface RegisterUserInput {
   input: {
     email: string

@@ -48,64 +48,42 @@ const tabs: {
 const ProfilePage = () => {
   const { user } = useAuth()
   const userId = user?.id || ''
-  const [posts, setPosts] = useState<Post[]>([])
-  const [cursor, setCursor] = useState<string | undefined>(undefined)
-  const [hasNextPage, setHasNextPage] = useState(true)
+  const { edges, pageInfo, isLoading, loadMore } = usePostsByAuthorId(userId, 12)
   const [loading, setLoading] = useState(false)
-  const isFirstLoad = useRef(true)
+  
+  // Transform edges to posts directly, no need for local state
+  const posts = edges.map((edge: { node: any }) => edge.node)
 
-  // Lấy posts với phân trang
-  const { posts: fetchedPosts, isLoading, error, refetch } = usePostsByAuthorId(userId, 12, cursor)
-
-  // Fetch lần đầu hoặc khi userId đổi
+  // Infinite scroll with debounce
   useEffect(() => {
-    if (!userId) return
-    setPosts([])
-    setCursor(undefined)
-    setHasNextPage(true)
-    isFirstLoad.current = true
-  }, [userId])
-  useEffect(() => {
-    if (!userId) return
-    if (isFirstLoad.current && fetchedPosts.length > 0) {
-      setPosts(fetchedPosts)
-      isFirstLoad.current = false
-    } else if (!isFirstLoad.current && fetchedPosts.length > 0) {
-      setPosts(prev => [
-        ...prev,
-        ...fetchedPosts.filter((p: Post) => !prev.some((pp: Post) => pp.id === p.id))
-      ])
-    }
-  }, [fetchedPosts, userId])
-  useEffect(() => {
-    if (fetchedPosts.length < 12) setHasNextPage(false)
-    else setHasNextPage(true)
-  }, [fetchedPosts])
-
-  // Infinite scroll
-  useEffect(() => {
+    let timeoutId: NodeJS.Timeout;
+    
     const handleScroll = () => {
-      if (
-        window.innerHeight + window.scrollY >= document.body.offsetHeight - 300 &&
-        !loading &&
-        hasNextPage
-      ) {
-        setLoading(true)
-        // Lấy cursor cuối cùng
-        const last = fetchedPosts[fetchedPosts.length - 1]
-        refetch({ userId, first: 12, after: cursor }).then((res: any) => {
-          const edges = res.data?.postsByUser?.edges || []
-          const newPosts = edges.map((edge: any) => edge.node)
-          setPosts(prev => [...prev, ...newPosts.filter((p: Post) => !prev.some(pp => pp.id === p.id))])
-          setCursor(res.data?.postsByUser?.pageInfo?.endCursor)
-          setHasNextPage(res.data?.postsByUser?.pageInfo?.hasNextPage)
-          setLoading(false)
-        })
-      }
-    }
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [loading, hasNextPage, cursor, userId, fetchedPosts, refetch])
+      if (timeoutId) clearTimeout(timeoutId);
+      
+      timeoutId = setTimeout(async () => {
+        const scrolledToBottom = 
+          window.innerHeight + window.scrollY >= document.body.offsetHeight - 300;
+
+        if (scrolledToBottom && !loading && pageInfo?.hasNextPage && loadMore) {
+          setLoading(true);
+          try {
+            await loadMore();
+          } catch (error) {
+            console.error('Error loading more posts:', error);
+          } finally {
+            setLoading(false);
+          }
+        }
+      }, 100);
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (timeoutId) clearTimeout(timeoutId);
+    };
+  }, [loading, pageInfo?.hasNextPage, loadMore]);
 
   const location = useLocation()
 

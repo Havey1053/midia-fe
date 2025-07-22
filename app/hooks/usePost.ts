@@ -75,7 +75,7 @@ export const usePostsByAuthorId = (
 ) => {
   // Nếu authorId rỗng thì không gọi query, trả về mảng rỗng
   const skip = !authorId;
-  const { data, loading, error, refetch } = useQuery(
+  const { data, loading, error, fetchMore } = useQuery(
     GET_POSTS_BY_AUTHOR,
     {
       variables: { userId: authorId, first, after, sort },
@@ -85,12 +85,39 @@ export const usePostsByAuthorId = (
     }
   );
 
-  const posts = data?.postsByUser?.edges?.map((edge: any) => edge.node) ?? [];
+  const postsConnection = data?.postsByUser;
+
+  const loadMore = async () => {
+    if (!postsConnection?.pageInfo.hasNextPage || !postsConnection?.pageInfo.endCursor) {
+      return;
+    }
+
+    return await fetchMore({
+      variables: {
+        userId: authorId,
+        first,
+        after: postsConnection.pageInfo.endCursor,
+        sort
+      },
+      updateQuery: (prev: any, { fetchMoreResult }: any) => {
+        if (!fetchMoreResult) return prev;
+        return {
+          postsByUser: {
+            __typename: prev.postsByUser.__typename,
+            edges: [...prev.postsByUser.edges, ...fetchMoreResult.postsByUser.edges],
+            pageInfo: fetchMoreResult.postsByUser.pageInfo
+          }
+        };
+      }
+    });
+  };
 
   return {
-    posts,
+    edges: postsConnection?.edges || [],
+    pageInfo: postsConnection?.pageInfo,
     isLoading: skip ? false : loading,
     error,
-    refetch
+    loadMore,
+    fetchMore
   };
 }

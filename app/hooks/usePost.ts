@@ -17,20 +17,31 @@ export const CREATE_POST = gql`
 `
 
 export const GET_POSTS_BY_AUTHOR = gql`
-  query GetPostsByAuthor($userId: String!, $first: Int, $after: String, $sort: Sort) {
+  query GetPostsByAuthor($userId: ID!, $first: Int, $after: String, $sort: Sort) {
     postsByUser(userId: $userId, first: $first, after: $after, sort: $sort) {
-      id
-      caption
-      visibility
-      createdAt
-      updatedAt
-      author {
-        id
-        username
+      edges {
+        node {
+          id
+          caption
+          visibility
+          createdAt
+          updatedAt
+          author {
+            id
+            username
+          }
+          attachments {
+            id
+            originalLink
+          }
+        }
+        cursor
       }
-      attachments {
-        id
-        originalLink
+      pageInfo {
+        hasNextPage
+        hasPreviousPage
+        startCursor
+        endCursor
       }
     }
   }
@@ -62,19 +73,51 @@ export const usePostsByAuthorId = (
   after?: string,
   sort: Sort = Sort.DESC
 ) => {
-  const { data, loading, error, refetch } = useQuery<{ posts: Post[] }>(
+  // Nếu authorId rỗng thì không gọi query, trả về mảng rỗng
+  const skip = !authorId;
+  const { data, loading, error, fetchMore } = useQuery(
     GET_POSTS_BY_AUTHOR,
     {
-      variables: { authorId, first, after, sort },
+      variables: { userId: authorId, first, after, sort },
       context: { requiresAuth: true },
-      errorPolicy: 'all'
+      errorPolicy: 'all',
+      skip,
     }
-  )
+  );
+
+  const postsConnection = data?.postsByUser;
+
+  const loadMore = async () => {
+    if (!postsConnection?.pageInfo.hasNextPage || !postsConnection?.pageInfo.endCursor) {
+      return;
+    }
+
+    return await fetchMore({
+      variables: {
+        userId: authorId,
+        first,
+        after: postsConnection.pageInfo.endCursor,
+        sort
+      },
+      updateQuery: (prev: any, { fetchMoreResult }: any) => {
+        if (!fetchMoreResult) return prev;
+        return {
+          postsByUser: {
+            __typename: prev.postsByUser.__typename,
+            edges: [...prev.postsByUser.edges, ...fetchMoreResult.postsByUser.edges],
+            pageInfo: fetchMoreResult.postsByUser.pageInfo
+          }
+        };
+      }
+    });
+  };
 
   return {
-    posts: data?.posts ?? [],
-    isLoading: loading,
+    edges: postsConnection?.edges || [],
+    pageInfo: postsConnection?.pageInfo,
+    isLoading: skip ? false : loading,
     error,
-    refetch
-  }
+    loadMore,
+    fetchMore
+  };
 }

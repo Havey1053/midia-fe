@@ -3,28 +3,36 @@ import {
   BookmarkIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  XMarkIcon
+  XMarkIcon,
+  EllipsisHorizontalIcon
 } from '@heroicons/react/24/outline'
-import { Avatar, Modal } from '@heroui/react'
-import { motion } from 'framer-motion'
+import { Avatar, Modal, Textarea, Button } from '@heroui/react'
+import { motion, AnimatePresence } from 'framer-motion'
 import {
   HeartIcon as HeartSolid,
   BookmarkIcon as BookmarkSolid
 } from '@heroicons/react/24/solid'
 import { HeartIcon as HeartOutline } from '@heroicons/react/24/outline'
-import { Textarea } from '@heroui/react'
 import EmojiPicker from '../ui/EmojiPicker'
-import type { Comment } from '~/lib/types'
-import type { Post } from '~/lib/graphql-types'
+import type { Comment as CommentType } from '~/lib/types'
+import type { Post as PostType, Attachment } from '~/lib/graphql-types'
 
 interface PostDetailModalProps {
   isOpen: boolean
   onClose: () => void
-  post: Post
-  posts: Post[]
+  post: PostType
+  posts: PostType[]
   selectedIndex: number
   setSelectedIndex: (idx: number) => void
   thumbnailRect?: DOMRect
+}
+
+function formatDate(dateString: string) {
+  const d = new Date(dateString)
+  const day = String(d.getDate()).padStart(2, '0')
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  const year = d.getFullYear()
+  return `${day}-${month}-${year}`
 }
 
 const PostDetailModal = ({
@@ -47,13 +55,32 @@ const PostDetailModal = ({
     id: string
     username: string
   } | null>(null)
-  const [comments, setComments] = useState(
-    post.comments.map((c) => ({ ...c, isLiked: c.isLiked || false }))
+  // Ensure comments is always an array of CommentType
+  const [comments, setComments] = useState<CommentType[]>(
+    Array.isArray(post.comments)
+      ? post.comments.map((c: any) => ({
+          ...c,
+          isLiked: c.isLiked ?? false,
+          likes: c.likes ?? 0,
+          username: c.username ?? c.author?.username ?? 'Unknown',
+          content: c.content ?? '',
+        }))
+      : []
   )
   const [isBookmarked, setIsBookmarked] = useState(false)
   const [currentMediaIndex, setCurrentMediaIndex] = useState(0)
+  const [showOptions, setShowOptions] = useState(false)
 
-  const mediaList = Array.isArray(post.image) ? post.image : [post.image]
+  // Use attachments for media
+  const mediaList: string[] = Array.isArray(post.attachments)
+    ? post.attachments.flatMap((att: Attachment) => {
+        // Use optimizedLinks if available, else originalLink
+        if (att.optimizedLinks && Object.values(att.optimizedLinks).length > 0) {
+          return Object.values(att.optimizedLinks)
+        }
+        return att.originalLink ? [att.originalLink] : []
+      })
+    : []
 
   const handlePrevMedia = () => setCurrentMediaIndex((i) => Math.max(i - 1, 0))
   const handleNextMedia = () =>
@@ -170,6 +197,21 @@ const PostDetailModal = ({
     }
   }, [])
 
+  // Đóng popup option khi click ra ngoài
+  useEffect(() => {
+    if (!showOptions) return;
+    const handleClick = (e: MouseEvent) => {
+      // Nếu click vào popup hoặc nút ba chấm thì không đóng
+      const popup = document.getElementById('post-option-popup');
+      const btn = document.getElementById('post-option-btn');
+      if (popup && popup.contains(e.target as Node)) return;
+      if (btn && btn.contains(e.target as Node)) return;
+      setShowOptions(false);
+    };
+    document.addEventListener('mousedown', handleClick);
+    return () => document.removeEventListener('mousedown', handleClick);
+  }, [showOptions]);
+
   if (!show) return null
 
   const handleLike = () => {
@@ -190,7 +232,7 @@ const PostDetailModal = ({
           ? {
               ...c,
               isLiked: !c.isLiked,
-              likes: (c.likes || 0) + (c.isLiked ? -1 : 1)
+              likes: (c.likes ?? 0) + (c.isLiked ? -1 : 1)
             }
           : c
       )
@@ -205,9 +247,9 @@ const PostDetailModal = ({
 
   const handleCommentSubmit = () => {
     if (!comment.trim()) return
-    const newComment: Comment = {
+    const newComment: CommentType = {
       id: Date.now().toString(),
-      username: 'You', // Giả sử tên người dùng hiện tại là 'You'
+      username: 'You',
       content: replyingTo ? `@${replyingTo.username} ${comment}` : comment,
       timestamp: new Date().toISOString(),
       likes: 0,
@@ -218,7 +260,7 @@ const PostDetailModal = ({
     setReplyingTo(null)
   }
 
-  const renderComments = (commentList: Comment[]) => (
+  const renderComments = (commentList: CommentType[]) => (
     <div className="flex flex-col gap-4">
       {commentList.map((c) => (
         <div key={c.id || Math.random()} className="flex items-start gap-3">
@@ -242,7 +284,7 @@ const PostDetailModal = ({
                 ) : (
                   <HeartOutline className="w-4 h-4" />
                 )}
-                {c.likes || 0}
+                {c.likes ?? 0}
               </button>
               <button
                 onClick={() => handleReplyClick(c)}
@@ -256,6 +298,17 @@ const PostDetailModal = ({
       ))}
     </div>
   )
+
+  // Handler for option actions
+  const handleOption = (action: 'update' | 'delete') => {
+    setShowOptions(false)
+    // TODO: implement update/delete logic here
+    if (action === 'update') {
+      // handle update
+    } else if (action === 'delete') {
+      // handle delete
+    }
+  }
 
   return (
     <Modal
@@ -341,7 +394,7 @@ const PostDetailModal = ({
                     transition: 'transform 0.4s cubic-bezier(0.4,0,0.2,1)'
                   }}
                 >
-                  {mediaList.map((url, idx) => (
+                  {mediaList.map((url: string, idx: number) => (
                     <div
                       key={idx}
                       className="w-full h-full flex-shrink-0 flex items-center justify-center"
@@ -382,7 +435,7 @@ const PostDetailModal = ({
                 </button>
                 {/* Dot indicators */}
                 <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-20">
-                  {mediaList.map((_, index) => (
+                  {mediaList.map((_, index: number) => (
                     <button
                       key={index}
                       onClick={() => setCurrentMediaIndex(index)}
@@ -401,14 +454,52 @@ const PostDetailModal = ({
               {/* Content Section */}
               <div className="w-full md:w-1/2 flex flex-col border-l border-gray-200 dark:border-gray-800">
                 {/* Header */}
-                <div className="flex items-center gap-3 p-4 border-b border-gray-200 dark:border-gray-800">
-                  <Avatar
-                    src={post?.author?.profile?.avatarUrl}
-                    className="h-8 w-8 rounded-full object-cover"
-                  />
-                  <span className="font-semibold font-['Helvetica'] text-gray-900 dark:text-white">
-                    {post?.author?.username}
-                  </span>
+                <div className="flex items-center gap-3 p-4 border-b border-gray-200 dark:border-gray-800 justify-between relative">
+                  <div className="flex items-center gap-3">
+                    <Avatar
+                      src={post?.author?.profile?.avatarUrl}
+                      className="h-8 w-8 rounded-full object-cover"
+                    />
+                    <span className="font-semibold font-['Helvetica'] text-gray-900 dark:text-white">
+                      {post?.author?.username}
+                    </span>
+                  </div>
+                  <button
+                    id="post-option-btn"
+                    className="bg-white text-black dark:bg-black dark:text-white p-1.5 rounded-full cursor-pointer"
+                    onClick={() => setShowOptions((v) => !v)}
+                    aria-label="Tùy chọn bài viết"
+                  >
+                    <EllipsisHorizontalIcon className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                  <AnimatePresence>
+                    {showOptions && (
+                      <motion.div
+                        id="post-option-popup"
+                        className="absolute right-0 top-12 z-[300] bg-white text-white dark:bg-black p-4 min-w-[220px] flex flex-col gap-2"
+                        initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.95, y: 10 }}
+                        transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
+                        onClick={e => e.stopPropagation()}
+                      >
+                        <Button
+                          className="w-full text-left px-4 py-2 rounded hover:bg-gray-100 dark:hover:bg-white-100 text-blue-400 font-semibold"
+                          onPress={() => { setShowOptions(false); handleOption('update'); }}
+                          variant="light"
+                        >
+                          Update
+                        </Button>
+                        <Button
+                          className="w-full text-left px-4 py-2 rounded hover:bg-gray-100 dark:hover:bg-white-800 text-red-400 font-semibold"
+                          onPress={() => { setShowOptions(false); handleOption('delete'); }}
+                          variant="light"
+                        >
+                          Delete
+                        </Button>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
 
                 {/* Comments Section */}
@@ -437,7 +528,7 @@ const PostDetailModal = ({
                       </span>
                       <span>{likeCount} likes</span>
                     </div>
-                    <span>{post.createdAt}</span>
+                    <span>{formatDate(post.createdAt)}</span>
                   </div>
 
                   {/* Comment Input */}

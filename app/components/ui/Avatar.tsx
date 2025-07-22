@@ -2,7 +2,7 @@ import { CheckBadgeIcon } from '@heroicons/react/24/solid'
 import { Avatar as HAvatar } from '@heroui/react'
 
 interface AvatarProps {
-  avatar: string
+  avatar?: string
   username: string
   subtitle?: string
   isVerified?: boolean

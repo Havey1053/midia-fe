@@ -8,6 +8,7 @@ import {
 } from '@heroicons/react/24/outline'
 import { Avatar, Modal, Textarea, Button } from '@heroui/react'
 import { motion, AnimatePresence } from 'framer-motion'
+import DeletePostModal from './DeletePostModal'
 import {
   HeartIcon as HeartSolid,
   BookmarkIcon as BookmarkSolid
@@ -70,6 +71,7 @@ const PostDetailModal = ({
   const [isBookmarked, setIsBookmarked] = useState(false)
   const [currentMediaIndex, setCurrentMediaIndex] = useState(0)
   const [showOptions, setShowOptions] = useState(false)
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
 
   // Use attachments for media
   const mediaList: string[] = Array.isArray(post.attachments)
@@ -302,32 +304,36 @@ const PostDetailModal = ({
   // Handler for option actions
   const handleOption = (action: 'update' | 'delete') => {
     setShowOptions(false)
-    // TODO: implement update/delete logic here
     if (action === 'update') {
       // handle update
     } else if (action === 'delete') {
-      // handle delete
+      setShowDeleteModal(true)
     }
   }
 
+  const handlePostDeleted = () => {
+    onClose() // Close the detail modal after successful deletion
+  }
+
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      className="fixed inset-0 z-[100] flex items-center justify-center p-0"
-      backdrop="transparent"
-    >
-      {/* Overlay */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.2 }}
-        className="fixed inset-0 bg-black/60 z-[90]"
-        onClick={onClose}
-        role="presentation"
-        aria-hidden="true"
-      />
+    <>
+      <Modal
+        isOpen={isOpen}
+        onClose={onClose}
+        className="fixed inset-0 z-[100] flex items-center justify-center p-0"
+        backdrop="transparent"
+      >
+        {/* Overlay */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          className="fixed inset-0 bg-black/60 z-[90]"
+          onClick={onClose}
+          role="presentation"
+          aria-hidden="true"
+        />
 
       <div className="min-h-screen w-full text-center">
         {/* Navigation Buttons */}
@@ -494,6 +500,7 @@ const PostDetailModal = ({
                           className="w-full text-left px-4 py-2 rounded hover:bg-gray-100 dark:hover:bg-white-800 text-red-400 font-semibold"
                           onPress={() => { setShowOptions(false); handleOption('delete'); }}
                           variant="light"
+                          onClick={handleDelete}
                         >
                           Delete
                         </Button>
@@ -563,7 +570,7 @@ const PostDetailModal = ({
                         onClick={handleCommentSubmit}
                         className="text-blue-500 text-sm font-semibold cursor-pointer hover:text-blue-600 dark:hover:text-blue-400 disabled:opacity-50"
                       >
-                        Post
+                        Share
                       </button>
                     )}
                     <span
@@ -584,6 +591,14 @@ const PostDetailModal = ({
         </div>
       </div>
     </Modal>
+    
+    <DeletePostModal
+      isOpen={showDeleteModal}
+      onClose={() => setShowDeleteModal(false)}
+      post={post}
+      onPostDeleted={handlePostDeleted}
+    />
+    </>
   )
 }
 

@@ -16,6 +16,15 @@ export const CREATE_POST = gql`
   }
 `
 
+export const DELETE_POST = gql`
+  mutation DeletePost($id: ID!) {
+    deletePost(id: $id) {
+      success
+      message
+    }
+  }
+`
+
 export const GET_POSTS_BY_AUTHOR = gql`
   query GetPostsByAuthor($userId: ID!, $first: Int, $after: String, $sort: Sort) {
     postsByUser(userId: $userId, first: $first, after: $after, sort: $sort) {
@@ -66,6 +75,26 @@ export const useCreatePost = () => {
 
   return { createPost, isLoading: loading, error }
 }
+
+export const useDeletePost = () => {
+  const [deletePostMutation, { loading, error }] = useMutation(DELETE_POST, {
+    context: { requiresAuth: true }
+  });
+
+  const deletePost = async (id: string) => {
+    try {
+      const response = await deletePostMutation({
+        variables: { id }
+      });
+      return response.data?.deletePost;
+    } catch (err) {
+      console.error('Error deleting post:', err);
+      throw err;
+    }
+  };
+
+  return { deletePost, isLoading: loading, error };
+};
 
 export const usePostsByAuthorId = (
   authorId: string,

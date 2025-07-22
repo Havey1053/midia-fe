@@ -1,7 +1,5 @@
 import { gql } from '@apollo/client/index.js'
-import type {
-  Notification
-} from './graphql-types'
+import type { Notification } from './graphql-types'
 
 // GraphQL Queries
 export const GET_NOTIFICATIONS = gql`
@@ -88,8 +86,8 @@ export const GET_UNREAD_NOTIFICATION_COUNT = gql`
 
 // GraphQL Mutations
 export const MARK_NOTIFICATION_AS_READ = gql`
-  mutation MarkNotificationAsRead($id: String!) {
-    markNotificationAsRead(id: $id)
+  mutation MarkNotificationAsRead($notificationId: ID!) {
+    markNotificationAsRead(notificationId: $notificationId)
   }
 `
 
@@ -106,20 +104,44 @@ export const CREATE_FOLLOW_NOTIFICATION = gql`
 `
 
 export const CREATE_LIKE_NOTIFICATION = gql`
-  mutation CreateLikeNotification($actorId: String!, $recipientId: String!, $postId: String!) {
-    createLikeNotification(actorId: $actorId, recipientId: $recipientId, postId: $postId)
+  mutation CreateLikeNotification(
+    $actorId: String!
+    $recipientId: String!
+    $postId: String!
+  ) {
+    createLikeNotification(
+      actorId: $actorId
+      recipientId: $recipientId
+      postId: $postId
+    )
   }
 `
 
 export const CREATE_COMMENT_NOTIFICATION = gql`
-  mutation CreateCommentNotification($actorId: String!, $recipientId: String!, $postId: String!) {
-    createCommentNotification(actorId: $actorId, recipientId: $recipientId, postId: $postId)
+  mutation CreateCommentNotification(
+    $actorId: String!
+    $recipientId: String!
+    $postId: String!
+  ) {
+    createCommentNotification(
+      actorId: $actorId
+      recipientId: $recipientId
+      postId: $postId
+    )
   }
 `
 
 export const CREATE_MENTION_NOTIFICATION = gql`
-  mutation CreateMentionNotification($actorId: String!, $recipientId: String!, $postId: String!) {
-    createMentionNotification(actorId: $actorId, recipientId: $recipientId, postId: $postId)
+  mutation CreateMentionNotification(
+    $actorId: String!
+    $recipientId: String!
+    $postId: String!
+  ) {
+    createMentionNotification(
+      actorId: $actorId
+      recipientId: $recipientId
+      postId: $postId
+    )
   }
 `
 
@@ -204,4 +226,4 @@ export const getNotificationIcon = (type: string): string => {
     default:
       return '🔔'
   }
-} 
+}

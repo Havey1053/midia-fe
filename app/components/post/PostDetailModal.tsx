@@ -47,7 +47,7 @@ const PostDetailModal = ({
   const [show, setShow] = useState(isOpen)
   const [comment, setComment] = useState('')
   const [liked, setLiked] = useState(false)
-  const [likeCount, setLikeCount] = useState(post.totalLikes)
+  const [likeCount, setLikeCount] = useState(post?.totalLikes || 0)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const imageRef = useRef<HTMLImageElement>(null)
   const emojiPickerRef = useRef<HTMLDivElement>(null)
@@ -57,13 +57,13 @@ const PostDetailModal = ({
   } | null>(null)
   // Ensure comments is always an array of CommentType
   const [comments, setComments] = useState<CommentType[]>(
-    Array.isArray(post.comments)
-      ? post.comments.map((c: any) => ({
+    Array.isArray(post?.comments)
+      ? post?.comments?.map((c: any) => ({
           ...c,
           isLiked: c.isLiked ?? false,
           likes: c.likes ?? 0,
           username: c.username ?? c.author?.username ?? 'Unknown',
-          content: c.content ?? '',
+          content: c.content ?? ''
         }))
       : []
   )
@@ -72,10 +72,13 @@ const PostDetailModal = ({
   const [showOptions, setShowOptions] = useState(false)
 
   // Use attachments for media
-  const mediaList: string[] = Array.isArray(post.attachments)
+  const mediaList: string[] = Array.isArray(post?.attachments)
     ? post.attachments.flatMap((att: Attachment) => {
         // Use optimizedLinks if available, else originalLink
-        if (att.optimizedLinks && Object.values(att.optimizedLinks).length > 0) {
+        if (
+          att.optimizedLinks &&
+          Object.values(att.optimizedLinks).length > 0
+        ) {
           return Object.values(att.optimizedLinks)
         }
         return att.originalLink ? [att.originalLink] : []
@@ -199,18 +202,18 @@ const PostDetailModal = ({
 
   // Đóng popup option khi click ra ngoài
   useEffect(() => {
-    if (!showOptions) return;
+    if (!showOptions) return
     const handleClick = (e: MouseEvent) => {
       // Nếu click vào popup hoặc nút ba chấm thì không đóng
-      const popup = document.getElementById('post-option-popup');
-      const btn = document.getElementById('post-option-btn');
-      if (popup && popup.contains(e.target as Node)) return;
-      if (btn && btn.contains(e.target as Node)) return;
-      setShowOptions(false);
-    };
-    document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
-  }, [showOptions]);
+      const popup = document.getElementById('post-option-popup')
+      const btn = document.getElementById('post-option-btn')
+      if (popup && popup.contains(e.target as Node)) return
+      if (btn && btn.contains(e.target as Node)) return
+      setShowOptions(false)
+    }
+    document.addEventListener('mousedown', handleClick)
+    return () => document.removeEventListener('mousedown', handleClick)
+  }, [showOptions])
 
   if (!show) return null
 
@@ -470,7 +473,10 @@ const PostDetailModal = ({
                     onClick={() => setShowOptions((v) => !v)}
                     aria-label="Tùy chọn bài viết"
                   >
-                    <EllipsisHorizontalIcon className="h-5 w-5" aria-hidden="true" />
+                    <EllipsisHorizontalIcon
+                      className="h-5 w-5"
+                      aria-hidden="true"
+                    />
                   </button>
                   <AnimatePresence>
                     {showOptions && (
@@ -481,18 +487,24 @@ const PostDetailModal = ({
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.95, y: 10 }}
                         transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
-                        onClick={e => e.stopPropagation()}
+                        onClick={(e) => e.stopPropagation()}
                       >
                         <Button
                           className="w-full text-left px-4 py-2 rounded hover:bg-gray-100 dark:hover:bg-white-100 text-blue-400 font-semibold"
-                          onPress={() => { setShowOptions(false); handleOption('update'); }}
+                          onPress={() => {
+                            setShowOptions(false)
+                            handleOption('update')
+                          }}
                           variant="light"
                         >
                           Update
                         </Button>
                         <Button
                           className="w-full text-left px-4 py-2 rounded hover:bg-gray-100 dark:hover:bg-white-800 text-red-400 font-semibold"
-                          onPress={() => { setShowOptions(false); handleOption('delete'); }}
+                          onPress={() => {
+                            setShowOptions(false)
+                            handleOption('delete')
+                          }}
                           variant="light"
                         >
                           Delete

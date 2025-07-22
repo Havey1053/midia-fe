@@ -1,12 +1,13 @@
+import { Outlet } from 'react-router'
+import ProfileInfo from '~/components/profile/ProfileInfo'
+import ProfileTabs from '~/components/profile/ProfileTabs'
 import { useAuth } from '~/contexts/AuthContext'
-import ProfilePage from './ProfilePage'
-import ProfileInfo from './ProfileInfo'
 
-export default function ProfileIndex() {
+const ProfileLayout = () => {
   const { user } = useAuth()
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
+    <div className="max-w-4xl mx-auto px-4 py-8 h-full">
       <ProfileInfo
         username={user?.username || ''}
         fullName={user?.profile?.fullName || ''}
@@ -16,7 +17,13 @@ export default function ProfileIndex() {
         followingCount={user?.stats?.totalFollowings || 0}
         profileImageUrl={user?.profile?.avatarUrl || ''}
       />
-      <ProfilePage />
+
+      <div className="flex flex-col gap-4">
+        <ProfileTabs />
+        <Outlet />
+      </div>
     </div>
   )
 }
+
+export default ProfileLayout

@@ -34,7 +34,7 @@ const RightSidebar = () => {
           Switch
         </span>
       </div>
-      <SuggestedUsersList />
+      {user?.stats?.totalFollowings !== 0 && <SuggestedUsersList />}
     </aside>
   )
 }

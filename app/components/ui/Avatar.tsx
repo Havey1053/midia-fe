@@ -1,7 +1,9 @@
 import { CheckBadgeIcon } from '@heroicons/react/24/solid'
 import { Avatar as HAvatar } from '@heroui/react'
+import { Link } from 'react-router'
 
 interface AvatarProps {
+  id: string
   avatar?: string
   username: string
   subtitle?: string
@@ -14,6 +16,7 @@ interface AvatarProps {
 }
 
 const Avatar = ({
+  id,
   avatar,
   username,
   subtitle,
@@ -41,7 +44,12 @@ const Avatar = ({
       </div>
       <div>
         <div className="flex items-center gap-1">
-          <h4 className="text-sm font-bold cursor-pointer">{username}</h4>
+          <Link
+            className="text-sm font-bold cursor-pointer"
+            to={`/users/${id}`}
+          >
+            {username}
+          </Link>
           {isVerified && (
             <CheckBadgeIcon className="w-3.5 h-3.5 text-[#0095F6]" />
           )}

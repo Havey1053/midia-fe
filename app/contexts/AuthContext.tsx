@@ -22,6 +22,11 @@ const ME = gql`
         phoneNumber
         bio
       }
+      stats {
+        totalPosts
+        totalFollowers
+        totalFollowings
+      }
     }
   }
 `

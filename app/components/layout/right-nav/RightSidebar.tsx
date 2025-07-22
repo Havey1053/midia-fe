@@ -1,9 +1,10 @@
 import SuggestedUsersList from '~/components/suggestion/SuggestedUsersList'
 import { useAuth } from '~/contexts/AuthContext'
 import { Avatar } from '@heroui/react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 
 const RightSidebar = () => {
+  const pathname = useLocation().pathname
   const navigate = useNavigate()
   const { user } = useAuth()
 
@@ -34,7 +35,9 @@ const RightSidebar = () => {
           Switch
         </span>
       </div>
-      {user?.stats?.totalFollowings !== 0 && <SuggestedUsersList />}
+      {user?.stats?.totalFollowings !== 0 && pathname !== '/explore/people' && (
+        <SuggestedUsersList />
+      )}
     </aside>
   )
 }

@@ -5,17 +5,18 @@ import useSuggestUsers from '~/hooks/useSuggestion'
 
 const InitialSuggestUsers = () => {
   const { edges, loading, error, loadMore, pageInfo } = useSuggestUsers({
-    first: 10
+    first: 12
   })
 
   const users = edges.map((edge) => edge.node)
   const hasNextPage = pageInfo?.hasNextPage
 
-  const [infiniteRef, { rootRef }] = useInfiniteScroll({
+  const [infiniteRef] = useInfiniteScroll({
     loading,
     hasNextPage,
     onLoadMore: loadMore,
-    disabled: Boolean(error)
+    disabled: Boolean(error),
+    rootMargin: '0px 0px 200px 0px'
   })
 
   if (loading) {
@@ -27,13 +28,17 @@ const InitialSuggestUsers = () => {
   }
 
   if (error) {
-    return null
+    return (
+      <h5 className="text-lg font-semibold mb-6">
+        Sorry we have something wrong right now. Please try again later!
+      </h5>
+    )
   }
 
   return (
-    <>
+    <div>
       <h3 className="text-xl font-semibold mb-6">Suggested for you</h3>
-      <section className="flex flex-col gap-4" ref={rootRef}>
+      <section className="flex flex-col gap-4 overflow-y-auto mb-4">
         {users.map((user) => (
           <UserListItem
             key={user.id}
@@ -50,7 +55,7 @@ const InitialSuggestUsers = () => {
           <Loading />
         </div>
       )}
-    </>
+    </div>
   )
 }
 

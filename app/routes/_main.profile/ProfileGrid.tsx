@@ -37,15 +37,18 @@ const ProfileGrid = ({ posts, onPostClick, message }: ProfileGridProps) => {
   }
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 gap-0.5 md:gap-1">
-      {posts.map((post, idx) => (
-        <ProfileThumbnail
-          key={post.id}
-          src={post?.attachments?.[0]?.originalLink || ''}
-          alt={post.caption}
-          likes={post?.totalLikes}
-          comments={post.totalComments}
-          onClick={() => onPostClick(post, idx)}
-        />
+      {posts.filter(Boolean).map((post, idx) => (
+        post && (
+          <ProfileThumbnail
+            key={post.id}
+            src={post?.attachments?.[0]?.originalLink || ''}
+            alt={post.caption || ''}
+            likes={post?.totalLikes}
+            comments={post?.totalComments}
+            attachments={post.attachments}
+            onClick={() => onPostClick(post, idx)}
+          />
+        )
       ))}
     </div>
   )

@@ -4,13 +4,14 @@ import {
   PhotoIcon as PhotoIconSolid,
   TagIcon as TagIconSolid
 } from '@heroicons/react/24/solid'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useAuth } from '~/contexts/AuthContext'
 import { usePostsByAuthorId } from '~/hooks/usePost'
 import { NavLink, useLocation } from 'react-router'
 import type { Post } from '~/lib/graphql-types'
 import PostDetailModal from '../../components/post/PostDetailModal'
 import ProfileGrid from './ProfileGrid'
+import Loading from '~/components/ui/Loading'
 
 type TabType = 'posts' | 'saved' | 'tagged'
 
@@ -46,30 +47,43 @@ const tabs: {
 
 const ProfilePage = () => {
   const { user } = useAuth()
-  const { posts, isLoading } = usePostsByAuthorId(user?.id || '')
-  // const [posts, setPosts] = useState<Post[]>([])
+  const userId = user?.id || ''
+  const { edges, pageInfo, isLoading, loadMore } = usePostsByAuthorId(userId, 12)
+  const [loading, setLoading] = useState(false)
+  
+  // Transform edges to posts directly, no need for local state
+  const posts = edges.map((edge: { node: any }) => edge.node)
 
-  // useEffect(() => {
-  //   if (user?.id) {
-  //     getPostsByAuthorId(user.id)
-  //       .then(apiPosts => setPosts(
-  //         apiPosts.map(apiPost => ({
-  //           id: apiPost.id,
-  //           caption: apiPost.caption,
-  //           timestamp: apiPost.createdAt,
-  //           image: apiPost.attachments?.map(a => a.originalLink) || [],
-  //           likes: 0, // API không trả về, dùng mặc định
-  //           comments: [], // API không trả về, dùng mặc định
-  //           user: {
-  //             username: apiPost.author?.username || '',
-  //             avatar: `https://i.pravatar.cc/150?u=${apiPost.author?.username}`,
-  //             isVerified: false,
-  //           },
-  //         }))
-  //       ))
-  //       .catch(() => setPosts([]))
-  //   }
-  // }, [user, getPostsByAuthorId])
+  // Infinite scroll with debounce
+  useEffect(() => {
+    let timeoutId: NodeJS.Timeout;
+    
+    const handleScroll = () => {
+      if (timeoutId) clearTimeout(timeoutId);
+      
+      timeoutId = setTimeout(async () => {
+        const scrolledToBottom = 
+          window.innerHeight + window.scrollY >= document.body.offsetHeight - 300;
+
+        if (scrolledToBottom && !loading && pageInfo?.hasNextPage && loadMore) {
+          setLoading(true);
+          try {
+            await loadMore();
+          } catch (error) {
+            console.error('Error loading more posts:', error);
+          } finally {
+            setLoading(false);
+          }
+        }
+      }, 100);
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (timeoutId) clearTimeout(timeoutId);
+    };
+  }, [loading, pageInfo?.hasNextPage, loadMore]);
 
   const location = useLocation()
 
@@ -129,8 +143,8 @@ const ProfilePage = () => {
       </div>
 
       <div className="mt-4">
-        {isLoading ? (
-          <div>Loading...</div>
+        {isLoading && posts.length === 0 ? (
+          <div className="flex justify-center py-12"><Loading /></div>
         ) : activeTab === 'posts' ? (
           <ProfileGrid
             posts={posts}
@@ -150,6 +164,8 @@ const ProfilePage = () => {
             message="No tagged yet"
           />
         )}
+        {loading && posts.length > 0 && <div className="text-center py-4"><Loading /></div>}
+        {/* Không hiển thị đã hết bài viết */}
       </div>
 
       {isModalOpen && validSelectedIndex && (

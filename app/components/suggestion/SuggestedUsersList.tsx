@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import UserListItem from './UserListItem'
 import { useNavigate } from 'react-router'
 import useSuggestUsers from '~/hooks/useSuggestion'
@@ -24,7 +23,11 @@ const SuggestedUsersList = ({
   className = ''
 }: SuggestedUsersListProps) => {
   const navigate = useNavigate()
-  const { edges } = useSuggestUsers({ first: 5 })
+  const { edges } = useSuggestUsers({
+    first: 5,
+    fetchPolicy: 'no-cache',
+    nextFetchPolicy: 'no-cache'
+  })
   const users = edges.map((edge) => edge.node)
 
   const handleSeeAll = () => {

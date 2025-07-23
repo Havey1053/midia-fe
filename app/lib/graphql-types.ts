@@ -107,10 +107,31 @@ export interface Post {
   totalComments: number
 }
 
+export interface CommentType {
+  id: string
+  content: string
+  createdAt: string
+  totalLikes: number 
+  author: {
+    id: string
+    username: string
+    profile?: {
+        avatarUrl?: string | null
+    }
+  }
+  isLiked: boolean 
+}
+
 export interface CreatePostInput {
   caption: string
   visibility: string
   attachmentIds?: string[]
+}
+
+export interface CommentInput {
+  postId: string;
+  parentId?: string | null; 
+  content: string;
 }
 
 // Notification API responses

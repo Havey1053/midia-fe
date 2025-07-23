@@ -15,8 +15,38 @@ import {
 } from '@heroicons/react/24/solid'
 import { HeartIcon as HeartOutline } from '@heroicons/react/24/outline'
 import EmojiPicker from '../ui/EmojiPicker'
-import type { Comment as CommentType } from '~/lib/types'
 import type { Post as PostType, Attachment } from '~/lib/graphql-types'
+
+import {
+  useCreateComment,
+  useLikeComment,
+  useUnlikeComment,
+  useCommentsByPostId,
+} from '~/hooks/useComment'
+
+interface CommentType {
+  id: string
+  content: string
+  createdAt: string
+  totalLikes: number
+  author: {
+    id: string
+    username: string
+    profile?: {
+        avatarUrl?: string | null
+    }
+  }
+  isLiked: boolean
+}
+
+
+function formatDate(dateString: string) {
+  const d = new Date(dateString)
+  const day = String(d.getDate()).padStart(2, '0')
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  const year = d.getFullYear()
+  return `${day}-${month}-${year}`
+}
 
 interface PostDetailModalProps {
   isOpen: boolean
@@ -28,13 +58,6 @@ interface PostDetailModalProps {
   thumbnailRect?: DOMRect
 }
 
-function formatDate(dateString: string) {
-  const d = new Date(dateString)
-  const day = String(d.getDate()).padStart(2, '0')
-  const month = String(d.getMonth() + 1).padStart(2, '0')
-  const year = d.getFullYear()
-  return `${day}-${month}-${year}`
-}
 
 const PostDetailModal = ({
   isOpen,
@@ -46,7 +69,7 @@ const PostDetailModal = ({
   thumbnailRect
 }: PostDetailModalProps) => {
   const [show, setShow] = useState(isOpen)
-  const [comment, setComment] = useState('')
+  const [commentContent, setCommentContent] = useState('')
   const [liked, setLiked] = useState(false)
   const [likeCount, setLikeCount] = useState(post?.totalLikes || 0)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -56,32 +79,44 @@ const PostDetailModal = ({
     id: string
     username: string
   } | null>(null)
-  // Ensure comments is always an array of CommentType
-  const [comments, setComments] = useState<CommentType[]>(
-    Array.isArray(post?.comments)
-      ? post?.comments?.map((c: any) => ({
-          ...c,
-          isLiked: c.isLiked ?? false,
-          likes: c.likes ?? 0,
-          username: c.username ?? c.author?.username ?? 'Unknown',
-          content: c.content ?? ''
-        }))
-      : []
-  )
+
+  const { createComment } = useCreateComment()
+  const { likeComment } = useLikeComment()
+  const { unlikeComment } = useUnlikeComment()
+
+  const {
+    comments,
+    isLoading: commentsLoading,
+    error: commentsError,
+    loadMoreComments
+  } = useCommentsByPostId(post?.id)
+
+  const [localComments, setLocalComments] = useState<CommentType[]>([])
+
+  useEffect(() => {
+    if (comments && comments.length > 0) {
+      setLocalComments(comments.map((c:any) => ({
+        ...c,
+        isLiked: c.isLiked ?? false
+      })))
+    } else if (comments && comments.length === 0) {
+      setLocalComments([])
+    }
+  }, [comments])
+
+
   const [isBookmarked, setIsBookmarked] = useState(false)
   const [currentMediaIndex, setCurrentMediaIndex] = useState(0)
   const [showOptions, setShowOptions] = useState(false)
   const [showDeleteModal, setShowDeleteModal] = useState(false)
 
-  // Use attachments for media
   const mediaList: string[] = Array.isArray(post?.attachments)
     ? post.attachments.flatMap((att: Attachment) => {
-        // Use optimizedLinks if available, else originalLink
         if (
           att.optimizedLinks &&
           Object.values(att.optimizedLinks).length > 0
         ) {
-          return Object.values(att.optimizedLinks)
+          return Object.values(att.optimizedLinks) as string[]
         }
         return att.originalLink ? [att.originalLink] : []
       })
@@ -147,14 +182,14 @@ const PostDetailModal = ({
     const textarea = textareaRef.current
     if (textarea) {
       const { selectionStart: start, selectionEnd: end } = textarea
-      const updated = comment.slice(0, start) + emoji + comment.slice(end)
-      setComment(updated)
+      const updated = commentContent.slice(0, start) + emoji + commentContent.slice(end)
+      setCommentContent(updated)
       setTimeout(() => {
         textarea.focus()
         textarea.selectionStart = textarea.selectionEnd = start + emoji.length
       }, 0)
     } else {
-      setComment(comment + emoji)
+      setCommentContent(commentContent + emoji)
     }
   }
 
@@ -192,7 +227,7 @@ const PostDetailModal = ({
         emojiPickerRef.current &&
         !emojiPickerRef.current.contains(event.target as Node)
       ) {
-        // setShowEmojiPicker(false);
+        // setShowEmojiPicker(false)
       }
     }
 
@@ -202,11 +237,9 @@ const PostDetailModal = ({
     }
   }, [])
 
-  // Đóng popup option khi click ra ngoài
   useEffect(() => {
     if (!showOptions) return
     const handleClick = (e: MouseEvent) => {
-      // Nếu click vào popup hoặc nút ba chấm thì không đóng
       const popup = document.getElementById('post-option-popup')
       const btn = document.getElementById('post-option-btn')
       if (popup && popup.contains(e.target as Node)) return
@@ -219,7 +252,7 @@ const PostDetailModal = ({
 
   if (!show) return null
 
-  const handleLike = () => {
+  const handlePostLike = () => {
     if (!liked) {
       setLiked(true)
       setLikeCount(likeCount + 1)
@@ -229,73 +262,145 @@ const PostDetailModal = ({
     }
   }
 
-  const handleLikeComment = (id: string | undefined) => {
-    if (!id) return
-    setComments((prev) =>
+  const handleLikeComment = async (commentId: string | undefined) => {
+    if (!commentId) return
+
+    const commentToUpdate = localComments.find(c => c.id === commentId)
+    if (!commentToUpdate) return
+
+    const isCurrentlyLiked = commentToUpdate.isLiked
+
+    setLocalComments((prev) =>
       prev.map((c) =>
-        c.id === id
+        c.id === commentId
           ? {
               ...c,
-              isLiked: !c.isLiked,
-              likes: (c.likes ?? 0) + (c.isLiked ? -1 : 1)
+              isLiked: !isCurrentlyLiked,
+              totalLikes: (c.totalLikes ?? 0) + (isCurrentlyLiked ? -1 : 1),
             }
           : c
       )
-    )
-  }
+    );
 
-  const handleReplyClick = (comment: { id?: string; username: string }) => {
-    if (!comment.id) return
-    setReplyingTo({ id: comment.id, username: comment.username })
-    textareaRef.current?.focus()
-  }
-
-  const handleCommentSubmit = () => {
-    if (!comment.trim()) return
-    const newComment: CommentType = {
-      id: Date.now().toString(),
-      username: 'You',
-      content: replyingTo ? `@${replyingTo.username} ${comment}` : comment,
-      timestamp: new Date().toISOString(),
-      likes: 0,
-      isLiked: false
+    try {
+      if (isCurrentlyLiked) {
+        await unlikeComment(commentId);
+      } else {
+        await likeComment(commentId);
+      }
+    } catch (error) {
+      console.error('Error liking/unliking comment:', error);
+      setLocalComments((prev) =>
+        prev.map((c) =>
+          c.id === commentId
+            ? {
+                ...c,
+                isLiked: isCurrentlyLiked,
+                totalLikes: (c.totalLikes ?? 0) + (isCurrentlyLiked ? 1 : -1),
+              }
+            : c
+        )
+      );
     }
-    setComments([...comments, newComment])
-    setComment('')
-    setReplyingTo(null)
+  };
+
+  // const handleReplyClick = (comment: { id?: string username: string }) => {
+  //   if (!comment.id) return
+  //   setReplyingTo({ id: comment.id, username: comment.username })
+  //   textareaRef.current?.focus()
+  // }
+
+  const handleCommentSubmit = async () => {
+    if (!commentContent.trim() || !post.id) return;
+
+    const input = {
+      postId: post.id,
+      content: replyingTo ? `@${replyingTo.username} ${commentContent}` : commentContent,
+      parentId: replyingTo?.id || null,
+    };
+
+    try {
+      const newCommentData = await createComment(input);
+
+      if (newCommentData) {
+        setLocalComments((prev) => [
+          ...prev,
+          {
+            id: newCommentData.id,
+            username: newCommentData.author.username,
+            content: newCommentData.content,
+            createdAt: newCommentData.createdAt,
+            totalLikes: newCommentData.totalLikes,
+            isLiked: false,
+            author: {
+                id: newCommentData.author.id,
+                username: newCommentData.author.username,
+                profile: {
+                    avatarUrl: newCommentData.author.profile?.avatarUrl
+                }
+            }
+          },
+        ]);
+        setCommentContent('');
+        setReplyingTo(null);
+      }
+    } catch (error) {
+      console.error('Error creating comment:', error)
+    }
   }
 
   const renderComments = (commentList: CommentType[]) => (
     <div className="flex flex-col gap-4">
+      <div
+        key={post?.id || Math.random()}
+        className="flex items-start gap-3"
+      >
+        <Avatar
+          src={post?.author?.profile?.avatarUrl}
+          className="h-8 w-8 rounded-full object-cover"
+        />
+        <div className="flex-1 min-w-0">
+          <p className="text-sm text-gray-900 dark:text-gray-100 break-words">
+            <span className="font-semibold cursor-pointer hover:underline">
+              {post?.author?.username}
+            </span>
+            <span>
+              {post?.caption}
+            </span>
+          </p>
+        </div>
+      </div>
       {commentList.map((c) => (
         <div key={c.id || Math.random()} className="flex items-start gap-3">
-          <div className="h-8 w-8 rounded-full bg-gray-200 dark:bg-gray-800" />
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="font-semibold font-['Helvetica'] text-gray-900 dark:text-white cursor-pointer hover:underline">
-                {c.username}
-              </span>
-              <span className="text-gray-900 dark:text-gray-100">
-                {c.content}
-              </span>
-            </div>
-            <div className="flex items-center gap-3 mt-1 text-xs text-gray-500 dark:text-gray-400">
-              <button
-                onClick={() => handleLikeComment(c.id)}
-                className="hover:text-red-500 dark:hover:text-red-400 font-semibold flex items-center gap-1"
-              >
+          <Avatar
+            src={c.author?.profile?.avatarUrl||""}
+            alt={c.author?.username}
+            className="h-8 w-8 rounded-full overflow-hidden"
+          />
+          <div className="flex-1">
+            <p className="text-sm text-gray-900 dark:text-white break-words">
+              <span className="font-semibold cursor-pointer hover:underline">
+                {c.author?.username}
+              </span>{" "}
+              <span>{c.content}</span>
+            </p>
+            <div className="mt-1 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+              <div className="flex items-center gap-4">
+                <span>{formatDate(c.createdAt)}</span>
+                <button
+                    className="hover:underline"
+                    onClick={() => {}}
+                >
+                    Reply
+                </button>
+                <span>{c.totalLikes ?? 0} Likes</span>
+              </div>
+              <button onClick={() => handleLikeComment(c.id)} className="flex items-center">
                 {c.isLiked ? (
                   <HeartSolid className="w-4 h-4 text-red-500" />
                 ) : (
                   <HeartOutline className="w-4 h-4" />
                 )}
-                {c.likes ?? 0}
-              </button>
-              <button
-                onClick={() => handleReplyClick(c)}
-                className="hover:text-gray-700 dark:hover:text-gray-300 font-semibold"
-              >
-                Reply
               </button>
             </div>
           </div>
@@ -304,13 +409,10 @@ const PostDetailModal = ({
     </div>
   )
 
-  // Handler for option actions
   const handleOption = (action: 'update' | 'delete') => {
     setShowOptions(false)
     if (action === 'update') {
-      // handle update
     } else if (action === 'delete') {
-      setShowDeleteModal(true)
     }
   }
 
@@ -319,27 +421,24 @@ const PostDetailModal = ({
   }
 
   return (
-    <>
-      <Modal
-        isOpen={isOpen}
-        onClose={onClose}
-        className="fixed inset-0 z-[100] flex items-center justify-center p-0"
-        backdrop="transparent"
-      >
-        {/* Overlay */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          className="fixed inset-0 bg-black/60 z-[90]"
-          onClick={onClose}
-          role="presentation"
-          aria-hidden="true"
-        />
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      className="fixed inset-0 z-[100] flex items-center justify-center p-0"
+      backdrop="transparent"
+    >
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.2 }}
+        className="fixed inset-0 bg-black/60 z-[90]"
+        onClick={onClose}
+        role="presentation"
+        aria-hidden="true"
+      />
 
       <div className="min-h-screen w-full text-center">
-        {/* Navigation Buttons */}
         <div
           className={`fixed left-6 top-1/2 -translate-y-1/2 z-[110] transition-all duration-300 ${isOpen ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-5'}`}
         >
@@ -370,7 +469,6 @@ const PostDetailModal = ({
           </button>
         </div>
 
-        {/* Close Button */}
         <div
           className={`fixed top-4 right-4 z-[100] transition-all duration-300 ${isOpen ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-5'}`}
         >
@@ -383,14 +481,12 @@ const PostDetailModal = ({
           </button>
         </div>
 
-        {/* Modal Content */}
         <div className="flex justify-center items-center h-full min-h-screen">
           <div
             className={`w-full max-w-[80vw] h-[90vh] min-h-[400px] overflow-hidden text-left bg-white dark:bg-black shadow-xl rounded-lg z-[100] transform transition-all duration-300 ${isOpen ? 'opacity-100' : 'opacity-0'}`}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex h-full min-h-[400px] flex-col md:flex-row">
-              {/* Media Section */}
               <div
                 className="relative w-full md:w-1/2 h-[300px] md:h-full bg-gray-50 dark:bg-black flex items-center justify-center overflow-hidden"
                 onTouchStart={handleTouchStart}
@@ -425,7 +521,6 @@ const PostDetailModal = ({
                     </div>
                   ))}
                 </motion.div>
-                {/* Prev/Next buttons */}
                 <button
                   onClick={handlePrevMedia}
                   className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-black rounded-full w-9 h-9 flex items-center justify-center shadow-lg opacity-80 hover:opacity-100 transition-all duration-200 z-20 border border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -442,7 +537,6 @@ const PostDetailModal = ({
                 >
                   <ChevronRightIcon className="h-5 w-5" />
                 </button>
-                {/* Dot indicators */}
                 <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-20">
                   {mediaList.map((_, index: number) => (
                     <button
@@ -460,9 +554,7 @@ const PostDetailModal = ({
                 </div>
               </div>
 
-              {/* Content Section */}
               <div className="w-full md:w-1/2 flex flex-col border-l border-gray-200 dark:border-gray-800">
-                {/* Header */}
                 <div className="flex items-center gap-3 p-4 border-b border-gray-200 dark:border-gray-800 justify-between relative">
                   <div className="flex items-center gap-3">
                     <Avatar
@@ -521,22 +613,25 @@ const PostDetailModal = ({
                   </AnimatePresence>
                 </div>
 
-                {/* Comments Section */}
                 <div
                   className="flex-1 overflow-y-auto p-4 border-b border-gray-200 dark:border-gray-800 space-y-4"
                   tabIndex={0}
                   role="region"
                   aria-label="Comments section"
                 >
-                  {renderComments(comments)}
+                  {commentsLoading && <p className="text-center text-gray-500">Loading comments...</p>}
+                  {commentsError && <p className="text-center text-red-500">Error loading comments: {commentsError.message}</p>}
+                  {!commentsLoading && !commentsError && localComments.length === 0 && (
+                    <p className="text-center text-gray-500">No comments yet. Be the first to comment!</p>
+                  )}
+                  {renderComments(localComments)}
                 </div>
 
-                {/* Actions and Comment Input */}
                 <div className="p-4">
                   <div className="flex justify-between items-center text-sm text-gray-500 dark:text-gray-300 mb-4 font-['Helvetica']">
                     <div className="flex items-center gap-2">
                       <span
-                        onClick={handleLike}
+                        onClick={handlePostLike}
                         className="cursor-pointer hover:scale-110 active:scale-95 transition-transform"
                       >
                         {liked ? (
@@ -550,7 +645,6 @@ const PostDetailModal = ({
                     <span>{formatDate(post.createdAt)}</span>
                   </div>
 
-                  {/* Comment Input */}
                   <div className="flex items-center gap-2 border-t border-gray-200 dark:border-gray-800 pt-4 relative">
                     <button
                       type="button"
@@ -568,8 +662,8 @@ const PostDetailModal = ({
                       }
                       variant="flat"
                       size="sm"
-                      value={comment}
-                      onValueChange={setComment}
+                      value={commentContent}
+                      onValueChange={setCommentContent}
                       minRows={1}
                       maxRows={3}
                       classNames={{
@@ -577,7 +671,7 @@ const PostDetailModal = ({
                         inputWrapper: '!bg-transparent !shadow-none px-0'
                       }}
                     />
-                    {comment.trim() && (
+                    {commentContent.trim() && (
                       <button
                         onClick={handleCommentSubmit}
                         className="text-blue-500 text-sm font-semibold cursor-pointer hover:text-blue-600 dark:hover:text-blue-400 disabled:opacity-50"

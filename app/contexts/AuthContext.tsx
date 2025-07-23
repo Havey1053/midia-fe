@@ -1,11 +1,19 @@
-import { gql, useLazyQuery, useMutation } from '@apollo/client/index.js'
+import {
+  ApolloError,
+  gql,
+  useMutation,
+  useQuery
+} from '@apollo/client/index.js'
 import { createContext, use, useEffect, useState } from 'react'
 import { useFetcher, useNavigate } from 'react-router'
 import type { User } from '~/lib/graphql-types'
 
 interface AuthContextInterface {
-  user: User | null
+  user?: User
   isAuthenticated: boolean
+  loading: boolean
+  error: ApolloError | undefined
+  refetch: () => unknown
   signOut: () => void
 }
 
@@ -38,32 +46,28 @@ const SIGN_OUT = gql`
   }
 `
 
-export const AuthContext = createContext<AuthContextInterface | undefined>(
-  undefined
-)
+export const AuthContext = createContext<AuthContextInterface>({
+  user: undefined,
+  loading: true,
+  error: undefined,
+  refetch: () => {},
+  isAuthenticated: false,
+  signOut: () => {}
+})
 
 interface AuthProviderProps {
   children: React.ReactNode
 }
 
 export const AuthProvider = ({ children }: AuthProviderProps) => {
-  const [user, setUser] = useState<User | null>(null)
-  const isAuthenticated = !!user
   const navigate = useNavigate()
   const fetcher = useFetcher()
 
-  const [getMe] = useLazyQuery(ME, {
+  const { data, loading, error, refetch } = useQuery(ME, {
     context: {
       requiresAuth: true
     },
-
-    onCompleted: (data) => {
-      setUser(data.me)
-    },
-
-    onError: () => {
-      setUser(null)
-    }
+    fetchPolicy: 'cache-first'
   })
 
   const [signOutMutation, { client }] = useMutation(SIGN_OUT, {
@@ -72,24 +76,24 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     },
     onCompleted: () => {
       client.resetStore()
-      setUser(null)
       navigate('/signin')
     }
   })
+
+  const user = data?.me
+  const isAuthenticated = !loading && !error && !!user
 
   const signOut = async () => {
     await fetcher.submit(null, { method: 'POST', action: '/api/auth/logout' })
     signOutMutation()
   }
 
-  useEffect(() => {
-    getMe()
-  }, [])
-
   return (
-    <AuthContext value={{ user, isAuthenticated, signOut }}>
+    <AuthContext.Provider
+      value={{ user, loading, error, refetch, isAuthenticated, signOut }}
+    >
       {children}
-    </AuthContext>
+    </AuthContext.Provider>
   )
 }
 

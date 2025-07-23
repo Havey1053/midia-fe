@@ -11,11 +11,17 @@ import {
 } from '@heroicons/react/24/solid'
 import { Card, CardHeader, CardBody, CardFooter, Textarea } from '@heroui/react'
 import EmojiPicker from '../ui/EmojiPicker'
-import type { Post } from '~/lib/types'
+import type { Post } from '~/lib/graphql-types'
 import PostImageCarousel from './PostImageCarousel'
 import Avatar from '../ui/Avatar'
 
-const PostCard = ({ post, onOpenComments }: { post: Post; onOpenComments: () => void }) => {
+const PostCard = ({
+  post,
+  onOpenComments
+}: {
+  post: Post
+  onOpenComments: () => void
+}) => {
   const [isLiked, setIsLiked] = useState(false)
   const [isBookmarked, setIsBookmarked] = useState(false)
   const [commentText, setCommentText] = useState('')
@@ -51,12 +57,10 @@ const PostCard = ({ post, onOpenComments }: { post: Post; onOpenComments: () => 
     >
       <CardHeader className="p-4 flex items-center justify-between">
         <Avatar
-          avatar={post.user.avatar}
-          username={post.user.username}
-          isVerified={post.user.isVerified}
-          subtitle={post.user.subtitle}
-          timestamp={post.timestamp}
-          isFollowing={post.user.isFollowing}
+          id={post?.author?.id!!}
+          avatar={post.author?.profile?.avatarUrl}
+          username={post.author?.username || ''}
+          subtitle={post.author?.profile?.fullName}
         />
 
         <EllipsisHorizontalIcon
@@ -66,7 +70,10 @@ const PostCard = ({ post, onOpenComments }: { post: Post; onOpenComments: () => 
       </CardHeader>
 
       <CardBody className="p-0">
-        <PostImageCarousel image={post.image} alt="Post content" />
+        <PostImageCarousel
+          image={post.attachments?.[0]?.originalLink}
+          alt="Post content"
+        />
       </CardBody>
 
       <CardFooter className="flex-col gap-4 p-4">
@@ -104,11 +111,11 @@ const PostCard = ({ post, onOpenComments }: { post: Post; onOpenComments: () => 
         <div className="w-full space-y-3">
           <p className="text-sm font-bold text-gray-900 dark:text-white">
             {/* This line cause hydration mismatch. Fix it later */}
-            {(post.likes + (isLiked ? 1 : 0)).toLocaleString()} likes
+            {(post.totalLikes + (isLiked ? 1 : 0)).toLocaleString()} likes
           </p>
           <p className="text-sm text-gray-800 dark:text-gray-200">
             <span className="font-bold cursor-pointer mr-1">
-              {post.user.username}
+              {post.author?.username}
             </span>
             {post.caption}
           </p>
@@ -117,7 +124,7 @@ const PostCard = ({ post, onOpenComments }: { post: Post; onOpenComments: () => 
             onClick={onOpenComments}
             className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 cursor-pointer"
           >
-            View all {post.comments.length} comments
+            View all {post.totalComments} comments
           </span>
 
           <div className="flex items-center gap-3 pt-2">

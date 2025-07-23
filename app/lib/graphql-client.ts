@@ -111,7 +111,9 @@ const cache = new InMemoryCache({
   typePolicies: {
     Query: {
       fields: {
-        suggestUsers: relayStylePagination()
+        me: { merge: true },
+        suggestUsers: relayStylePagination(),
+        newsFeed: relayStylePagination()
       }
     }
   }

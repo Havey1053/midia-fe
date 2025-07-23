@@ -4,7 +4,7 @@ import { PhotoIcon, BookmarkIcon, TagIcon } from '@heroicons/react/24/outline'
 import type { UseInfiniteScrollHookRootRefCallback } from 'react-infinite-scroll-hook'
 
 interface ProfileGridProps {
-  ref: UseInfiniteScrollHookRootRefCallback
+  ref?: UseInfiniteScrollHookRootRefCallback
   posts: Post[]
   onPostClick: (post: Post, idx: number) => void
   message?: string // Thông báo tuỳ chỉnh cho saved/tagged

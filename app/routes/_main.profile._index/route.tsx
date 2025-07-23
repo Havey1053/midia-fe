@@ -14,6 +14,7 @@ import {
   openModal,
   setSelectedIndex
 } from '~/redux/post-modal-slice'
+import Loading from '~/components/ui/Loading'
 
 export const meta: MetaFunction = () => {
   return [{ title: 'Midia' }]
@@ -39,7 +40,7 @@ export default function ProfileIndex() {
   const posts = edges.map((edge) => edge.node)
   const hasNextPage = pageInfo?.hasNextPage
 
-  const [infiniteRef, { rootRef }] = useInfiniteScroll({
+  const [infiniteRef] = useInfiniteScroll({
     loading: isLoading,
     hasNextPage,
     onLoadMore: loadMore,
@@ -55,25 +56,35 @@ export default function ProfileIndex() {
   }
 
   const setSelectedPostIndex = (idx: number) => {
-    dispatch(setSelectedIndex(idx))
+    dispatch(setSelectedIndex({ selectedIndex: idx }))
+  }
+
+  if (isLoading) {
+    return <Loading />
   }
 
   return (
     <>
       <ProfileGrid
-        ref={rootRef}
         posts={posts}
         onPostClick={handlePostClick}
         message="No posts yet"
       />
-      <PostDetailModal
-        isOpen={isModalOpen}
-        onClose={handleCloseModal}
-        post={posts[selectedPostIndex]}
-        posts={posts}
-        selectedIndex={selectedPostIndex}
-        setSelectedIndex={setSelectedPostIndex}
-      />
+      {hasNextPage && (
+        <div>
+          <Loading />
+        </div>
+      )}
+      {selectedPostIndex !== null && (
+        <PostDetailModal
+          isOpen={isModalOpen}
+          onClose={handleCloseModal}
+          post={posts[selectedPostIndex]}
+          posts={posts}
+          selectedIndex={selectedPostIndex}
+          setSelectedIndex={setSelectedPostIndex}
+        />
+      )}
     </>
   )
 }

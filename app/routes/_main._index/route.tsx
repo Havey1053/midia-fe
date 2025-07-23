@@ -1,20 +1,28 @@
-import { useState } from 'react'
 import type { LoaderFunction } from 'react-router'
 import { requireAuth } from '~/.server/auth'
-import PostCard from '~/components/post/PostCard'
-import PostDetailModal from '~/components/post/PostDetailModal'
-import UserListItem from '~/components/suggestion/UserListItem'
 import { useAuth } from '~/contexts/AuthContext'
-import type { Post } from '~/lib/graphql-types'
 import InitialSuggestUsers from './InitialSugestUsers'
+import NewsFeed from './NewsFeed'
+import Loading from '~/components/ui/Loading'
 
 export const loader: LoaderFunction = async ({ request }) => {
   await requireAuth(request)
 }
 
 const NewsFeedPage = () => {
-  const { user } = useAuth()
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
+  const { user, loading, error } = useAuth()
+
+  if (loading) {
+    return <Loading />
+  }
+
+  if (error) {
+    return (
+      <h5 className="text-lg font-semibold mb-6">
+        Sorry we have something wrong right now. Please try again later!
+      </h5>
+    )
+  }
 
   if (user?.stats?.totalFollowings === 0) {
     return (
@@ -26,23 +34,7 @@ const NewsFeedPage = () => {
 
   return (
     <div className="max-w-xl mx-auto">
-      {/* {posts.map((post, index) => (
-        <PostCard
-          key={post.id}
-          post={post}
-          onOpenComments={() => setSelectedIndex(index)}
-        />
-      ))}
-      {selectedIndex !== null && (
-        <PostDetailModal
-          isOpen={selectedIndex !== null}
-          onClose={() => setSelectedIndex(null)}
-          post={posts[selectedIndex]}
-          posts={posts}
-          selectedIndex={selectedIndex || 0}
-          setSelectedIndex={setSelectedIndex}
-        />
-      )} */}
+      <NewsFeed />
     </div>
   )
 }

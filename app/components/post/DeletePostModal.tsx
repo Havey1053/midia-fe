@@ -1,67 +1,34 @@
-import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, Button } from '@heroui/react'
-import { useDeletePost } from '~/hooks/usePost'
-import type { Post } from '~/lib/graphql-types'
+import React from 'react'
+import { Button } from '@heroui/react'
 
 interface DeletePostModalProps {
   isOpen: boolean
   onClose: () => void
-  post: Post
-  onPostDeleted?: () => void
+  onConfirm: () => void
+  loading?: boolean
 }
 
-export default function DeletePostModal({ isOpen, onClose, post, onPostDeleted }: DeletePostModalProps) {
-  const { deletePost, isLoading } = useDeletePost()
-
-  const handleDelete = async () => {
-    try {
-      const result = await deletePost(post.id)
-      if (result?.success) {
-        onPostDeleted?.()
-        onClose()
-      }
-    } catch (error) {
-      console.error('Failed to delete post:', error)
-    }
-  }
-
+const DeletePostModal: React.FC<DeletePostModalProps> = ({
+  isOpen,
+  onClose,
+  onConfirm,
+  loading
+}) => {
+  if (!isOpen) return null
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      size="sm"
-      classNames={{
-        base: 'z-[1050] bg-white dark:bg-neutral-800',
-        header: 'border-b border-gray-200 dark:border-neutral-700',
-        body: 'py-6',
-        footer: 'border-t border-gray-200 dark:border-neutral-700'
-      }}
-    >
-      <ModalContent>
-        <ModalHeader className="flex items-center justify-between">
-          Delete Post
-        </ModalHeader>
-        <ModalBody>
-          <p className="text-center text-gray-600 dark:text-gray-300">
-            Are you sure you want to delete this post? This action cannot be undone.
-          </p>
-        </ModalBody>
-        <ModalFooter className="flex justify-end gap-3">
-          <Button
-            variant="light"
-            onClick={onClose}
-            disabled={isLoading}
-          >
-            Cancel
-          </Button>
-          <Button
-            color="danger"
-            onClick={handleDelete}
-            isLoading={isLoading}
-          >
-            Delete
-          </Button>
-        </ModalFooter>
-      </ModalContent>
-    </Modal>
+    <div className="p-6 text-center bg-white dark:bg-black rounded-lg shadow-xl w-full max-w-md mx-auto">
+      <h2 className="text-lg font-semibold mb-4">Post Delete Confirmation</h2>
+      <p className="mb-6">Are you sure want to delete this postt? This action cannot be undo.</p>
+      <div className="flex justify-center gap-4">
+        <Button onPress={onClose} variant="light" disabled={loading}>
+          Hủy
+        </Button>
+        <Button onPress={onConfirm} color="danger" isLoading={loading}>
+          Xóa
+        </Button>
+      </div>
+    </div>
   )
 }
+
+export default DeletePostModal

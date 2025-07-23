@@ -8,7 +8,6 @@ import {
 } from '@heroicons/react/24/outline'
 import { Avatar, Modal, Textarea, Button } from '@heroui/react'
 import { motion, AnimatePresence } from 'framer-motion'
-import DeletePostModal from './DeletePostModal'
 import {
   HeartIcon as HeartSolid,
   BookmarkIcon as BookmarkSolid
@@ -23,6 +22,10 @@ import {
   useUnlikeComment,
   useCommentsByPostId,
 } from '~/hooks/useComment'
+
+import DeletePostModal from './DeletePostModal'
+import { useDeletePost } from '~/hooks/usePost'
+import { createPortal } from 'react-dom'
 
 interface CommentType {
   id: string
@@ -56,6 +59,7 @@ interface PostDetailModalProps {
   selectedIndex: number
   setSelectedIndex: (idx: number) => void
   thumbnailRect?: DOMRect
+  onRequestDelete?: (post: PostType) => void
 }
 
 
@@ -66,7 +70,8 @@ const PostDetailModal = ({
   posts,
   selectedIndex,
   setSelectedIndex,
-  thumbnailRect
+  thumbnailRect,
+  onRequestDelete
 }: PostDetailModalProps) => {
   const [show, setShow] = useState(isOpen)
   const [commentContent, setCommentContent] = useState('')
@@ -83,6 +88,7 @@ const PostDetailModal = ({
   const { createComment } = useCreateComment()
   const { likeComment } = useLikeComment()
   const { unlikeComment } = useUnlikeComment()
+  const { deletePost, isLoading: isDeleting } = useDeletePost()
 
   const {
     comments,
@@ -108,7 +114,7 @@ const PostDetailModal = ({
   const [isBookmarked, setIsBookmarked] = useState(false)
   const [currentMediaIndex, setCurrentMediaIndex] = useState(0)
   const [showOptions, setShowOptions] = useState(false)
-  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const mediaList: string[] = Array.isArray(post?.attachments)
     ? post.attachments.flatMap((att: Attachment) => {
@@ -348,7 +354,7 @@ const PostDetailModal = ({
       console.error('Error creating comment:', error)
     }
   }
-
+  
   const renderComments = (commentList: CommentType[]) => (
     <div className="flex flex-col gap-4">
       <div
@@ -409,79 +415,46 @@ const PostDetailModal = ({
     </div>
   )
 
-  const handleOption = (action: 'update' | 'delete') => {
-    setShowOptions(false)
-    if (action === 'update') {
-    } else if (action === 'delete') {
-    }
-  }
 
-  const handlePostDeleted = () => {
-    onClose() // Close the detail modal after successful deletion
-  }
+
+  const handleOption = (action: 'update' | 'delete') => {
+    setShowOptions(false);
+    if (action === 'delete') {
+      setShowDeleteModal(true);
+    }
+  };
+
+  const handleDeletePost = async () => {
+    if (!post?.id) return;
+    try {
+      await deletePost(post.id);
+      setShowDeleteModal(false);
+      onClose(); // Đóng cả hai modal
+    } catch (err) {
+      setShowDeleteModal(false);
+      // Có thể hiển thị thông báo lỗi nếu cần
+    }
+  };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      className="fixed inset-0 z-[100] flex items-center justify-center p-0"
-      backdrop="transparent"
-    >
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.2 }}
-        className="fixed inset-0 bg-black/60 z-[90]"
-        onClick={onClose}
-        role="presentation"
-        aria-hidden="true"
-      />
-
-      <div className="min-h-screen w-full text-center">
-        <div
-          className={`fixed left-6 top-1/2 -translate-y-1/2 z-[110] transition-all duration-300 ${isOpen ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-5'}`}
-        >
-          <button
-            className="bg-white dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-black dark:text-white rounded-full p-1.5 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed shadow cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-            onClick={() => {
-              setSelectedIndex(selectedIndex - 1)
-            }}
-            disabled={selectedIndex === 0}
-            aria-label="Bài trước"
-          >
-            <ChevronLeftIcon className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </div>
-
-        <div
-          className={`fixed right-6 top-1/2 -translate-y-1/2 z-[110] transition-all duration-300 ${isOpen ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-5'}`}
-        >
-          <button
-            className="bg-white dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-black dark:text-white rounded-full p-1.5 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed shadow cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-            onClick={() => {
-              setSelectedIndex(selectedIndex + 1)
-            }}
-            disabled={selectedIndex === posts.length - 1}
-            aria-label="Bài kế tiếp"
-          >
-            <ChevronRightIcon className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </div>
-
-        <div
-          className={`fixed top-4 right-4 z-[100] transition-all duration-300 ${isOpen ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-5'}`}
-        >
-          <button
-            className="bg-white dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-black dark:text-white rounded-full p-1.5 transition-all duration-300 shadow cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-            onClick={onClose}
-            aria-label="Đóng"
-          >
-            <XMarkIcon className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="flex justify-center items-center h-full min-h-screen">
+    <>
+      <Modal
+        isOpen={isOpen}
+        onClose={onClose}
+        className="fixed inset-0 z-[100] flex items-center justify-center p-0"
+        backdrop="transparent"
+      >
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          className="fixed inset-0 bg-black/60 z-[90]"
+          onClick={onClose}
+          role="presentation"
+          aria-hidden="true"
+        />
+        <div className="min-h-screen w-full text-center flex items-center justify-center">
           <div
             className={`w-full max-w-[80vw] h-[90vh] min-h-[400px] overflow-hidden text-left bg-white dark:bg-black shadow-xl rounded-lg z-[100] transform transition-all duration-300 ${isOpen ? 'opacity-100' : 'opacity-0'}`}
             onClick={(e) => e.stopPropagation()}
@@ -588,7 +561,7 @@ const PostDetailModal = ({
                         onClick={(e) => e.stopPropagation()}
                       >
                         <Button
-                          className="w-full text-left px-4 py-2 rounded hover:bg-gray-100 dark:hover:bg-white-100 text-blue-400 font-semibold"
+                          className="w-full text-left px-4 py-2 rounded dark:hover:bg-white-100 text-blue-400 font-semibold"
                           onPress={() => {
                             setShowOptions(false)
                             handleOption('update')
@@ -598,13 +571,12 @@ const PostDetailModal = ({
                           Update
                         </Button>
                         <Button
-                          className="w-full text-left px-4 py-2 rounded hover:bg-gray-100 dark:hover:bg-white-800 text-red-400 font-semibold"
+                          className="w-full text-left px-4 py-2 rounded dark:hover:bg-white-800 text-red-400 font-semibold"
                           onPress={() => {
                             setShowOptions(false)
                             handleOption('delete')
                           }}
                           variant="light"
-                          onClick={handleDelete}
                         >
                           Delete
                         </Button>
@@ -676,7 +648,7 @@ const PostDetailModal = ({
                         onClick={handleCommentSubmit}
                         className="text-blue-500 text-sm font-semibold cursor-pointer hover:text-blue-600 dark:hover:text-blue-400 disabled:opacity-50"
                       >
-                        Share
+                        Post
                       </button>
                     )}
                     <span
@@ -695,15 +667,35 @@ const PostDetailModal = ({
             </div>
           </div>
         </div>
-      </div>
-    </Modal>
-    
-    <DeletePostModal
-      isOpen={showDeleteModal}
-      onClose={() => setShowDeleteModal(false)}
-      post={post}
-      onPostDeleted={handlePostDeleted}
-    />
+        {/* Modal xác nhận xoá overlay, nhỏ hơn, centered, z-index cao hơn */}
+        {showDeleteModal &&
+          createPortal(
+            <>
+              {/* Confirmation modal backdrop */}
+              <div
+                className="fixed inset-0 bg-black/70 z-[200]"
+                onClick={() => setShowDeleteModal(false)}
+                aria-hidden="true"
+              />
+              {/* Centered confirmation modal */}
+              <div className="fixed inset-0 z-[201] flex items-center justify-center pointer-events-none">
+                <div
+                  className="pointer-events-auto w-full max-w-md mx-auto"
+                  onClick={e => e.stopPropagation()}
+                >
+                  <DeletePostModal
+                    isOpen={showDeleteModal}
+                    onClose={() => setShowDeleteModal(false)}
+                    onConfirm={handleDeletePost}
+                    loading={isDeleting}
+                  />
+                </div>
+              </div>
+            </>,
+            document.body
+          )
+        }
+      </Modal>
     </>
   )
 }

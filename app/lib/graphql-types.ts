@@ -1,6 +1,6 @@
 export interface Connection<T> {
   edges: {
-    cursor: String
+    cursor: string
     node: T
   }[]
 

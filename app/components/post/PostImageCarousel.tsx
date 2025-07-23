@@ -41,14 +41,14 @@ const PostImageCarousel = ({
 
   return (
     <div
-      className={`w-full aspect-square overflow-hidden rounded ${className}`}
+      className={`w-full max-h-[600px] overflow-hidden rounded ${className}`}
     >
       <div className="relative w-full h-full">
         <Image
           src={images[currentIndex]}
           alt={alt}
           radius="none"
-          className="w-full h-full object-cover"
+          className="w-full h-full object-contain"
         />
 
         {images.length > 1 && (

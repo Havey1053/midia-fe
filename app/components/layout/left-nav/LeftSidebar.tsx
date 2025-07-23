@@ -15,7 +15,6 @@ import {
   ChatBubbleLeftIcon as ChatBubbleLeftIconSolid,
   FireIcon as FireIconSolid,
   PhotoIcon as PhotoIconSolid,
-  Bars3Icon as Bars3IconSolid
 } from '@heroicons/react/24/solid'
 import NavigationItem from '../../ui/NavigationItem'
 import CreatePostModal from '~/routes/_main.create-post/CreatePostModal'
@@ -26,7 +25,6 @@ import {
   DropdownTrigger,
   DropdownMenu,
   DropdownItem,
-  Button
 } from '@heroui/react'
 
 const LeftSidebar = () => {

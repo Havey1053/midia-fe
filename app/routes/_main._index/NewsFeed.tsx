@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import useInfiniteScroll from 'react-infinite-scroll-hook'
 import { useDispatch, useSelector } from 'react-redux'
 import PostCard from '~/components/post/PostCard'
@@ -9,7 +8,7 @@ import type { RootState } from '~/redux/store'
 import { openModal, closeModal } from '~/redux/post-modal-slice'
 
 const NewsFeed = () => {
-  const { edges, pageInfo, loading, error, loadMore } = useNewsFeed({
+  const { edges, pageInfo, loading, loadMore } = useNewsFeed({
     first: 12
   })
   const posts = edges.map((edge) => edge.node)

@@ -4,7 +4,7 @@ import {
   useMutation,
   useQuery
 } from '@apollo/client/index.js'
-import { createContext, use, useEffect, useState } from 'react'
+import { createContext, use } from 'react'
 import { useFetcher, useNavigate } from 'react-router'
 import type { User } from '~/lib/graphql-types'
 

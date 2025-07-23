@@ -23,7 +23,6 @@ interface ImageEditModalProps {
     users: { username: string; x: number; y: number }[]
   ) => void
   onSubmit: () => void
-  attachmentIds?: string[]
 }
 
 const MAX_CHARS = 200
@@ -37,7 +36,6 @@ const ImageEditModal = ({
   onVisibilityChange,
   onTaggedUsersChange,
   onSubmit,
-  attachmentIds = []
 }: ImageEditModalProps) => {
   const { user } = useAuth()
   const [isTagging, setIsTagging] = useState(false)

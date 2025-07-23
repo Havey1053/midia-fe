@@ -58,7 +58,7 @@ const REGISTRATION_MUT = gql`
 `
 
 const SignUpForm = () => {
-  const { control, handleSubmit, formState } = useForm({
+  const { control, handleSubmit } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
       email: '',

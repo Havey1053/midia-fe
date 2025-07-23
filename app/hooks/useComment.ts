@@ -112,7 +112,7 @@ export const useCommentsByPostId = (
   after?: string
 ) => {
   const skip = !postId
-  const { data, loading, error, fetchMore } = useQuery(
+  const { data, loading, error, fetchMore, refetch } = useQuery(
     GET_COMMENTS_BY_POST_ID,
     {
       variables: { postId, first, after },
@@ -159,6 +159,7 @@ export const useCommentsByPostId = (
     pageInfo,
     isLoading: skip ? false : loading,
     error,
-    loadMoreComments
+    loadMoreComments,
+    refetchComments: refetch
   }
 }

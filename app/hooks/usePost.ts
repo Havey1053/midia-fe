@@ -59,6 +59,43 @@ export const GET_POSTS_BY_AUTHOR = gql`
     }
   }
 `
+
+export const NEWS_FEED = gql`
+  query NewsFeed($first: Int, $after: String) {
+    newsFeed(first: $first, after: $after) {
+      edges {
+        node {
+          id
+          caption
+          visibility
+          createdAt
+          totalLikes
+          totalComments
+          attachments {
+            id
+            originalLink
+          }
+          author {
+            id
+            username
+            profile {
+              avatarUrl
+            }
+          }
+        }
+        cursor
+      }
+
+      pageInfo {
+        hasNextPage
+        hasPreviousPage
+        startCursor
+        endCursor
+      }
+    }
+  }
+`
+
 export const useCreatePost = () => {
   const [createPostMutation, { loading, error }] = useMutation(CREATE_POST, {
     context: { requiresAuth: true }
@@ -135,5 +172,45 @@ export const usePostsByAuthorId = (
     error,
     loadMore,
     fetchMore
+  }
+}
+
+export const useNewsFeed = ({
+  first = 10,
+  after
+}: {
+  first?: number
+  after?: string
+}) => {
+  const { data, loading, error, fetchMore, refetch } = useQuery(NEWS_FEED, {
+    context: { requiresAuth: true },
+    variables: { first: first, after: after },
+    errorPolicy: 'all'
+  })
+
+  const postConnection = data?.newsFeed as Connection<Post>
+
+  const loadMore = () => {
+    if (
+      !postConnection?.pageInfo.hasNextPage ||
+      !postConnection?.pageInfo.endCursor
+    )
+      return
+
+    return fetchMore({
+      variables: {
+        first: first,
+        after: postConnection?.pageInfo?.endCursor
+      }
+    })
+  }
+
+  return {
+    edges: postConnection?.edges || [],
+    pageInfo: postConnection?.pageInfo,
+    loading,
+    error,
+    loadMore,
+    refetch
   }
 }

@@ -6,7 +6,15 @@ import {
   XMarkIcon,
   EllipsisHorizontalIcon
 } from '@heroicons/react/24/outline'
-import { Avatar, Modal, Textarea, Button } from '@heroui/react'
+import {
+  Avatar,
+  Modal,
+  Textarea,
+  Button,
+  useDisclosure,
+  ModalContent,
+  Image
+} from '@heroui/react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   HeartIcon as HeartSolid,
@@ -20,7 +28,7 @@ import {
   useCreateComment,
   useLikeComment,
   useUnlikeComment,
-  useCommentsByPostId,
+  useCommentsByPostId
 } from '~/hooks/useComment'
 
 interface CommentType {
@@ -32,12 +40,11 @@ interface CommentType {
     id: string
     username: string
     profile?: {
-        avatarUrl?: string | null
+      avatarUrl?: string
     }
   }
   isLiked: boolean
 }
-
 
 function formatDate(dateString: string) {
   const d = new Date(dateString)
@@ -57,7 +64,6 @@ interface PostDetailModalProps {
   thumbnailRect?: DOMRect
 }
 
-
 const PostDetailModal = ({
   isOpen,
   onClose,
@@ -67,6 +73,10 @@ const PostDetailModal = ({
   setSelectedIndex,
   thumbnailRect
 }: PostDetailModalProps) => {
+  const { onOpenChange, onClose: onModalClose } = useDisclosure({
+    isOpen,
+    onClose
+  })
   const [show, setShow] = useState(isOpen)
   const [commentContent, setCommentContent] = useState('')
   const [liked, setLiked] = useState(false)
@@ -94,15 +104,16 @@ const PostDetailModal = ({
 
   useEffect(() => {
     if (comments && comments.length > 0) {
-      setLocalComments(comments.map((c:any) => ({
-        ...c,
-        isLiked: c.isLiked ?? false
-      })))
+      setLocalComments(
+        comments.map((c: any) => ({
+          ...c,
+          isLiked: c.isLiked ?? false
+        }))
+      )
     } else if (comments && comments.length === 0) {
       setLocalComments([])
     }
-  }, [comments])
-
+  }, [])
 
   const [isBookmarked, setIsBookmarked] = useState(false)
   const [currentMediaIndex, setCurrentMediaIndex] = useState(0)
@@ -180,7 +191,8 @@ const PostDetailModal = ({
     const textarea = textareaRef.current
     if (textarea) {
       const { selectionStart: start, selectionEnd: end } = textarea
-      const updated = commentContent.slice(0, start) + emoji + commentContent.slice(end)
+      const updated =
+        commentContent.slice(0, start) + emoji + commentContent.slice(end)
       setCommentContent(updated)
       setTimeout(() => {
         textarea.focus()
@@ -263,7 +275,7 @@ const PostDetailModal = ({
   const handleLikeComment = async (commentId: string | undefined) => {
     if (!commentId) return
 
-    const commentToUpdate = localComments.find(c => c.id === commentId)
+    const commentToUpdate = localComments.find((c) => c.id === commentId)
     if (!commentToUpdate) return
 
     const isCurrentlyLiked = commentToUpdate.isLiked
@@ -274,33 +286,33 @@ const PostDetailModal = ({
           ? {
               ...c,
               isLiked: !isCurrentlyLiked,
-              totalLikes: (c.totalLikes ?? 0) + (isCurrentlyLiked ? -1 : 1),
+              totalLikes: (c.totalLikes ?? 0) + (isCurrentlyLiked ? -1 : 1)
             }
           : c
       )
-    );
+    )
 
     try {
       if (isCurrentlyLiked) {
-        await unlikeComment(commentId);
+        await unlikeComment(commentId)
       } else {
-        await likeComment(commentId);
+        await likeComment(commentId)
       }
     } catch (error) {
-      console.error('Error liking/unliking comment:', error);
+      console.error('Error liking/unliking comment:', error)
       setLocalComments((prev) =>
         prev.map((c) =>
           c.id === commentId
             ? {
                 ...c,
                 isLiked: isCurrentlyLiked,
-                totalLikes: (c.totalLikes ?? 0) + (isCurrentlyLiked ? 1 : -1),
+                totalLikes: (c.totalLikes ?? 0) + (isCurrentlyLiked ? 1 : -1)
               }
             : c
         )
-      );
+      )
     }
-  };
+  }
 
   // const handleReplyClick = (comment: { id?: string username: string }) => {
   //   if (!comment.id) return
@@ -309,16 +321,18 @@ const PostDetailModal = ({
   // }
 
   const handleCommentSubmit = async () => {
-    if (!commentContent.trim() || !post.id) return;
+    if (!commentContent.trim() || !post.id) return
 
     const input = {
       postId: post.id,
-      content: replyingTo ? `@${replyingTo.username} ${commentContent}` : commentContent,
-      parentId: replyingTo?.id || null,
-    };
+      content: replyingTo
+        ? `@${replyingTo.username} ${commentContent}`
+        : commentContent,
+      parentId: replyingTo?.id || null
+    }
 
     try {
-      const newCommentData = await createComment(input);
+      const newCommentData = await createComment(input)
 
       if (newCommentData) {
         setLocalComments((prev) => [
@@ -331,16 +345,16 @@ const PostDetailModal = ({
             totalLikes: newCommentData.totalLikes,
             isLiked: false,
             author: {
-                id: newCommentData.author.id,
-                username: newCommentData.author.username,
-                profile: {
-                    avatarUrl: newCommentData.author.profile?.avatarUrl
-                }
+              id: newCommentData.author.id,
+              username: newCommentData.author.username,
+              profile: {
+                avatarUrl: newCommentData.author.profile?.avatarUrl
+              }
             }
-          },
-        ]);
-        setCommentContent('');
-        setReplyingTo(null);
+          }
+        ])
+        setCommentContent('')
+        setReplyingTo(null)
       }
     } catch (error) {
       console.error('Error creating comment:', error)
@@ -349,10 +363,7 @@ const PostDetailModal = ({
 
   const renderComments = (commentList: CommentType[]) => (
     <div className="flex flex-col gap-4">
-      <div
-        key={post?.id || Math.random()}
-        className="flex items-start gap-3"
-      >
+      <div key={post?.id || Math.random()} className="flex items-start gap-3">
         <Avatar
           src={post?.author?.profile?.avatarUrl}
           className="h-8 w-8 rounded-full object-cover"
@@ -362,16 +373,14 @@ const PostDetailModal = ({
             <span className="font-semibold cursor-pointer hover:underline">
               {post?.author?.username}
             </span>
-            <span>
-              {post?.caption}
-            </span>
+            <span>{post?.caption}</span>
           </p>
         </div>
       </div>
       {commentList.map((c) => (
         <div key={c.id || Math.random()} className="flex items-start gap-3">
           <Avatar
-            src={c.author?.profile?.avatarUrl||""}
+            src={c.author?.profile?.avatarUrl}
             alt={c.author?.username}
             className="h-8 w-8 rounded-full overflow-hidden"
           />
@@ -379,21 +388,21 @@ const PostDetailModal = ({
             <p className="text-sm text-gray-900 dark:text-white break-words">
               <span className="font-semibold cursor-pointer hover:underline">
                 {c.author?.username}
-              </span>{" "}
+              </span>{' '}
               <span>{c.content}</span>
             </p>
             <div className="mt-1 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
               <div className="flex items-center gap-4">
                 <span>{formatDate(c.createdAt)}</span>
-                <button
-                    className="hover:underline"
-                    onClick={() => {}}
-                >
-                    Reply
+                <button className="hover:underline" onClick={() => {}}>
+                  Reply
                 </button>
                 <span>{c.totalLikes ?? 0} Likes</span>
               </div>
-              <button onClick={() => handleLikeComment(c.id)} className="flex items-center">
+              <button
+                onClick={() => handleLikeComment(c.id)}
+                className="flex items-center"
+              >
                 {c.isLiked ? (
                   <HeartSolid className="w-4 h-4 text-red-500" />
                 ) : (
@@ -417,278 +426,287 @@ const PostDetailModal = ({
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
-      className="fixed inset-0 z-[100] flex items-center justify-center p-0"
-      backdrop="transparent"
+      onOpenChange={onOpenChange}
+      onClose={onModalClose}
+      placement="center"
+      scrollBehavior="normal"
+      size="5xl"
+      hideCloseButton
+      radius="sm"
     >
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.2 }}
-        className="fixed inset-0 bg-black/60 z-[90]"
-        onClick={onClose}
-        role="presentation"
-        aria-hidden="true"
-      />
-
-      <div className="min-h-screen w-full text-center">
-        <div
-          className={`fixed left-6 top-1/2 -translate-y-1/2 z-[110] transition-all duration-300 ${isOpen ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-5'}`}
-        >
-          <button
-            className="bg-white dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-black dark:text-white rounded-full p-1.5 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed shadow cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-            onClick={() => {
-              setSelectedIndex(selectedIndex - 1)
-            }}
-            disabled={selectedIndex === 0}
-            aria-label="Bài trước"
-          >
-            <ChevronLeftIcon className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </div>
-
-        <div
-          className={`fixed right-6 top-1/2 -translate-y-1/2 z-[110] transition-all duration-300 ${isOpen ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-5'}`}
-        >
-          <button
-            className="bg-white dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-black dark:text-white rounded-full p-1.5 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed shadow cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-            onClick={() => {
-              setSelectedIndex(selectedIndex + 1)
-            }}
-            disabled={selectedIndex === posts.length - 1}
-            aria-label="Bài kế tiếp"
-          >
-            <ChevronRightIcon className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </div>
-
-        <div
-          className={`fixed top-4 right-4 z-[100] transition-all duration-300 ${isOpen ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-5'}`}
-        >
-          <button
-            className="bg-white dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-black dark:text-white rounded-full p-1.5 transition-all duration-300 shadow cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-            onClick={onClose}
-            aria-label="Đóng"
-          >
-            <XMarkIcon className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="flex justify-center items-center h-full min-h-screen">
-          <div
-            className={`w-full max-w-[80vw] h-[90vh] min-h-[400px] overflow-hidden text-left bg-white dark:bg-black shadow-xl rounded-lg z-[100] transform transition-all duration-300 ${isOpen ? 'opacity-100' : 'opacity-0'}`}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex h-full min-h-[400px] flex-col md:flex-row">
+      <ModalContent className="bg-white dark:bg-neutral-950 overflow-hidden">
+        {(onClose) => (
+          <>
+            <div className="w-full h-full text-center max-h-[90vh] min-h-[400px] overflow-y-auto">
               <div
-                className="relative w-full md:w-1/2 h-[300px] md:h-full bg-gray-50 dark:bg-black flex items-center justify-center overflow-hidden"
-                onTouchStart={handleTouchStart}
-                onTouchEnd={handleTouchEnd}
+                className={`fixed left-6 top-1/2 -translate-y-1/2 z-[110] transition-all duration-300 ${isOpen ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-5'}`}
               >
-                <motion.div
-                  className="flex w-full h-full"
-                  style={{
-                    transform: `translateX(-${currentMediaIndex * 100}%)`,
-                    transition: 'transform 0.4s cubic-bezier(0.4,0,0.2,1)'
+                <button
+                  className="bg-white dark:bg-neutral-800 hover:bg-gray-200 dark:hover:bg-neutral-700 text-black dark:text-white rounded-full p-1.5 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed shadow cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                  onClick={() => {
+                    setSelectedIndex(selectedIndex - 1)
                   }}
+                  disabled={selectedIndex === 0}
+                  aria-label="Bài trước"
                 >
-                  {mediaList.map((url: string, idx: number) => (
-                    <div
-                      key={idx}
-                      className="w-full h-full flex-shrink-0 flex items-center justify-center"
-                    >
-                      {/\.(mp4|webm|ogg|mov|avi|wmv|flv|mkv)$/i.test(url) ? (
-                        <video
-                          src={url}
-                          controls
-                          className="w-full h-full object-cover bg-black"
-                        />
-                      ) : (
-                        <img
-                          src={url}
-                          alt="media"
-                          className="w-full h-full object-cover bg-black"
-                          draggable={false}
-                        />
-                      )}
-                    </div>
-                  ))}
-                </motion.div>
-                <button
-                  onClick={handlePrevMedia}
-                  className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-black rounded-full w-9 h-9 flex items-center justify-center shadow-lg opacity-80 hover:opacity-100 transition-all duration-200 z-20 border border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
-                  aria-label="Ảnh trước"
-                  disabled={currentMediaIndex === 0}
-                >
-                  <ChevronLeftIcon className="h-5 w-5" />
+                  <ChevronLeftIcon className="h-5 w-5" aria-hidden="true" />
                 </button>
-                <button
-                  onClick={handleNextMedia}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-black rounded-full w-9 h-9 flex items-center justify-center shadow-lg opacity-80 hover:opacity-100 transition-all duration-200 z-20 border border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
-                  aria-label="Ảnh tiếp theo"
-                  disabled={currentMediaIndex === mediaList.length - 1}
-                >
-                  <ChevronRightIcon className="h-5 w-5" />
-                </button>
-                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-20">
-                  {mediaList.map((_, index: number) => (
-                    <button
-                      key={index}
-                      onClick={() => setCurrentMediaIndex(index)}
-                      className={`w-2 h-2 rounded-full border-none transition-all duration-200 focus:outline-none ${
-                        index === currentMediaIndex
-                          ? 'bg-white shadow-[0_0_2px_rgba(0,0,0,0.15)]'
-                          : 'bg-gray-300'
-                      }`}
-                      aria-label={`Chuyển đến ảnh ${index + 1}`}
-                      style={{ outline: 'none' }}
-                    />
-                  ))}
-                </div>
               </div>
 
-              <div className="w-full md:w-1/2 flex flex-col border-l border-gray-200 dark:border-gray-800">
-                <div className="flex items-center gap-3 p-4 border-b border-gray-200 dark:border-gray-800 justify-between relative">
-                  <div className="flex items-center gap-3">
-                    <Avatar
-                      src={post?.author?.profile?.avatarUrl}
-                      className="h-8 w-8 rounded-full object-cover"
-                    />
-                    <span className="font-semibold font-['Helvetica'] text-gray-900 dark:text-white">
-                      {post?.author?.username}
-                    </span>
-                  </div>
-                  <button
-                    id="post-option-btn"
-                    className="bg-white text-black dark:bg-black dark:text-white p-1.5 rounded-full cursor-pointer"
-                    onClick={() => setShowOptions((v) => !v)}
-                    aria-label="Tùy chọn bài viết"
-                  >
-                    <EllipsisHorizontalIcon
-                      className="h-5 w-5"
-                      aria-hidden="true"
-                    />
-                  </button>
-                  <AnimatePresence>
-                    {showOptions && (
-                      <motion.div
-                        id="post-option-popup"
-                        className="absolute right-0 top-12 z-[300] bg-white text-white dark:bg-black p-4 min-w-[220px] flex flex-col gap-2"
-                        initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                        transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <Button
-                          className="w-full text-left px-4 py-2 rounded hover:bg-gray-100 dark:hover:bg-white-100 text-blue-400 font-semibold"
-                          onPress={() => {
-                            setShowOptions(false)
-                            handleOption('update')
-                          }}
-                          variant="light"
-                        >
-                          Update
-                        </Button>
-                        <Button
-                          className="w-full text-left px-4 py-2 rounded hover:bg-gray-100 dark:hover:bg-white-800 text-red-400 font-semibold"
-                          onPress={() => {
-                            setShowOptions(false)
-                            handleOption('delete')
-                          }}
-                          variant="light"
-                        >
-                          Delete
-                        </Button>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-
-                <div
-                  className="flex-1 overflow-y-auto p-4 border-b border-gray-200 dark:border-gray-800 space-y-4"
-                  tabIndex={0}
-                  role="region"
-                  aria-label="Comments section"
+              <div
+                className={`fixed right-6 top-1/2 -translate-y-1/2 z-[110] transition-all duration-300 ${isOpen ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-5'}`}
+              >
+                <button
+                  className="bg-white dark:bg-neutral-800 hover:bg-gray-200 dark:hover:bg-neutral-700 text-black dark:text-white rounded-full p-1.5 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed shadow cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                  onClick={() => {
+                    setSelectedIndex(selectedIndex + 1)
+                  }}
+                  disabled={selectedIndex === posts.length - 1}
+                  aria-label="Bài kế tiếp"
                 >
-                  {commentsLoading && <p className="text-center text-gray-500">Loading comments...</p>}
-                  {commentsError && <p className="text-center text-red-500">Error loading comments: {commentsError.message}</p>}
-                  {!commentsLoading && !commentsError && localComments.length === 0 && (
-                    <p className="text-center text-gray-500">No comments yet. Be the first to comment!</p>
-                  )}
-                  {renderComments(localComments)}
-                </div>
+                  <ChevronRightIcon className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </div>
 
-                <div className="p-4">
-                  <div className="flex justify-between items-center text-sm text-gray-500 dark:text-gray-300 mb-4 font-['Helvetica']">
-                    <div className="flex items-center gap-2">
-                      <span
-                        onClick={handlePostLike}
-                        className="cursor-pointer hover:scale-110 active:scale-95 transition-transform"
-                      >
-                        {liked ? (
-                          <HeartSolid className="w-7 h-7 text-red-500" />
-                        ) : (
-                          <HeartOutline className="w-7 h-7 hover:text-red-500" />
-                        )}
-                      </span>
-                      <span>{likeCount} likes</span>
+              <div
+                className={`fixed top-4 right-4 z-[100] transition-all duration-300 ${isOpen ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-5'}`}
+              >
+                <button
+                  className="bg-white dark:bg-neutral-800 hover:bg-gray-200 dark:hover:bg-neutral-700 text-black dark:text-white rounded-full p-1.5 transition-all duration-300 shadow cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                  onClick={onClose}
+                  aria-label="Đóng"
+                >
+                  <XMarkIcon className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="flex justify-center items-center h-full w-full">
+                <div className="flex h-full flex-col md:flex-row">
+                  <div
+                    className="relative w-full h-[300px] md:h-full bg-gray-50 dark:bg-black flex items-center justify-center overflow-hidden"
+                    onTouchStart={handleTouchStart}
+                    onTouchEnd={handleTouchEnd}
+                  >
+                    <motion.div
+                      className="flex w-full h-full"
+                      style={{
+                        transform: `translateX(-${currentMediaIndex * 100}%)`,
+                        transition: 'transform 0.4s cubic-bezier(0.4,0,0.2,1)'
+                      }}
+                    >
+                      {mediaList.map((url: string) => (
+                        <div
+                          key={url}
+                          className="relative w-full h-full flex-shrink-0 flex items-center justify-center"
+                        >
+                          {/\.(mp4|webm|ogg|mov|avi|wmv|flv|mkv)$/i.test(
+                            url
+                          ) ? (
+                            <video
+                              src={url}
+                              controls
+                              className="w-full h-full object-cover bg-black"
+                            />
+                          ) : (
+                            <Image
+                              src={url}
+                              alt="media"
+                              className="w-full h-full object-cover select-none"
+                              loading="lazy"
+                              radius="none"
+                              height={800}
+                              draggable={false}
+                            />
+                          )}
+                        </div>
+                      ))}
+                    </motion.div>
+                    <button
+                      onClick={handlePrevMedia}
+                      className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-black rounded-full w-9 h-9 flex items-center justify-center shadow-lg opacity-80 hover:opacity-100 transition-all duration-200 z-20 border border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                      aria-label="Ảnh trước"
+                      disabled={currentMediaIndex === 0}
+                    >
+                      <ChevronLeftIcon className="h-5 w-5" />
+                    </button>
+                    <button
+                      onClick={handleNextMedia}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-black rounded-full w-9 h-9 flex items-center justify-center shadow-lg opacity-80 hover:opacity-100 transition-all duration-200 z-20 border border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                      aria-label="Ảnh tiếp theo"
+                      disabled={currentMediaIndex === mediaList.length - 1}
+                    >
+                      <ChevronRightIcon className="h-5 w-5" />
+                    </button>
+                    <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-20">
+                      {mediaList.map((_, index: number) => (
+                        <button
+                          key={index}
+                          onClick={() => setCurrentMediaIndex(index)}
+                          className={`w-2 h-2 rounded-full border-none transition-all duration-200 focus:outline-none ${
+                            index === currentMediaIndex
+                              ? 'bg-white shadow-[0_0_2px_rgba(0,0,0,0.15)]'
+                              : 'bg-gray-300'
+                          }`}
+                          aria-label={`Chuyển đến ảnh ${index + 1}`}
+                          style={{ outline: 'none' }}
+                        />
+                      ))}
                     </div>
-                    <span>{formatDate(post.createdAt)}</span>
                   </div>
 
-                  <div className="flex items-center gap-2 border-t border-gray-200 dark:border-gray-800 pt-4 relative">
-                    <button
-                      type="button"
-                      className="p-1 hover:text-gray-600 dark:hover:text-gray-200 text-gray-600 dark:text-gray-300"
-                      aria-label="Chọn emoji"
-                    >
-                      <EmojiPicker onEmojiSelect={handleEmojiSelect} />
-                    </button>
-                    <Textarea
-                      ref={textareaRef}
-                      placeholder={
-                        replyingTo
-                          ? `Reply to @${replyingTo.username}...`
-                          : 'Add a comment…'
-                      }
-                      variant="flat"
-                      size="sm"
-                      value={commentContent}
-                      onValueChange={setCommentContent}
-                      minRows={1}
-                      maxRows={3}
-                      classNames={{
-                        input: 'text-sm',
-                        inputWrapper: '!bg-transparent !shadow-none px-0'
-                      }}
-                    />
-                    {commentContent.trim() && (
+                  <div className="w-full md:w-1/2 flex flex-col border-l border-gray-200 dark:border-gray-800">
+                    <div className="flex items-center gap-3 p-4 border-b border-gray-200 dark:border-gray-800 justify-between relative">
+                      <div className="flex items-center gap-3">
+                        <Avatar
+                          src={post?.author?.profile?.avatarUrl}
+                          className="h-8 w-8 rounded-full object-cover"
+                        />
+                        <span className="font-semibold font-['Helvetica'] text-gray-900 dark:text-white">
+                          {post?.author?.username}
+                        </span>
+                      </div>
                       <button
-                        onClick={handleCommentSubmit}
-                        className="text-blue-500 text-sm font-semibold cursor-pointer hover:text-blue-600 dark:hover:text-blue-400 disabled:opacity-50"
+                        id="post-option-btn"
+                        className="bg-white text-black dark:bg-black dark:text-white p-1.5 rounded-full cursor-pointer"
+                        onClick={() => setShowOptions((v) => !v)}
+                        aria-label="Tùy chọn bài viết"
                       >
-                        Post
+                        <EllipsisHorizontalIcon
+                          className="h-5 w-5"
+                          aria-hidden="true"
+                        />
                       </button>
-                    )}
-                    <span
-                      onClick={() => setIsBookmarked(!isBookmarked)}
-                      className="cursor-pointer hover:scale-110 active:scale-95 transition-transform"
+                      <AnimatePresence>
+                        {showOptions && (
+                          <motion.div
+                            id="post-option-popup"
+                            className="absolute right-0 top-12 z-[300] bg-white text-white dark:bg-black p-4 min-w-[220px] flex flex-col gap-2"
+                            initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.95, y: 10 }}
+                            transition={{
+                              duration: 0.18,
+                              ease: [0.4, 0, 0.2, 1]
+                            }}
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <Button
+                              className="w-full text-left px-4 py-2 rounded hover:bg-gray-100 dark:hover:bg-white-100 text-blue-400 font-semibold"
+                              onPress={() => {
+                                setShowOptions(false)
+                                handleOption('update')
+                              }}
+                              variant="light"
+                            >
+                              Update
+                            </Button>
+                            <Button
+                              className="w-full text-left px-4 py-2 rounded hover:bg-gray-100 dark:hover:bg-white-800 text-red-400 font-semibold"
+                              onPress={() => {
+                                setShowOptions(false)
+                                handleOption('delete')
+                              }}
+                              variant="light"
+                            >
+                              Delete
+                            </Button>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+
+                    <div
+                      className="flex-1 overflow-y-auto p-4 border-b border-gray-200 dark:border-gray-800 space-y-4"
+                      tabIndex={0}
+                      role="region"
+                      aria-label="Comments section"
                     >
-                      {isBookmarked ? (
-                        <BookmarkSolid className="w-7 h-7 text-yellow-500" />
-                      ) : (
-                        <BookmarkIcon className="w-7 h-7 hover:text-yellow-500" />
+                      {commentsLoading && (
+                        <p className="text-center text-gray-500">
+                          Loading comments...
+                        </p>
                       )}
-                    </span>
+                      {commentsError && (
+                        <p className="text-center text-red-500">
+                          Error loading comments: {commentsError.message}
+                        </p>
+                      )}
+                      {!commentsLoading &&
+                        !commentsError &&
+                        localComments.length === 0 && (
+                          <p className="text-center text-gray-500">
+                            No comments yet. Be the first to comment!
+                          </p>
+                        )}
+                      {renderComments(localComments)}
+                    </div>
+
+                    <div className="p-4">
+                      <div className="flex justify-between items-center text-sm text-gray-500 dark:text-gray-300 mb-4 font-['Helvetica']">
+                        <div className="flex items-center gap-2">
+                          <span
+                            onClick={handlePostLike}
+                            className="cursor-pointer hover:scale-110 active:scale-95 transition-transform"
+                          >
+                            {liked ? (
+                              <HeartSolid className="w-7 h-7 text-red-500" />
+                            ) : (
+                              <HeartOutline className="w-7 h-7 hover:text-red-500" />
+                            )}
+                          </span>
+                          <span>{likeCount} likes</span>
+                        </div>
+                        <span>{formatDate(post.createdAt)}</span>
+                      </div>
+
+                      <div className="flex items-center gap-2 border-t border-gray-200 dark:border-gray-800 pt-4 relative">
+                        <EmojiPicker onEmojiSelect={handleEmojiSelect} />
+
+                        <Textarea
+                          ref={textareaRef}
+                          placeholder={
+                            replyingTo
+                              ? `Reply to @${replyingTo.username}...`
+                              : 'Add a comment…'
+                          }
+                          variant="flat"
+                          size="sm"
+                          value={commentContent}
+                          onValueChange={setCommentContent}
+                          minRows={1}
+                          maxRows={3}
+                          classNames={{
+                            input: 'text-sm',
+                            inputWrapper: '!bg-transparent !shadow-none px-0'
+                          }}
+                        />
+                        {commentContent.trim() && (
+                          <button
+                            onClick={handleCommentSubmit}
+                            className="text-blue-500 text-sm font-semibold cursor-pointer hover:text-blue-600 dark:hover:text-blue-400 disabled:opacity-50"
+                          >
+                            Post
+                          </button>
+                        )}
+                        <span
+                          onClick={() => setIsBookmarked(!isBookmarked)}
+                          className="cursor-pointer hover:scale-110 active:scale-95 transition-transform"
+                        >
+                          {isBookmarked ? (
+                            <BookmarkSolid className="w-7 h-7 text-yellow-500" />
+                          ) : (
+                            <BookmarkIcon className="w-7 h-7 hover:text-yellow-500" />
+                          )}
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
+          </>
+        )}
+      </ModalContent>
     </Modal>
   )
 }

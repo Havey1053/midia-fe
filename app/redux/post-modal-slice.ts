@@ -1,14 +1,13 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
-import type { Post } from '~/lib/graphql-types'
 
 interface PostModalState {
   isOpen: boolean
-  selectedIndex: number
+  selectedIndex: number | null
 }
 
 const initialState: PostModalState = {
   isOpen: false,
-  selectedIndex: 0
+  selectedIndex: null
 }
 
 export const postModalSlice = createSlice({
@@ -21,9 +20,13 @@ export const postModalSlice = createSlice({
     },
     closeModal: (state) => {
       state.isOpen = false
+      state.selectedIndex = null
     },
-    setSelectedIndex: (state, action: PayloadAction<number>) => {
-      state.selectedIndex = action.payload
+    setSelectedIndex: (
+      state,
+      action: PayloadAction<{ selectedIndex: number | null }>
+    ) => {
+      state.selectedIndex = action.payload.selectedIndex
     }
   }
 })

@@ -13,6 +13,7 @@ import {
 import type { Post } from '~/lib/graphql-types'
 import PostDetailModal from '~/components/post/PostDetailModal'
 import type { RootState } from '~/redux/store'
+import Loading from '~/components/ui/Loading'
 
 export const meta: MetaFunction = () => {
   return [{ title: 'Midia' }]
@@ -36,7 +37,7 @@ const UserPosts = () => {
   const posts = edges.map((edge) => edge.node)
   const hasNextPage = pageInfo?.hasNextPage
 
-  const [infiniteRef, { rootRef }] = useInfiniteScroll({
+  const [infiniteRef] = useInfiniteScroll({
     loading: isLoading,
     hasNextPage,
     onLoadMore: loadMore,
@@ -52,25 +53,28 @@ const UserPosts = () => {
   }
 
   const setSelectedPostIndex = (idx: number) => {
-    dispatch(setSelectedIndex(idx))
+    dispatch(setSelectedIndex({ selectedIndex: idx }))
   }
+
+  if (isLoading) return <Loading />
 
   return (
     <>
       <ProfileGrid
-        ref={rootRef}
         posts={posts}
         message="No posts yet"
         onPostClick={handlePostClick}
       />
-      <PostDetailModal
-        isOpen={isModalOpen}
-        onClose={handleCloseModal}
-        post={posts[selectedPostIndex]}
-        posts={posts}
-        selectedIndex={selectedPostIndex}
-        setSelectedIndex={setSelectedPostIndex}
-      />
+      {selectedPostIndex !== null && (
+        <PostDetailModal
+          isOpen={isModalOpen}
+          onClose={handleCloseModal}
+          post={posts[selectedPostIndex]}
+          posts={posts}
+          selectedIndex={selectedPostIndex}
+          setSelectedIndex={setSelectedPostIndex}
+        />
+      )}
     </>
   )
 }

@@ -22,7 +22,11 @@ import {
 } from '@heroicons/react/24/solid'
 import { HeartIcon as HeartOutline } from '@heroicons/react/24/outline'
 import EmojiPicker from '../ui/EmojiPicker'
-import type { Post as PostType, Attachment } from '~/lib/graphql-types'
+import type {
+  Post as PostType,
+  Attachment,
+  CommentType
+} from '~/lib/graphql-types'
 
 import {
   useCreateComment,
@@ -30,22 +34,6 @@ import {
   useUnlikeComment,
   useCommentsByPostId
 } from '~/hooks/useComment'
-
-interface CommentType {
-  id: string
-  content: string
-  createdAt: string
-  totalLikes: number
-  author: {
-    id: string
-    username: string
-    profile?: {
-      avatarUrl?: string
-    }
-  }
-  isLiked: boolean
-}
-
 function formatDate(dateString: string) {
   const d = new Date(dateString)
   const day = String(d.getDate()).padStart(2, '0')
@@ -81,14 +69,35 @@ const PostDetailModal = ({
   const [commentContent, setCommentContent] = useState('')
   const [liked, setLiked] = useState(false)
   const [likeCount, setLikeCount] = useState(post?.totalLikes || 0)
-  const textareaRef = useRef<HTMLTextAreaElement>(null)
-  const imageRef = useRef<HTMLImageElement>(null)
-  const emojiPickerRef = useRef<HTMLDivElement>(null)
+  const [isBookmarked, setIsBookmarked] = useState(false)
+  const [currentMediaIndex, setCurrentMediaIndex] = useState(0)
+  const [showOptions, setShowOptions] = useState(false)
   const [replyingTo, setReplyingTo] = useState<{
     id: string
     username: string
   } | null>(null)
 
+  const [localCommentLikes, setLocalCommentLikes] = useState<{
+    [key: string]: boolean
+  }>({})
+
+  useEffect(() => {
+    if (comments) {
+      const initialLikes: { [key: string]: boolean } = {}
+      comments.forEach((comment: CommentType) => {
+        initialLikes[comment.id] = false
+      })
+      setLocalCommentLikes(initialLikes)
+    }
+  }, [])
+
+  // Refs
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const imageRef = useRef<HTMLImageElement>(null)
+  const touchStartX = useRef<number | null>(null)
+  const emojiPickerRef = useRef<HTMLDivElement>(null)
+
+  // Hooks
   const { createComment } = useCreateComment()
   const { likeComment } = useLikeComment()
   const { unlikeComment } = useUnlikeComment()
@@ -97,28 +106,10 @@ const PostDetailModal = ({
     comments,
     isLoading: commentsLoading,
     error: commentsError,
-    loadMoreComments
+    refetchComments
   } = useCommentsByPostId(post?.id)
 
-  const [localComments, setLocalComments] = useState<CommentType[]>([])
-
-  useEffect(() => {
-    if (comments && comments.length > 0) {
-      setLocalComments(
-        comments.map((c: any) => ({
-          ...c,
-          isLiked: c.isLiked ?? false
-        }))
-      )
-    } else if (comments && comments.length === 0) {
-      setLocalComments([])
-    }
-  }, [])
-
-  const [isBookmarked, setIsBookmarked] = useState(false)
-  const [currentMediaIndex, setCurrentMediaIndex] = useState(0)
-  const [showOptions, setShowOptions] = useState(false)
-
+  // Media handling
   const mediaList: string[] = Array.isArray(post?.attachments)
     ? post.attachments.flatMap((att: Attachment) => {
         if (
@@ -131,10 +122,12 @@ const PostDetailModal = ({
       })
     : []
 
+  // Media navigation
   const handlePrevMedia = () => setCurrentMediaIndex((i) => Math.max(i - 1, 0))
   const handleNextMedia = () =>
     setCurrentMediaIndex((i) => Math.min(i + 1, mediaList.length - 1))
-  const touchStartX = useRef<number | null>(null)
+
+  // Touch handling
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX
   }
@@ -187,6 +180,62 @@ const PostDetailModal = ({
     }
   }, [isOpen, thumbnailRect])
 
+  // Post actions
+  const handlePostLike = () => {
+    setLiked(!liked)
+    setLikeCount((prev) => (liked ? prev - 1 : prev + 1))
+  }
+
+  // Comment actions
+  const handleLikeComment = async (commentId: string) => {
+    if (!commentId) return
+
+    const comment = comments?.find((c: any) => c.id === commentId)
+    if (!comment) return
+
+    try {
+      if (comment.isLiked) {
+        await unlikeComment(commentId)
+      } else {
+        await likeComment(commentId)
+        setLocalCommentLikes((prevLikes) => ({
+          ...prevLikes,
+          [commentId]: !prevLikes[commentId]
+        }))
+      }
+      refetchComments()
+    } catch (error) {
+      console.error('Error liking/unliking comment:', error)
+    }
+  }
+
+  const handleCommentSubmit = async () => {
+    if (!commentContent.trim() || !post.id) return
+
+    const input = {
+      postId: post.id,
+      content: replyingTo
+        ? `@${replyingTo.username} ${commentContent}`
+        : commentContent,
+      parentId: replyingTo?.id || null
+    }
+
+    try {
+      await createComment(input)
+      await refetchComments()
+      setCommentContent('')
+      setReplyingTo(null)
+    } catch (error) {
+      console.error('Error creating comment:', error)
+    }
+  }
+
+  const handleReplyClick = (comment: CommentType) => {
+    setReplyingTo({ id: comment.id, username: comment.author.username })
+    textareaRef.current?.focus()
+  }
+
+  // Emoji handling
   const handleEmojiSelect = (emoji: string) => {
     const textarea = textareaRef.current
     if (textarea) {
@@ -203,6 +252,21 @@ const PostDetailModal = ({
     }
   }
 
+  // Effects
+  useEffect(() => {
+    document.body.style.overflow = isOpen ? 'hidden' : ''
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [isOpen])
+
+  useEffect(() => {
+    if (isOpen) {
+      setTimeout(() => textareaRef.current?.focus(), 100)
+    }
+  }, [isOpen])
+
+  // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!isOpen) return
@@ -231,7 +295,8 @@ const PostDetailModal = ({
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [isOpen, selectedIndex, posts.length, setSelectedIndex, onClose])
 
-  useEffect(() => {
+  // Click outside handling
+    useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
         emojiPickerRef.current &&
@@ -262,160 +327,83 @@ const PostDetailModal = ({
 
   if (!show) return null
 
-  const handlePostLike = () => {
-    if (!liked) {
-      setLiked(true)
-      setLikeCount(likeCount + 1)
-    } else {
-      setLiked(false)
-      setLikeCount(likeCount - 1)
+  // Render comments
+  const renderComments = () => {
+    if (commentsLoading) {
+      return <p className="text-center text-gray-500">Loading comments...</p>
     }
-  }
 
-  const handleLikeComment = async (commentId: string | undefined) => {
-    if (!commentId) return
+    if (commentsError) {
+      return <p className="text-center text-red-500">Error loading comments</p>
+    }
 
-    const commentToUpdate = localComments.find((c) => c.id === commentId)
-    if (!commentToUpdate) return
-
-    const isCurrentlyLiked = commentToUpdate.isLiked
-
-    setLocalComments((prev) =>
-      prev.map((c) =>
-        c.id === commentId
-          ? {
-              ...c,
-              isLiked: !isCurrentlyLiked,
-              totalLikes: (c.totalLikes ?? 0) + (isCurrentlyLiked ? -1 : 1)
-            }
-          : c
-      )
-    )
-
-    try {
-      if (isCurrentlyLiked) {
-        await unlikeComment(commentId)
-      } else {
-        await likeComment(commentId)
-      }
-    } catch (error) {
-      console.error('Error liking/unliking comment:', error)
-      setLocalComments((prev) =>
-        prev.map((c) =>
-          c.id === commentId
-            ? {
-                ...c,
-                isLiked: isCurrentlyLiked,
-                totalLikes: (c.totalLikes ?? 0) + (isCurrentlyLiked ? 1 : -1)
-              }
-            : c
-        )
+    if (!comments || comments.length === 0) {
+      return (
+        <p className="text-center text-gray-500">
+          No comments yet. Be the first to comment!
+        </p>
       )
     }
-  }
-
-  // const handleReplyClick = (comment: { id?: string username: string }) => {
-  //   if (!comment.id) return
-  //   setReplyingTo({ id: comment.id, username: comment.username })
-  //   textareaRef.current?.focus()
-  // }
-
-  const handleCommentSubmit = async () => {
-    if (!commentContent.trim() || !post.id) return
-
-    const input = {
-      postId: post.id,
-      content: replyingTo
-        ? `@${replyingTo.username} ${commentContent}`
-        : commentContent,
-      parentId: replyingTo?.id || null
-    }
-
-    try {
-      const newCommentData = await createComment(input)
-
-      if (newCommentData) {
-        setLocalComments((prev) => [
-          ...prev,
-          {
-            id: newCommentData.id,
-            username: newCommentData.author.username,
-            content: newCommentData.content,
-            createdAt: newCommentData.createdAt,
-            totalLikes: newCommentData.totalLikes,
-            isLiked: false,
-            author: {
-              id: newCommentData.author.id,
-              username: newCommentData.author.username,
-              profile: {
-                avatarUrl: newCommentData.author.profile?.avatarUrl
-              }
-            }
-          }
-        ])
-        setCommentContent('')
-        setReplyingTo(null)
-      }
-    } catch (error) {
-      console.error('Error creating comment:', error)
-    }
-  }
-
-  const renderComments = (commentList: CommentType[]) => (
-    <div className="flex flex-col gap-4">
+    return (
+      <div className="flex flex-col gap-4">
       <div key={post?.id || Math.random()} className="flex items-start gap-3">
-        <Avatar
-          src={post?.author?.profile?.avatarUrl}
-          className="h-8 w-8 rounded-full object-cover"
-        />
-        <div className="flex-1 min-w-0">
-          <p className="text-sm text-gray-900 dark:text-gray-100 break-words">
-            <span className="font-semibold cursor-pointer hover:underline">
-              {post?.author?.username}
-            </span>
-            <span>{post?.caption}</span>
-          </p>
-        </div>
-      </div>
-      {commentList.map((c) => (
-        <div key={c.id || Math.random()} className="flex items-start gap-3">
           <Avatar
-            src={c.author?.profile?.avatarUrl}
-            alt={c.author?.username}
-            className="h-8 w-8 rounded-full overflow-hidden"
+            src={post?.author?.profile?.avatarUrl}
+            className="h-8 w-8 rounded-full object-cover"
           />
-          <div className="flex-1">
-            <p className="text-sm text-gray-900 dark:text-white break-words">
+          <div className="flex-1 min-w-0">
+            <p className="text-sm text-gray-900 dark:text-gray-100 break-words">
               <span className="font-semibold cursor-pointer hover:underline">
-                {c.author?.username}
-              </span>{' '}
-              <span>{c.content}</span>
+                {post?.author?.username}
+              </span>
+              <span className="ml-2">{post?.caption}</span>
             </p>
-            <div className="mt-1 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
-              <div className="flex items-center gap-4">
-                <span>{formatDate(c.createdAt)}</span>
-                <button className="hover:underline" onClick={() => {}}>
-                  Reply
-                </button>
-                <span>{c.totalLikes ?? 0} Likes</span>
-              </div>
-              <button
-                onClick={() => handleLikeComment(c.id)}
-                className="flex items-center"
-              >
-                {c.isLiked ? (
-                  <HeartSolid className="w-4 h-4 text-red-500" />
-                ) : (
-                  <HeartOutline className="w-4 h-4" />
-                )}
-              </button>
-            </div>
           </div>
         </div>
-      ))}
-    </div>
-  )
 
+        {comments.map((comment: CommentType) => (
+          <div key={comment.id} className="flex items-start gap-3">
+            <Avatar
+              src={comment.author?.profile?.avatarUrl || ''}
+              alt={comment.author?.username}
+              className="h-8 w-8 rounded-full overflow-hidden"
+            />
+            <div className="flex-1">
+              <p className="text-left text-sm text-gray-900 dark:text-white break-words">
+                <span className="font-semibold cursor-pointer hover:underline">
+                  {comment.author?.username}
+                </span>
+                <span className="ml-2 me-2">{comment.content}</span>
+              </p>
+              <div className="mt-1 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+                <div className="flex items-center gap-4">
+                  <span>{formatDate(comment.createdAt)}</span>
+                  <button
+                    className="hover:underline"
+                    onClick={() => handleReplyClick(comment)}
+                  >
+                    Reply
+                  </button>
+                  <span>{comment.totalLikes || 0} Likes</span>
+                </div>
+                <button
+                  onClick={() => handleLikeComment(comment.id)}
+                  className="flex items-center hover:scale-110 transition-transform"
+                >
+                  {localCommentLikes[comment.id] ? (
+                    <HeartSolid className="w-4 h-4 text-red-500" />
+                  ) : (
+                    <HeartOutline className="w-4 h-4 hover:text-red-500" />
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    )
+  }
+  
   const handleOption = (action: 'update' | 'delete') => {
     setShowOptions(false)
     if (action === 'update') {
@@ -482,18 +470,18 @@ const PostDetailModal = ({
 
               <div className="flex justify-center items-center h-full w-full">
                 <div className="flex h-full flex-col md:flex-row">
-                  <div
-                    className="relative w-full h-[300px] md:h-full bg-gray-50 dark:bg-black flex items-center justify-center overflow-hidden"
-                    onTouchStart={handleTouchStart}
-                    onTouchEnd={handleTouchEnd}
-                  >
-                    <motion.div
-                      className="flex w-full h-full"
-                      style={{
-                        transform: `translateX(-${currentMediaIndex * 100}%)`,
-                        transition: 'transform 0.4s cubic-bezier(0.4,0,0.2,1)'
-                      }}
-                    >
+            <div
+                    className="relative w-full h-full md:h-full bg-gray-50 dark:bg-black flex items-center justify-center overflow-hidden"
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+            >
+              <motion.div
+                className="flex w-full h-full"
+                style={{
+                  transform: `translateX(-${currentMediaIndex * 100}%)`,
+                  transition: 'transform 0.4s cubic-bezier(0.4,0,0.2,1)'
+                }}
+              >
                       {mediaList.map((url: string) => (
                         <div
                           key={url}
@@ -518,9 +506,9 @@ const PostDetailModal = ({
                               draggable={false}
                             />
                           )}
-                        </div>
-                      ))}
-                    </motion.div>
+                  </div>
+                ))}
+              </motion.div>
                     <button
                       onClick={handlePrevMedia}
                       className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-black rounded-full w-9 h-9 flex items-center justify-center shadow-lg opacity-80 hover:opacity-100 transition-all duration-200 z-20 border border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -535,36 +523,36 @@ const PostDetailModal = ({
                       aria-label="Ảnh tiếp theo"
                       disabled={currentMediaIndex === mediaList.length - 1}
                     >
-                      <ChevronRightIcon className="h-5 w-5" />
-                    </button>
-                    <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-20">
-                      {mediaList.map((_, index: number) => (
-                        <button
-                          key={index}
-                          onClick={() => setCurrentMediaIndex(index)}
-                          className={`w-2 h-2 rounded-full border-none transition-all duration-200 focus:outline-none ${
-                            index === currentMediaIndex
-                              ? 'bg-white shadow-[0_0_2px_rgba(0,0,0,0.15)]'
-                              : 'bg-gray-300'
-                          }`}
-                          aria-label={`Chuyển đến ảnh ${index + 1}`}
+                    <ChevronRightIcon className="h-5 w-5" />
+                  </button>
+                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-20">
+                    {mediaList.map((_, index: number) => (
+                      <button
+                        key={index}
+                        onClick={() => setCurrentMediaIndex(index)}
+                        className={`w-2 h-2 rounded-full border-none transition-all duration-200 focus:outline-none ${
+                          index === currentMediaIndex
+                            ? 'bg-white shadow-[0_0_2px_rgba(0,0,0,0.15)]'
+                            : 'bg-gray-300'
+                        }`}
+                                                  aria-label={`Chuyển đến ảnh ${index + 1}`}
                           style={{ outline: 'none' }}
-                        />
-                      ))}
-                    </div>
+                      />
+                    ))}
                   </div>
+            </div>
 
-                  <div className="w-full md:w-1/2 flex flex-col border-l border-gray-200 dark:border-gray-800">
-                    <div className="flex items-center gap-3 p-4 border-b border-gray-200 dark:border-gray-800 justify-between relative">
-                      <div className="flex items-center gap-3">
-                        <Avatar
-                          src={post?.author?.profile?.avatarUrl}
-                          className="h-8 w-8 rounded-full object-cover"
-                        />
+            <div className="w-full md:w-1/2 flex flex-col border-l border-gray-200 dark:border-gray-800">
+              <div className="flex items-center gap-3 p-4 border-b border-gray-200 dark:border-gray-800 justify-between relative">
+                <div className="flex items-center gap-3">
+                  <Avatar
+                    src={post?.author?.profile?.avatarUrl}
+                    className="h-8 w-8 rounded-full object-cover"
+                  />
                         <span className="font-semibold font-['Helvetica'] text-gray-900 dark:text-white">
-                          {post?.author?.username}
-                        </span>
-                      </div>
+                    {post?.author?.username}
+                  </span>
+                </div>
                       <button
                         id="post-option-btn"
                         className="bg-white text-black dark:bg-black dark:text-white p-1.5 rounded-full cursor-pointer"
@@ -576,20 +564,20 @@ const PostDetailModal = ({
                           aria-hidden="true"
                         />
                       </button>
-                      <AnimatePresence>
-                        {showOptions && (
-                          <motion.div
-                            id="post-option-popup"
+                <AnimatePresence>
+                  {showOptions && (
+                    <motion.div
+                      id="post-option-popup"
                             className="absolute right-0 top-12 z-[300] bg-white text-white dark:bg-black p-4 min-w-[220px] flex flex-col gap-2"
-                            initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                            transition={{
+                      initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.95, y: 10 }}
+                        transition={{
                               duration: 0.18,
                               ease: [0.4, 0, 0.2, 1]
                             }}
                             onClick={(e) => e.stopPropagation()}
-                          >
+                                                >
                             <Button
                               className="w-full text-left px-4 py-2 rounded hover:bg-gray-100 dark:hover:bg-white-100 text-blue-400 font-semibold"
                               onPress={() => {
@@ -610,36 +598,14 @@ const PostDetailModal = ({
                             >
                               Delete
                             </Button>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
 
-                    <div
-                      className="flex-1 overflow-y-auto p-4 border-b border-gray-200 dark:border-gray-800 space-y-4"
-                      tabIndex={0}
-                      role="region"
-                      aria-label="Comments section"
-                    >
-                      {commentsLoading && (
-                        <p className="text-center text-gray-500">
-                          Loading comments...
-                        </p>
-                      )}
-                      {commentsError && (
-                        <p className="text-center text-red-500">
-                          Error loading comments: {commentsError.message}
-                        </p>
-                      )}
-                      {!commentsLoading &&
-                        !commentsError &&
-                        localComments.length === 0 && (
-                          <p className="text-center text-gray-500">
-                            No comments yet. Be the first to comment!
-                          </p>
-                        )}
-                      {renderComments(localComments)}
-                    </div>
+              <div className="flex-1 overflow-y-auto p-4 border-b border-gray-200 dark:border-gray-800">
+                {renderComments()}
+              </div>
 
                     <div className="p-4">
                       <div className="flex justify-between items-center text-sm text-gray-500 dark:text-gray-300 mb-4 font-['Helvetica']">
@@ -660,51 +626,51 @@ const PostDetailModal = ({
                       </div>
 
                       <div className="flex items-center gap-2 border-t border-gray-200 dark:border-gray-800 pt-4 relative">
-                        <EmojiPicker onEmojiSelect={handleEmojiSelect} />
-
-                        <Textarea
-                          ref={textareaRef}
-                          placeholder={
-                            replyingTo
-                              ? `Reply to @${replyingTo.username}...`
-                              : 'Add a comment…'
-                          }
-                          variant="flat"
-                          size="sm"
-                          value={commentContent}
-                          onValueChange={setCommentContent}
-                          minRows={1}
-                          maxRows={3}
-                          classNames={{
-                            input: 'text-sm',
-                            inputWrapper: '!bg-transparent !shadow-none px-0'
-                          }}
-                        />
-                        {commentContent.trim() && (
-                          <button
-                            onClick={handleCommentSubmit}
+                  <EmojiPicker onEmojiSelect={handleEmojiSelect} />
+                  
+                  <Textarea
+                    ref={textareaRef}
+                    placeholder={
+                      replyingTo
+                        ? `Reply to @${replyingTo.username}...`
+                        : 'Add a comment…'
+                    }
+                    variant="flat"
+                    size="sm"
+                    value={commentContent}
+                    onValueChange={setCommentContent}
+                    minRows={1}
+                    maxRows={3}
+                    classNames={{
+                      input: 'text-sm',
+                      inputWrapper: '!bg-transparent !shadow-none px-0'
+                    }}
+                  />
+                  {commentContent.trim() && (
+                    <button
+                      onClick={handleCommentSubmit}
                             className="text-blue-500 text-sm font-semibold cursor-pointer hover:text-blue-600 dark:hover:text-blue-400 disabled:opacity-50"
-                          >
-                            Post
-                          </button>
-                        )}
-                        <span
-                          onClick={() => setIsBookmarked(!isBookmarked)}
+                    >
+                      Post
+                    </button>
+                  )}
+                  <span
+                    onClick={() => setIsBookmarked(!isBookmarked)}
                           className="cursor-pointer hover:scale-110 active:scale-95 transition-transform"
-                        >
-                          {isBookmarked ? (
-                            <BookmarkSolid className="w-7 h-7 text-yellow-500" />
-                          ) : (
-                            <BookmarkIcon className="w-7 h-7 hover:text-yellow-500" />
-                          )}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
+                  >
+                    {isBookmarked ? (
+                      <BookmarkSolid className="w-7 h-7 text-yellow-500" />
+                    ) : (
+                      <BookmarkIcon className="w-7 h-7 hover:text-yellow-500" />
+                    )}
+                  </span>
                 </div>
               </div>
             </div>
-          </>
+          </div>
+        </div>
+      </div>
+                </>
         )}
       </ModalContent>
     </Modal>

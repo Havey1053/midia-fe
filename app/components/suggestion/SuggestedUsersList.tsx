@@ -18,8 +18,6 @@ interface SuggestedUsersListProps {
 }
 
 const SuggestedUsersList = ({
-  suggestedUsers,
-  onUserAction,
   className = ''
 }: SuggestedUsersListProps) => {
   const navigate = useNavigate()

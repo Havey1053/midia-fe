@@ -38,7 +38,6 @@ const CreatePostModal = ({ isOpen, onClose }: CreatePostModalProps) => {
     attachmentIds: [],
     caption: '',
     visibility: 'PUBLIC'
-    // taggedUsers: []
   })
 
   const handleFilesSelect = (attachments: Attachment[]) => {
@@ -52,8 +51,6 @@ const CreatePostModal = ({ isOpen, onClose }: CreatePostModalProps) => {
 
   const {
     createPost,
-    isLoading: isCreating,
-    error: createError
   } = useCreatePost()
 
   const handleSubmit = async () => {

@@ -10,7 +10,6 @@ interface UserListItemProps {
   username: string
   subtitle?: string
   isFollowing?: boolean
-  onActionClick?: () => void
   className?: string
 }
 
@@ -20,7 +19,6 @@ const UserListItem = ({
   username,
   subtitle,
   isFollowing = false,
-  onActionClick,
   className
 }: UserListItemProps) => {
   const [follow, setFollow] = useState(isFollowing)

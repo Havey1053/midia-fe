@@ -54,8 +54,6 @@ build-docker:
   image: docker:24.0.5
   services:
     - name: docker:24.0.5-dind
-  tags:
-    - saas-linux-medium-amd64
   rules:
     - if: $CI_COMMIT_TAG
       when: always
@@ -90,7 +88,7 @@ deploy-dev:
         echo $CI_REGISTRY_PASSWORD | sudo docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY &&
         sudo docker pull $IMAGE_NAME:$VERSION_TAG &&
         sudo docker run -d --name midia-fe -p 3000:3000 \
-          -e VITE_API_URL=$API_URL \
-          -e VITE_OAUTH2_REDIRECT_URL=$CI_ENVIRONMENT_URL/oauth2/redirect \
+          -e "VITE_API_URL=$API_URL" \
+          -e "VITE_OAUTH2_REDIRECT_URL=$CI_ENVIRONMENT_URL/oauth2/redirect" \
           $IMAGE_NAME:$VERSION_TAG
       "

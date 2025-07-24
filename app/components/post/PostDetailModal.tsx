@@ -296,7 +296,7 @@ const PostDetailModal = ({
   }, [isOpen, selectedIndex, posts.length, setSelectedIndex, onClose])
 
   // Click outside handling
-    useEffect(() => {
+  useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
         emojiPickerRef.current &&
@@ -337,22 +337,15 @@ const PostDetailModal = ({
       return <p className="text-center text-red-500">Error loading comments</p>
     }
 
-    if (!comments || comments.length === 0) {
-      return (
-        <p className="text-center text-gray-500">
-          No comments yet. Be the first to comment!
-        </p>
-      )
-    }
     return (
       <div className="flex flex-col gap-4">
-      <div key={post?.id || Math.random()} className="flex items-start gap-3">
+        <div key={post?.id || Math.random()} className="flex items-start gap-3">
           <Avatar
             src={post?.author?.profile?.avatarUrl}
             className="h-8 w-8 rounded-full object-cover"
           />
           <div className="flex-1 min-w-0">
-            <p className="text-sm text-gray-900 dark:text-gray-100 break-words">
+            <p className="text-left text-sm text-gray-900 dark:text-gray-100 break-words">
               <span className="font-semibold cursor-pointer hover:underline">
                 {post?.author?.username}
               </span>
@@ -361,55 +354,61 @@ const PostDetailModal = ({
           </div>
         </div>
 
-        {comments.map((comment: CommentType) => (
-          <div key={comment.id} className="flex items-start gap-3">
-            <Avatar
-              src={comment.author?.profile?.avatarUrl || ''}
-              alt={comment.author?.username}
-              className="h-8 w-8 rounded-full overflow-hidden"
-            />
-            <div className="flex-1">
-              <p className="text-left text-sm text-gray-900 dark:text-white break-words">
-                <span className="font-semibold cursor-pointer hover:underline">
-                  {comment.author?.username}
-                </span>
-                <span className="ml-2 me-2">{comment.content}</span>
-              </p>
-              <div className="mt-1 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
-                <div className="flex items-center gap-4">
-                  <span>{formatDate(comment.createdAt)}</span>
+        {!comments || comments.length === 0 ? (
+          <p className="text-center text-gray-500">
+            No comments yet. Be the first to comment!
+          </p>
+        ) : (
+          comments.map((comment: CommentType) => (
+            <div key={comment.id} className="flex items-start gap-3">
+              <Avatar
+                src={comment.author?.profile?.avatarUrl || ''}
+                alt={comment.author?.username}
+                className="h-8 w-8 rounded-full overflow-hidden"
+              />
+              <div className="flex-1">
+                <p className="text-left text-sm text-gray-900 dark:text-white break-words">
+                  <span className="font-semibold cursor-pointer hover:underline">
+                    {comment.author?.username}
+                  </span>
+                  <span className="ml-2 me-2">{comment.content}</span>
+                </p>
+                <div className="mt-1 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+                  <div className="flex items-center gap-4">
+                    <span>{formatDate(comment.createdAt)}</span>
+                    <button
+                      className="hover:underline"
+                      onClick={() => handleReplyClick(comment)}
+                    >
+                      Reply
+                    </button>
+                    <span>{comment.totalLikes || 0} Likes</span>
+                  </div>
                   <button
-                    className="hover:underline"
-                    onClick={() => handleReplyClick(comment)}
+                    onClick={() => handleLikeComment(comment.id)}
+                    className="flex items-center hover:scale-110 transition-transform"
                   >
-                    Reply
+                    {localCommentLikes[comment.id] ? (
+                      <HeartSolid className="w-4 h-4 text-red-500" />
+                    ) : (
+                      <HeartOutline className="w-4 h-4 hover:text-red-500" />
+                    )}
                   </button>
-                  <span>{comment.totalLikes || 0} Likes</span>
                 </div>
-                <button
-                  onClick={() => handleLikeComment(comment.id)}
-                  className="flex items-center hover:scale-110 transition-transform"
-                >
-                  {localCommentLikes[comment.id] ? (
-                    <HeartSolid className="w-4 h-4 text-red-500" />
-                  ) : (
-                    <HeartOutline className="w-4 h-4 hover:text-red-500" />
-                  )}
-                </button>
               </div>
             </div>
-          </div>
-        ))}
+          ))
+        )}
       </div>
     )
   }
-  
-  const handleOption = (action: 'update' | 'delete') => {
-    setShowOptions(false)
-    if (action === 'update') {
-    } else if (action === 'delete') {
-    }
-  }
+
+  // const handleOption = (action: 'update' | 'delete') => {
+  //   setShowOptions(false)
+  //   if (action === 'update') {
+  //   } else if (action === 'delete') {
+  //   }
+  // }
 
   return (
     <Modal
@@ -470,18 +469,18 @@ const PostDetailModal = ({
 
               <div className="flex justify-center items-center h-full w-full">
                 <div className="flex h-full flex-col md:flex-row">
-            <div
+                  <div
                     className="relative w-full h-full md:h-full bg-gray-50 dark:bg-black flex items-center justify-center overflow-hidden"
-              onTouchStart={handleTouchStart}
-              onTouchEnd={handleTouchEnd}
-            >
-              <motion.div
-                className="flex w-full h-full"
-                style={{
-                  transform: `translateX(-${currentMediaIndex * 100}%)`,
-                  transition: 'transform 0.4s cubic-bezier(0.4,0,0.2,1)'
-                }}
-              >
+                    onTouchStart={handleTouchStart}
+                    onTouchEnd={handleTouchEnd}
+                  >
+                    <motion.div
+                      className="flex w-full h-full"
+                      style={{
+                        transform: `translateX(-${currentMediaIndex * 100}%)`,
+                        transition: 'transform 0.4s cubic-bezier(0.4,0,0.2,1)'
+                      }}
+                    >
                       {mediaList.map((url: string) => (
                         <div
                           key={url}
@@ -506,9 +505,9 @@ const PostDetailModal = ({
                               draggable={false}
                             />
                           )}
-                  </div>
-                ))}
-              </motion.div>
+                        </div>
+                      ))}
+                    </motion.div>
                     <button
                       onClick={handlePrevMedia}
                       className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-black rounded-full w-9 h-9 flex items-center justify-center shadow-lg opacity-80 hover:opacity-100 transition-all duration-200 z-20 border border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -523,36 +522,36 @@ const PostDetailModal = ({
                       aria-label="Ảnh tiếp theo"
                       disabled={currentMediaIndex === mediaList.length - 1}
                     >
-                    <ChevronRightIcon className="h-5 w-5" />
-                  </button>
-                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-20">
-                    {mediaList.map((_, index: number) => (
-                      <button
-                        key={index}
-                        onClick={() => setCurrentMediaIndex(index)}
-                        className={`w-2 h-2 rounded-full border-none transition-all duration-200 focus:outline-none ${
-                          index === currentMediaIndex
-                            ? 'bg-white shadow-[0_0_2px_rgba(0,0,0,0.15)]'
-                            : 'bg-gray-300'
-                        }`}
-                                                  aria-label={`Chuyển đến ảnh ${index + 1}`}
+                      <ChevronRightIcon className="h-5 w-5" />
+                    </button>
+                    <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-20">
+                      {mediaList.map((_, index: number) => (
+                        <button
+                          key={index}
+                          onClick={() => setCurrentMediaIndex(index)}
+                          className={`w-2 h-2 rounded-full border-none transition-all duration-200 focus:outline-none ${
+                            index === currentMediaIndex
+                              ? 'bg-white shadow-[0_0_2px_rgba(0,0,0,0.15)]'
+                              : 'bg-gray-300'
+                          }`}
+                          aria-label={`Chuyển đến ảnh ${index + 1}`}
                           style={{ outline: 'none' }}
-                      />
-                    ))}
+                        />
+                      ))}
+                    </div>
                   </div>
-            </div>
 
-            <div className="w-full md:w-1/2 flex flex-col border-l border-gray-200 dark:border-gray-800">
-              <div className="flex items-center gap-3 p-4 border-b border-gray-200 dark:border-gray-800 justify-between relative">
-                <div className="flex items-center gap-3">
-                  <Avatar
-                    src={post?.author?.profile?.avatarUrl}
-                    className="h-8 w-8 rounded-full object-cover"
-                  />
+                  <div className="w-full md:w-1/2 flex flex-col border-l border-gray-200 dark:border-gray-800">
+                    <div className="flex items-center gap-3 p-4 border-b border-gray-200 dark:border-gray-800 justify-between relative">
+                      <div className="flex items-center gap-3">
+                        <Avatar
+                          src={post?.author?.profile?.avatarUrl}
+                          className="h-8 w-8 rounded-full object-cover"
+                        />
                         <span className="font-semibold font-['Helvetica'] text-gray-900 dark:text-white">
-                    {post?.author?.username}
-                  </span>
-                </div>
+                          {post?.author?.username}
+                        </span>
+                      </div>
                       <button
                         id="post-option-btn"
                         className="bg-white text-black dark:bg-black dark:text-white p-1.5 rounded-full cursor-pointer"
@@ -564,25 +563,25 @@ const PostDetailModal = ({
                           aria-hidden="true"
                         />
                       </button>
-                <AnimatePresence>
-                  {showOptions && (
-                    <motion.div
-                      id="post-option-popup"
+                      <AnimatePresence>
+                        {showOptions && (
+                          <motion.div
+                            id="post-option-popup"
                             className="absolute right-0 top-12 z-[300] bg-white text-white dark:bg-black p-4 min-w-[220px] flex flex-col gap-2"
-                      initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                      animate={{ opacity: 1, scale: 1, y: 0 }}
-                      exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                        transition={{
+                            initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.95, y: 10 }}
+                            transition={{
                               duration: 0.18,
                               ease: [0.4, 0, 0.2, 1]
                             }}
                             onClick={(e) => e.stopPropagation()}
-                                                >
+                          >
                             <Button
                               className="w-full text-left px-4 py-2 rounded hover:bg-gray-100 dark:hover:bg-white-100 text-blue-400 font-semibold"
                               onPress={() => {
                                 setShowOptions(false)
-                                handleOption('update')
+                                // handleOption('update')
                               }}
                               variant="light"
                             >
@@ -592,20 +591,20 @@ const PostDetailModal = ({
                               className="w-full text-left px-4 py-2 rounded hover:bg-gray-100 dark:hover:bg-white-800 text-red-400 font-semibold"
                               onPress={() => {
                                 setShowOptions(false)
-                                handleOption('delete')
+                                // handleOption('delete')
                               }}
                               variant="light"
                             >
                               Delete
                             </Button>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
 
-              <div className="flex-1 overflow-y-auto p-4 border-b border-gray-200 dark:border-gray-800">
-                {renderComments()}
-              </div>
+                    <div className="flex-1 overflow-y-auto p-4 border-b border-gray-200 dark:border-gray-800">
+                      {renderComments()}
+                    </div>
 
                     <div className="p-4">
                       <div className="flex justify-between items-center text-sm text-gray-500 dark:text-gray-300 mb-4 font-['Helvetica']">
@@ -626,51 +625,51 @@ const PostDetailModal = ({
                       </div>
 
                       <div className="flex items-center gap-2 border-t border-gray-200 dark:border-gray-800 pt-4 relative">
-                  <EmojiPicker onEmojiSelect={handleEmojiSelect} />
-                  
-                  <Textarea
-                    ref={textareaRef}
-                    placeholder={
-                      replyingTo
-                        ? `Reply to @${replyingTo.username}...`
-                        : 'Add a comment…'
-                    }
-                    variant="flat"
-                    size="sm"
-                    value={commentContent}
-                    onValueChange={setCommentContent}
-                    minRows={1}
-                    maxRows={3}
-                    classNames={{
-                      input: 'text-sm',
-                      inputWrapper: '!bg-transparent !shadow-none px-0'
-                    }}
-                  />
-                  {commentContent.trim() && (
-                    <button
-                      onClick={handleCommentSubmit}
+                        <EmojiPicker onEmojiSelect={handleEmojiSelect} />
+
+                        <Textarea
+                          ref={textareaRef}
+                          placeholder={
+                            replyingTo
+                              ? `Reply to @${replyingTo.username}...`
+                              : 'Add a comment…'
+                          }
+                          variant="flat"
+                          size="sm"
+                          value={commentContent}
+                          onValueChange={setCommentContent}
+                          minRows={1}
+                          maxRows={3}
+                          classNames={{
+                            input: 'text-sm',
+                            inputWrapper: '!bg-transparent !shadow-none px-0'
+                          }}
+                        />
+                        {commentContent.trim() && (
+                          <button
+                            onClick={handleCommentSubmit}
                             className="text-blue-500 text-sm font-semibold cursor-pointer hover:text-blue-600 dark:hover:text-blue-400 disabled:opacity-50"
-                    >
-                      Post
-                    </button>
-                  )}
-                  <span
-                    onClick={() => setIsBookmarked(!isBookmarked)}
+                          >
+                            Post
+                          </button>
+                        )}
+                        <span
+                          onClick={() => setIsBookmarked(!isBookmarked)}
                           className="cursor-pointer hover:scale-110 active:scale-95 transition-transform"
-                  >
-                    {isBookmarked ? (
-                      <BookmarkSolid className="w-7 h-7 text-yellow-500" />
-                    ) : (
-                      <BookmarkIcon className="w-7 h-7 hover:text-yellow-500" />
-                    )}
-                  </span>
+                        >
+                          {isBookmarked ? (
+                            <BookmarkSolid className="w-7 h-7 text-yellow-500" />
+                          ) : (
+                            <BookmarkIcon className="w-7 h-7 hover:text-yellow-500" />
+                          )}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
-                </>
+          </>
         )}
       </ModalContent>
     </Modal>

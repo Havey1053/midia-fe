@@ -173,3 +173,14 @@ export interface NotificationUpdatesSubscription {
 }
 
 //Attachment
+
+//User
+export interface EditUserInput {
+    userId: string
+    avatarUrl: string
+    fullName: string
+    username: string
+    bio: string
+    email: string
+    phoneNumber: string
+}

@@ -1,56 +1,242 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { FormField } from './FormField'
 import {
+  addToast,
   Button,
-  Checkbox,
   Input,
-  Select,
-  SelectItem,
-  Textarea
+  Modal,
+  ModalBody,
+  ModalContent,
+  ModalHeader,
+  Textarea,
+  useDisclosure,
+  type ToastProps
 } from '@heroui/react'
+import { useAuth } from '~/contexts/AuthContext'
+import { getToken } from '~/services/auth.service'
+import { useMutation, gql } from '@apollo/client/index.js'
+import type { EditUserInput } from '~/lib/graphql-types'
+
+export const EDIT_USER_PROFILE = gql`
+  mutation EditUserProfile($input: EditUserInput!) {
+    editUserProfile(input: $input) {
+      fullName
+      bio
+      phoneNumber
+      avatarUrl
+      username
+    }
+  }
+`
+
+interface ProfileFormState {
+  name: string
+  username: string
+  bio: string
+  email: string
+  phoneNumber: string
+}
 
 export default function EditProfile() {
-  const [name, setName] = useState('')
-  const [username, setUsername] = useState('Hehehe')
-  const [bio, setBio] = useState('')
-  const [website, setWebsite] = useState('')
-  const [email, setEmail] = useState('')
-  const [phoneNumber, setPhoneNumber] = useState('')
-  const [gender, setGender] = useState('')
-  const [suggestion, setSuggestion] = useState(false)
-  const [error, setError] = useState<{
-    name?: string
-    username?: string
-    website?: string
-    bio?: string
-    email?: string
-    phoneNumber?: string
-    gender?: string
-  }>({})
+  const { user } = useAuth()
+  const { isOpen, onOpen, onOpenChange } = useDisclosure()
+
+  const [formData, setFormData] = useState<ProfileFormState>({
+    name: user?.profile?.fullName || '',
+    username: user?.username || '',
+    bio: user?.profile?.bio || '',
+    email: user?.email || '',
+    phoneNumber: user?.profile?.phoneNumber || ''
+  })
+  const [errors, setErrors] = useState<
+    Partial<Record<keyof ProfileFormState, string>>
+  >({})
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const [editUserProfile, { loading: editLoading }] =
+    useMutation(EDIT_USER_PROFILE, {
+      context: { requiresAuth: true },
+      onCompleted: (data) => {
+        const updatedProfile = data.editUserProfile
+        if (updatedProfile) {
+          createToast(
+            'Successfully!',
+            'Update your profile successfully.',
+            'success'
+          )
+        }
+      },
+      onError: (err) => {
+        setErrors(
+          err.graphQLErrors.reduce((acc, currentErr) => {
+            if (
+              currentErr.extensions?.code === 'BAD_USER_INPUT' &&
+              currentErr.extensions?.validationErrors
+            ) {
+              return { ...acc, ...currentErr.extensions.validationErrors }
+            }
+            return acc
+          }, {})
+        )
+        createToast('Error', err.message, 'danger')
+      }
+    })
+
+  useEffect(() => {
+    if (user) {
+      setFormData({
+        name: user.profile?.fullName || '',
+        username: user.username || '',
+        bio: user.profile?.bio || '',
+        email: user.email || '',
+        phoneNumber: user.profile?.phoneNumber || ''
+      })
+    }
+  }, [user])
+
+  const createToast = (
+    title: string,
+    description: string,
+    type: ToastProps['color']
+  ) => {
+    addToast({
+      title: title,
+      description: description,
+      timeout: 4000,
+      shouldShowTimeoutProgress: true,
+      color: type,
+      variant: 'flat'
+    })
+  }
+
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value } = e.target
+    setFormData((prev) => ({ ...prev, [name]: value }))
+    setErrors((prev) => ({ ...prev, [name]: '' }))
+  }
+
+  const handleSubmitForm = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    setIsSubmitting(true)
+    setErrors({})
+
+    try {
+      const input: EditUserInput = {
+        userId: user?.id ?? '',
+        fullName: formData.name,
+        username: formData.username,
+        bio: formData.bio,
+        email: formData.email,
+        phoneNumber: formData.phoneNumber,
+        avatarUrl: ''
+      }
+
+      await editUserProfile({ variables: { input } })
+    } catch (err) {
+      console.error('Submission error:', err)
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const uploadPhotoApi = async (formData: FormData) => {
+    try {
+      const token = await getToken()
+      const res = await fetch('http://localhost:8000/api/v1/edit_avatar', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`
+        },
+        body: formData
+      })
+
+      if (!res.ok) {
+        const errorData = await res.json()
+        throw new Error(errorData.message || 'Failed to upload photo')
+      }
+
+      const content = await res.json()
+      return content
+    } catch (error) {
+      console.error('Error during photo upload:', error)
+      createToast('Error', 'Failed to upload photo.', 'danger')
+      return null
+    }
+  }
+
+  const handleUploadPhoto = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    onClose: () => void
+  ) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    const formData = new FormData()
+    formData.append('avatar', file)
+    formData.append('userId', user?.id ?? '') 
+
+    const result = await uploadPhotoApi(formData)
+
+    if (result && result.userProfile) {
+      createToast('Success', 'Avatar updated successfully.', 'success')
+    } else {
+      createToast('Error', 'Failed to update avatar.', 'danger')
+    }
+    onClose()
+  }
+
+  const handleRemovePhoto = async (onClose: () => void) => {
+    const formData = new FormData()
+    formData.append('userId', user?.id ?? '')
+    formData.append('removeAvatar', 'true')
+
+    const result = await uploadPhotoApi(formData)
+
+    if (result && result.userProfile) {
+
+      createToast('Successfully!', 'Removed your profile photo.', 'success')
+    } else {
+      createToast('Error', 'Failed to remove avatar.', 'danger')
+    }
+    onClose()
+  }
+
+  const bioCharCount = formData.bio.length
 
   return (
     <div className="rounded-lg h-full">
-      <div className="p-0">
+      <form className="p-0" onSubmit={handleSubmitForm}>
         <div className="px-4 pt-4 pb-2">
           {/* Profile Header */}
-          <div
-            className="mb-4 flex flex-wrap md:flex-nowrap items-center gap-4">
+          <div className="mb-4 flex flex-wrap md:flex-nowrap items-center gap-4">
             <div className="flex-shrink-0">
-              <div
-                className="ml-[135px] bg-gradient-to-tr from-orange-400 via-pink-500 to-purple-600 w-[50px] h-[50px] rounded-full flex items-center justify-center text-white font-bold">
-                {username.at(0)?.toUpperCase()}
-              </div>
+              {user?.profile?.avatarUrl?.trim() ? (
+                <img
+                  src={user?.profile?.avatarUrl}
+                  alt="Profile"
+                  className="ml-[135px] w-[50px] h-[50px] rounded-full object-cover"
+                />
+              ) : (
+                <div className="ml-[135px] bg-gradient-to-tr from-orange-400 via-pink-500 to-purple-600 w-[50px] h-[50px] rounded-full flex items-center justify-center text-white font-bold">
+                  {user?.username.at(0)?.toUpperCase()}
+                </div>
+              )}
             </div>
             <div>
               <h5 className="mb-1 font-normal text-base dark:text-white">
-                {username}
+                {user?.username}
               </h5>
-              <a
-                href="#"
-                className="text-blue-500 no-underline font-bold text-sm dark:text-blue-400"
+
+              <Button
+                as="a"
+                className="!p-0 !m-0 !min-h-0 !h-auto !border-0 !bg-transparent !font-inherit
+                    text-blue-500 no-underline font-bold text-sm dark:text-blue-400"
+                onPress={onOpen}
               >
                 Change profile photo
-              </a>
+              </Button>
             </div>
           </div>
 
@@ -62,22 +248,18 @@ export default function EditProfile() {
               <>
                 <Input
                   className="py-1"
-                  value={name}
+                  value={formData.name}
+                  name="name" // Thêm thuộc tính name
                   placeholder="Name"
-                  onChange={(e) => {
-                    setName(e.target.value)
-                    setError((prev) => ({
-                      ...prev,
-                      name: ''
-                    }))
-                  }}
+                  onChange={handleInputChange}
                 />
-                <div
-                  className="text-gray-500 dark:text-gray-400 mt-2 text-xs leading-tight">
+                <div className="text-gray-500 dark:text-gray-400 mt-2 text-xs leading-tight">
                   Help people discover your account by using the name you're
                   known by: either your full name, nickname, or business name.
                 </div>
-                <p className="text-red-500 text-sm">{error.name}</p>
+                {errors.name && (
+                  <p className="text-red-500 text-sm">{errors.name}</p>
+                )}
               </>
             }
           />
@@ -90,52 +272,18 @@ export default function EditProfile() {
               <>
                 <Input
                   className="py-1"
-                  value={username}
+                  value={formData.username}
+                  name="username" // Thêm thuộc tính name
                   placeholder="Username"
-                  onChange={(e) => {
-                    setUsername(e.target.value)
-                    setError((prev) => ({
-                      ...prev,
-                      username: ''
-                    }))
-                  }}
-                />
-                <div
-                  className="text-gray-500 dark:text-gray-400 mt-2 text-xs leading-tight">
-                  In most cases, you'll be able to change your username back
-                  to{' '}
-                  {username} for another 14 days.
-                </div>
-                <p className="text-red-500 text-sm">{error.username}</p>
-              </>
-            }
-          />
-
-          {/* Website */}
-          <FormField
-            className="pt-2"
-            label="Website"
-            children={
-              <>
-                <Input
-                  className="py-1"
-                  disabled
-                  placeholder="Website"
-                  value={website}
-                  onChange={(e) => {
-                    setWebsite(e.target.value)
-                    setError((prev) => ({
-                      ...prev,
-                      website: ''
-                    }))
-                  }}
+                  onChange={handleInputChange}
                 />
                 <div className="text-gray-500 dark:text-gray-400 mt-2 text-xs leading-tight">
-                  Editing your links is only available on mobile. Visit the
-                  Instagram app and edit your profile to change the websites in
-                  your bio.
+                  In most cases, you'll be able to change your username back to{' '}
+                  {user?.username} for another 14 days.
                 </div>
-                <p className="text-red-500 text-sm">{error.website}</p>
+                {errors.username && (
+                  <p className="text-red-500 text-sm">{errors.username}</p>
+                )}
               </>
             }
           />
@@ -152,24 +300,21 @@ export default function EditProfile() {
                   rows={3}
                   placeholder="Bio"
                   id="bioTextarea"
-                  onChange={(e) => {
-                    setBio(e.target.value)
-                    setError((prev) => ({
-                      ...prev,
-                      bio: ''
-                    }))
-                    console.log(bio)
-                  }}
+                  value={formData.bio}
+                  name="bio" // Thêm thuộc tính name
+                  onChange={handleInputChange}
                 />
                 <div className="flex mt-1">
                   <small
                     className="text-gray-500 dark:text-gray-400 text-xs leading-tight"
                     id="charCount"
                   >
-                    0 / 150
+                    {bioCharCount} / 150
                   </small>
                 </div>
-                <p className="text-red-500 text-sm">{error.bio}</p>
+                {errors.bio && (
+                  <p className="text-red-500 text-sm">{errors.bio}</p>
+                )}
               </>
             }
           />
@@ -200,16 +345,13 @@ export default function EditProfile() {
                   type="email"
                   className="py-1 w-full"
                   placeholder="Email"
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value)
-                    setError((prev) => ({
-                      ...prev,
-                      email: ''
-                    }))
-                  }}
+                  value={formData.email}
+                  name="email" // Thêm thuộc tính name
+                  onChange={handleInputChange}
                 />
-                <p className="text-red-500 text-sm mt-1">{error.email}</p>
+                {errors.email && (
+                  <p className="text-red-500 text-sm mt-1">{errors.email}</p>
+                )}
               </>
             }
           />
@@ -223,65 +365,28 @@ export default function EditProfile() {
                 <Input
                   type="tel"
                   className="py-1 w-full"
-                  value={phoneNumber}
+                  value={formData.phoneNumber}
+                  name="phoneNumber" // Thêm thuộc tính name
                   placeholder="Phone number"
-                  onChange={(e) => {
-                    setPhoneNumber(e.target.value)
-                    setError((prev) => ({
-                      ...prev,
-                      phoneNumber: ''
-                    }))
-                  }}
+                  onChange={handleInputChange}
                 />
-                <p className="text-red-500 text-sm mt-1">{error.phoneNumber}</p>
+                {errors.phoneNumber && (
+                  <p className="text-red-500 text-sm mt-1">
+                    {errors.phoneNumber}
+                  </p>
+                )}
               </>
-            }
-          />
-
-          {/* Gender */}
-          <FormField
-            className="mt-2"
-            label="Gender"
-            children={
-              <>
-                <Select
-                  className="py-1 w-full"
-                  placeholder="Select gender"
-                  selectedKeys={new Set(gender ? [gender] : [])}
-                  onChange={(e) => {
-                    setGender(e.target.value)
-                    setError((prev) => ({ ...prev, gender: '' }))
-                  }}
-                >
-                  <SelectItem key="">Prefer not to say</SelectItem>
-                  <SelectItem key="male">Male</SelectItem>
-                  <SelectItem key="female">Female</SelectItem>
-                </Select>
-                <p className="text-red-500 text-sm mt-1">{error.gender}</p>
-              </>
-            }
-          />
-
-          {/* Suggestion */}
-          <FormField
-            className="suggestion"
-            label="Show account suggestions"
-            children={
-              <div className="form-check d-flex align-items-start">
-                <Checkbox
-                  isSelected={suggestion}
-                  onValueChange={setSuggestion}
-                />
-                <span className="text-sm leading-1-43 dark:text-gray-400">
-                  Choose whether people can see similar account suggestions on
-                  your profile, and your account suggested on other profiles.
-                </span>
-              </div>
             }
           />
         </div>
         <div className="p-4 flex justify-center items-center gap-3">
-          <Button color="primary">Submit</Button>
+          <Button
+            color="primary"
+            type="submit"
+            isLoading={editLoading || isSubmitting}
+          >
+            Submit
+          </Button>
           <a
             href="#"
             className="text-blue-500 no-underline text-sm dark:text-blue-400"
@@ -289,7 +394,68 @@ export default function EditProfile() {
             Temporarily deactivate my account
           </a>
         </div>
-      </div>
+      </form>
+
+      <Modal isOpen={isOpen} onOpenChange={onOpenChange}>
+        <ModalContent className="text-center">
+          {(onClose) => (
+            <>
+              <ModalHeader
+                className="w-full border-b border-gray-200
+                          py-3 text-center font-semibold
+                          flex justify-center items-center"
+              >
+                Change your avatar
+              </ModalHeader>
+              <ModalBody className="p-0 pt-3">
+                <Button
+                  disableAnimation
+                  className="!min-h-0 !h-auto !p-0 !m-0 !border-0 !bg-transparent !font-inherit
+                    text-blue-500 no-underline font-bold text-sm dark:text-blue-400"
+                  onPress={() => {
+                    const input = document.createElement('input')
+                    input.type = 'file'
+                    input.accept = 'image/*'
+                    input.onchange = (e) => {
+                      if (e.target instanceof HTMLInputElement) {
+                        handleUploadPhoto(
+                          {
+                            target: e.target
+                          } as React.ChangeEvent<HTMLInputElement>,
+                          onClose
+                        )
+                      }
+                    }
+                    input.click()
+                  }}
+                >
+                  Upload photo
+                </Button>
+                <hr className="border-gray-200" />
+                <Button
+                  disableAnimation
+                  className="!min-h-0 !h-auto !p-0 !m-0 !border-0 !bg-transparent !font-inherit
+                      text-red-500 no-underline font-bold text-sm dark:text-red-500"
+                  onPress={() => {
+                    handleRemovePhoto(onClose)
+                  }}
+                >
+                  Remove current photo
+                </Button>
+                <hr className="border-gray-200" />
+                <Button
+                  as="a"
+                  className="!min-h-0 !h-auto pb-3 !bg-transparent !font-inherit
+                      no-underline font-bold text-sm dark:text-white"
+                  onPress={onClose}
+                >
+                  Cancel
+                </Button>
+              </ModalBody>
+            </>
+          )}
+        </ModalContent>
+      </Modal>
     </div>
   )
 }

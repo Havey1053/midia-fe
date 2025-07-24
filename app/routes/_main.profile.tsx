@@ -9,6 +9,7 @@ const ProfileLayout = () => {
   return (
     <div className="max-w-4xl mx-auto px-4 py-8 h-full">
       <ProfileInfo
+        id={user?.id || ''}
         username={user?.username || ''}
         fullName={user?.profile?.fullName || ''}
         bio={user?.profile?.bio}

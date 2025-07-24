@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import {
   BookmarkIcon,
   ChatBubbleLeftIcon,
@@ -11,9 +11,11 @@ import {
 } from '@heroicons/react/24/solid'
 import { Card, CardHeader, CardBody, CardFooter, Textarea } from '@heroui/react'
 import EmojiPicker from '../ui/EmojiPicker'
-import type { Post } from '~/lib/graphql-types'
+import type { CommentType, Post } from '~/lib/graphql-types'
 import PostImageCarousel from './PostImageCarousel'
 import Avatar from '../ui/Avatar'
+import { useCommentsByPostId, useCreateComment } from '~/hooks/useComment'
+import useSuggestUsers from '~/hooks/useSuggestion'
 
 const PostCard = ({
   post,
@@ -26,6 +28,22 @@ const PostCard = ({
   const [isBookmarked, setIsBookmarked] = useState(false)
   const [commentText, setCommentText] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const { comments, refetchComments } = useCommentsByPostId(post?.id)
+  const { createComment } = useCreateComment()
+
+  const { edges } = useSuggestUsers({
+    first: 100,
+    fetchPolicy: 'no-cache',
+    nextFetchPolicy: 'no-cache'
+  })
+  const suggestionsUsers = edges.map((e) => e.node)
+  const [isFollowing, setIsFollowing] = useState(
+    !suggestionsUsers.find((u) => u.id === post.author?.id)
+  )
+
+  useEffect(() => {
+    setIsFollowing(!suggestionsUsers.find((u) => u.id === post.author?.id))
+  }, [suggestionsUsers, post.author?.id])
 
   const handleEmojiSelect = (emoji: string) => {
     const textarea = textareaRef.current
@@ -43,10 +61,18 @@ const PostCard = ({
     }
   }
 
-  const handleCommentSubmit = () => {
-    if (commentText.trim()) {
-      console.log('Comment submitted:', commentText)
+  const handleCommentSubmit = async () => {
+    if (!commentText.trim() || !post.id) return
+    try {
+      await createComment({
+        postId: post.id,
+        content: commentText,
+        parentId: null
+      })
+      await refetchComments()
       setCommentText('')
+    } catch (error) {
+      console.error('Error creating comment:', error)
     }
   }
 
@@ -57,10 +83,11 @@ const PostCard = ({
     >
       <CardHeader className="p-4 flex items-center justify-between">
         <Avatar
-          id={post?.author?.id!!}
+          id={post.author?.id!!}
           avatar={post.author?.profile?.avatarUrl}
           username={post.author?.username || ''}
           subtitle={post.author?.profile?.fullName}
+          isFollowing={isFollowing}
         />
 
         <EllipsisHorizontalIcon
@@ -110,7 +137,6 @@ const PostCard = ({
 
         <div className="w-full space-y-3">
           <p className="text-sm font-bold text-gray-900 dark:text-white">
-            {/* This line cause hydration mismatch. Fix it later */}
             {(post.totalLikes + (isLiked ? 1 : 0)).toLocaleString()} likes
           </p>
           <p className="text-sm text-gray-800 dark:text-gray-200">
@@ -120,12 +146,24 @@ const PostCard = ({
             {post.caption}
           </p>
 
-          <span
+          <p
             onClick={onOpenComments}
             className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 cursor-pointer"
           >
-            View all {post.totalComments} comments
-          </span>
+            View all {comments?.length} comments
+          </p>
+
+          {comments.slice(0, 2).map((comment: CommentType) => (
+            <p
+              key={comment.id}
+              className="text-sm text-gray-800 dark:text-gray-200"
+            >
+              <span className="font-bold cursor-pointer mr-1">
+                {comment.author?.username}
+              </span>
+              {comment.content}
+            </p>
+          ))}
 
           <div className="flex items-center gap-3 pt-2">
             <Textarea

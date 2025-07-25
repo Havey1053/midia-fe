@@ -1,6 +1,10 @@
+import { useState, useEffect } from 'react'
 import { CheckBadgeIcon } from '@heroicons/react/24/solid'
 import { Avatar as HAvatar } from '@heroui/react'
 import { Link } from 'react-router'
+import useFollow from '~/hooks/useFollow'
+import { useAuth } from '~/contexts/AuthContext'
+import { cn } from '~/lib/utils'
 
 interface AvatarProps {
   id: string
@@ -9,7 +13,6 @@ interface AvatarProps {
   subtitle?: string
   isVerified?: boolean
   isFollowing?: boolean
-  onActionClick?: () => void
   timestamp?: string
   hideFollow?: boolean
   isBordered?: boolean
@@ -22,13 +25,27 @@ const Avatar = ({
   subtitle,
   isVerified,
   timestamp,
-  isFollowing,
-  onActionClick,
+  isFollowing = false,
   hideFollow,
   isBordered = false
 }: AvatarProps) => {
-  const onFollowClick = () => {
-    onActionClick?.()
+  const { user } = useAuth()
+
+  const shouldHideFollow = hideFollow || user?.id === id
+
+  const [follow, setFollow] = useState(isFollowing)
+  const { toggleFollow, isLoading } = useFollow()
+
+  useEffect(() => {
+    setFollow(isFollowing)
+  }, [isFollowing])
+
+  const handleFollowClick = () => {
+    if (isLoading) return
+    toggleFollow({
+      variables: { targetUserId: id },
+      onCompleted: () => setFollow(prev => !prev),
+    })
   }
 
   return (
@@ -39,15 +56,12 @@ const Avatar = ({
           radius="full"
           size="md"
           src={avatar}
-          className={`${isBordered && 'hover:ring-2 group-hover:ring-blue-500'} `}
+          className={cn(isBordered && 'hover:ring-2 group-hover:ring-blue-500')}
         />
       </div>
       <div>
         <div className="flex items-center gap-1">
-          <Link
-            className="text-sm font-bold cursor-pointer"
-            to={`/users/${id}`}
-          >
+          <Link className="text-sm font-bold cursor-pointer" to={`/users/${id}`}> 
             {username}
           </Link>
           {isVerified && (
@@ -58,17 +72,24 @@ const Avatar = ({
               • {timestamp}
             </h5>
           )}
-          {!hideFollow && !isFollowing && (
+
+          {!shouldHideFollow && (
             <>
-              <span className="text-xs text-gray-500 dark:text-gray-400">
-                •
-              </span>
-              <h5
-                className="text-xs font-bold text-blue-500 dark:text-blue-400 cursor-pointer"
-                onClick={onFollowClick}
-              >
-                Follow
-              </h5>
+              <span className="text-xs text-gray-500 dark:text-gray-400">•</span>
+              {follow ? (
+                <h5
+                  className="text-xs italic text-gray-400 dark:text-gray-500 cursor-default"
+                >
+                  Following
+                </h5>
+              ) : (
+                <h5
+                  className="text-xs font-bold text-blue-500 dark:text-blue-400 cursor-pointer"
+                  onClick={handleFollowClick}
+                >
+                  Follow
+                </h5>
+              )}
             </>
           )}
         </div>
@@ -83,3 +104,4 @@ const Avatar = ({
 }
 
 export default Avatar
+ 
